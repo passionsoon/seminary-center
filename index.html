@@ -2470,7 +2470,8 @@ const DGROUPS = [
     ['기본 인성', '기본 인성 (약속·사회성·이성·술담배)', 'a'], ['건강', '건강 (신체·정신)', 'a'], ['경제(채무·사기)', '경제 (과도한 채무·사기 전력)', 'a'], ['직업 문제', '직업상 신앙생활 문제', 'a'], ['센터에 부탁', '센터에 부탁', 'a']]]
 ];
 const DKEYS = DGROUPS.flatMap(g => g[1].map(f => f[0]));
-function detailOf(id) { return (DB.survey || []).find(x => x['수강생ID'] === id) || {}; }
+let DMAP = null, DMAP_SRC = null;
+function detailOf(id) { const sv = DB.survey || []; if (DMAP_SRC !== sv || DMAP.size !== sv.length) { DMAP = new Map(sv.map(x => [x['수강생ID'], x])); DMAP_SRC = sv; } return DMAP.get(id) || {}; }
 function detailFields(id) {
   const v = id ? detailOf(id) : {};
   return DGROUPS.map(([g, fs], gi) => {
@@ -4230,7 +4231,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-11-30b';
+const BUILD = '2026-11-30c';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
