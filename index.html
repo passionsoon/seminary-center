@@ -759,6 +759,22 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#93c5fd!import
 .an-stu{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px}.an-stu>div>*{white-space:nowrap}.an-stu>div>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.an-stu>div{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}.an-stu>div:hover{border-color:var(--pri)}
 .an-x td,.an-x th{white-space:nowrap}.dash2>.card{margin-top:0!important}
 @media (max-width:700px){.an-t .an-stg{display:none}}
+.angr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.angr a{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink2)}.angr a b{font-size:15px;color:var(--ink)}.angr a small{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.angr a.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri-l)}.angr a.on b{color:var(--pri)}
+.tabs.ansub{margin-top:0}
+.re-b{font-size:11px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+@media (max-width:700px){
+  .angr{gap:6px}.angr a{padding:8px 10px}.angr a small{display:none}
+  table.mc,table.mc tbody{display:block;width:100%}table.mc tr:first-child{display:none}
+  table.mc tr{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:0 0 8px;padding:8px 12px}
+  table.mc td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0!important;padding:4px 0!important;text-align:right!important;white-space:normal!important}
+  table.mc td::before{content:attr(data-label);color:var(--sub);font-size:12px;text-align:left;font-weight:500}
+  table.mc td:first-child{font-size:15px;padding-bottom:7px!important;margin-bottom:3px;border-bottom:1px solid var(--line2)!important;justify-content:flex-start;text-align:left!important}
+  table.mc td:first-child::before,table.mc td[data-label=""]::before{content:none}table.mc td:empty{display:none!important}
+  table.mc tr.an-open{padding:8px;background:var(--line2)}table.mc tr.an-open td{display:block;text-align:left!important}table.mc tr.an-open td::before{content:none}
+  table.mc tr.an-sum{background:var(--line2)}table.mc tr.on{border-color:var(--pri)}
+  .tw:has(> table.mc){overflow:visible;box-shadow:none!important;background:transparent!important;border:0!important}
+  .card:has(> .tw > table.mc){background:transparent!important;box-shadow:none!important;border:0!important;padding-left:0!important;padding-right:0!important}
+}
 </style>
 </head>
 <body>
@@ -813,7 +829,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#93c5fd!import
     <div class="brand"><i>신</i><b>논산 신학부<small>운영센터</small></b></div>
     <div class="cohortPick"><label>현재 기수</label><select id="cohortSel" onchange="pickCohort(this.value)"></select></div>
     <nav id="nav"></nav>
-    <div id="meChip" class="mechip"></div><div class="sidefoot"><span id="syncAt"></span><span class="sp"></span><button class="btn ghost sm" onclick="manualSync()" title="시트에서 새로 불러오기"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 3v4h4M4 13a8 8 0 0 0 14.6 4.5M20 21v-4h-4"/></svg></button><button class="btn ghost sm" onclick="logout()">로그아웃</button></div>
+    <div id="meChip" class="mechip"></div><div class="sidefoot"><span id="syncAt"></span><span class="sp"></span><button class="btn ghost sm" onclick="manualSync()" title="시트에서 새로 불러오기"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 3v4h4M4 13a8 8 0 0 0 14.6 4.5M20 21v-4h-4"/></svg></button><button class="btn ghost sm th-ic" onclick="toggleTheme()" title="다크 모드 켜기·끄기">🌙</button><button class="btn ghost sm" onclick="logout()">로그아웃</button></div>
   </aside>
   <div style="flex:1;min-width:0">
     <div id="topbar"><b id="topTitle"></b><select id="cohortSelM" onchange="pickCohort(this.value)"></select></div>
@@ -890,6 +906,7 @@ const CAP_I = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" strok
 function decorate() {
   const v = $('#view'); if (!v) return;
   const bn = secBanner(); if (bn) v.insertAdjacentHTML('afterbegin', bn);
+  v.querySelectorAll('table.mc').forEach(t => { const hs = [...(t.rows[0] || { cells: [] }).cells].map(c => (c.firstChild && c.firstChild.nodeType === 3 ? c.firstChild.textContent : c.textContent).trim()); [...t.rows].slice(1).forEach(r => { if (r.cells.length === hs.length) [...r.cells].forEach((c, i) => c.setAttribute('data-label', hs[i])); }); });
   if (ROLE.type === 'viewer') {   // 보기 전용: 입력·수정 버튼은 감추고 안내 한 줄
     v.querySelectorAll('button.btn, a.btn').forEach(b => { if (/^\s*(\+|명단 붙여넣기|가져오기|저장|수정|정보 수정|삭제|추가|새 |출석 체크|입력|보내기|기록|등록)/.test(b.textContent) && !b.classList.contains('cap-page')) b.style.display = 'none'; });
     if (!v.querySelector('.ro-note')) v.insertAdjacentHTML('afterbegin', '<div class="ro-note">👀 보기 전용 계정이에요. 연락처 등 개인정보는 가려지고, 입력·수정은 할 수 없어요.</div>');
@@ -1561,7 +1578,7 @@ function birthFields(s) {
 function staffList() { return `<datalist id="dlStaff">${staffNames().map(x => `<option value="${esc(x)}">`).join('')}</datalist>`; }
 function openMore() {
   const items = isCo() ? CO_NAV[0][1].slice(4) : NAV.flatMap(g => g[1]).filter(n => !MOBILE_NAV.some(m => m[0] === n[0]));
-  $('#sheet').innerHTML = '<div class="grab"></div>' + items.map(n => `<a href="#${n[0]}">${icon(n[1], 20)}${n[2]}</a>`).join('') + `<a href="javascript:closeAll();openMe()">${icon('users', 20)}내 정보 · 비밀번호 · 2단계 인증</a><a href="javascript:manualSync()">${icon('sync', 20)}시트에서 새로 불러오기</a><a href="javascript:logout()">로그아웃</a>`;
+  $('#sheet').innerHTML = '<div class="grab"></div>' + items.map(n => `<a href="#${n[0]}">${icon(n[1], 20)}${n[2]}</a>`).join('') + `<a href="javascript:closeAll();openMe()">${icon('users', 20)}내 정보 · 비밀번호 · 2단계 인증</a><a href="javascript:manualSync()">${icon('sync', 20)}시트에서 새로 불러오기</a><a href="javascript:closeAll();toggleTheme()"><span class="th-ic" style="width:20px;text-align:center">${TH.dark() ? '☀️' : '🌙'}</span><span class="th-tx">${TH.dark() ? '밝은 화면으로' : '다크 모드로'}</span></a><a href="javascript:logout()">로그아웃</a>`;
   $('#sheet').classList.add('on'); $('#scrim').classList.add('on');
 }
 /* 작은 팝오버 (출석부 칸) */
@@ -2511,10 +2528,10 @@ function studentTable(list, inCohort) {
   const ord = {}; cohorts().forEach((c, i) => ord[String(c['기수명'])] = i);
   list = list.slice().sort((a, b) => ((ord[String(a['기수명'])] ?? 999) - (ord[String(b['기수명'])] ?? 999)) || byEvName(a, b));
   SEL = new Set([...SEL].filter(id => list.some(s => s['수강생ID'] === id)));
-  const cards = `<div class="mlist">${list.map(s => `<div class="mcard" onclick="editStudent(${attr(s['수강생ID'])})"><div class="who"><b>${esc(s['이름'])}</b>${riskBadge(riskOf(s))}<div>${inCohort ? '' : esc(s['기수명']) + ' · '}${esc(s['담당전도사'] || '담당 없음')} · 출석 ${pct(s['출석률'])}</div></div>${stageBadge(stageOf(s))}${s['연락처'] ? `<a class="btn sm" href="tel:${esc(s['연락처'])}" onclick="event.stopPropagation()">${icon('phone', 15)}</a>` : ''}</div>`).join('')}</div>`;
+  const cards = `<div class="mlist">${list.map(s => `<div class="mcard" onclick="editStudent(${attr(s['수강생ID'])})"><div class="who"><b>${esc(s['이름'])}</b>${riskBadge(riskOf(s))}${reBadge(s)}<div>${inCohort ? '' : esc(s['기수명']) + ' · '}${esc(s['담당전도사'] || '담당 없음')} · 출석 ${pct(s['출석률'])}</div></div>${stageBadge(stageOf(s))}${s['연락처'] ? `<a class="btn sm" href="tel:${esc(s['연락처'])}" onclick="event.stopPropagation()">${icon('phone', 15)}</a>` : ''}</div>`).join('')}</div>`;
   return cards + `<div class="tw stu"><table><tr><th style="width:40px"><input type="checkbox" onclick="selAll(this.checked)"></th><th>이름</th>${inCohort ? '' : '<th>기수</th>'}<th>단계</th><th>담당전도사</th><th class="hm">분반</th><th class="hm">연락처</th><th class="c">출석률</th><th class="hm">소속</th><th class="hm">메모</th></tr>
   ${list.map(s => { const id = s['수강생ID']; return `<tr class="click" onclick="if(!event.target.closest('input,a'))editStudent(${attr(id)})"><td><input type="checkbox" class="pick" value="${esc(id)}" ${SEL.has(id) ? 'checked' : ''} onchange="selOne(this)"></td>
-    <td><b>${esc(s['이름'])}</b>${riskBadge(riskOf(s))}</td>${inCohort ? '' : `<td>${esc(s['기수명'])}</td>`}<td>${stageBadge(stageOf(s))}</td><td>${esc(s['담당전도사'] || '-')}</td><td class="hm">${esc(s['분반'] || '-')}</td>
+    <td><b>${esc(s['이름'])}</b>${riskBadge(riskOf(s))}${reBadge(s)}</td>${inCohort ? '' : `<td>${esc(s['기수명'])}</td>`}<td>${stageBadge(stageOf(s))}</td><td>${esc(s['담당전도사'] || '-')}</td><td class="hm">${esc(s['분반'] || '-')}</td>
     <td class="hm">${s['연락처'] ? `<a href="tel:${esc(s['연락처'])}">${esc(s['연락처'])}</a>` : '<span class="muted">-</span>'}</td><td class="c">${pct(s['출석률'])}</td><td class="hm">${esc(s['소속부서'] || '')}</td><td class="hm muted" style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${esc(s['탈락사유'] || s['비고'] || '')}</td></tr>`; }).join('')}</table></div>
   <div id="selbar"></div>`;
 }
@@ -2589,6 +2606,7 @@ async function saveStudent(btn) {
   for (let i = 1; i < order.length; i++) if (v[order[i]] < v[order[i - 1]]) return toast(order[i].replace('일', '') + ' 날짜가 ' + order[i - 1].replace('일', '') + '보다 빨라요', true);
   if (!v['수강생ID'] && DB.student.some(s => s['이름'] === v['이름'] && String(s['기수명']) === v['기수명']) && !await ask('같은 이름이 있어요', '같은 기수에 ' + v['이름'] + '님이 이미 있습니다. 동명이인으로 추가할까요?', '추가')) return;
   const out = await save('student', [v], v['수강생ID'] ? '저장했어요' : v['이름'] + '님을 등록했어요', btn); if (!out) return;
+  reNotice(out.filter(r => !v['수강생ID'] || r['사람ID']));
   const id = out[0]['수강생ID'], had = detailOf(id)['수강생ID'], chg = DKEYS.some(k => String(det[k] || '') !== String(detailOf(id)[k] || ''));
   if (chg && (had || DKEYS.some(k => det[k]))) await save('survey', [Object.assign({ '수강생ID': id, '기수명': v['기수명'], '이름': v['이름'] }, det)]);
   closeDrawer(); render();
@@ -2603,7 +2621,7 @@ function studentInsight(s) {
   const hist = s['사람ID'] ? DB.student.filter(x => x['사람ID'] === s['사람ID'] && x['수강생ID'] !== s['수강생ID']) : [];
   return `<div class="sec">출석 <span class="muted" style="font-weight:500">누적 ${pct(s['출석률'])}${rk ? ' · ' + esc(rk.why) : ''}</span></div>${strip}
     <div class="legend" style="margin-top:6px;font-size:12px"><span class="strip"><span class="실시간"></span></span>실시간<span class="strip"><span class="보강"></span></span>보강<span class="strip"><span class="결석"></span></span>결석</div>
-    ${hist.length ? `<div class="sec">다른 기수 이력</div>${hist.map(h => `<a class="alert" href="javascript:editStudent(${attr(h['수강생ID'])})" style="margin-bottom:6px">${esc(h['기수명'])} · ${stageBadge(stageOf(h))}${h['탈락사유'] ? ' <span class="muted">' + esc(h['탈락사유']) + '</span>' : ''}${h['보관일'] ? ' <span class="muted">(휴지통)</span>' : ''}<span class="go">›</span></a>`).join('')}` : ''}`;
+    ${hist.length ? `<div class="sec">다른 기수 이력 <span class="muted" style="font-weight:500">같은 사람(이름+연락처 또는 생년월일)</span></div>${!isCo() && ROLE.type !== 'viewer' ? `<button class="btn sm" style="margin-bottom:8px" onclick="copyPrev(${attr(s['수강생ID'])},${attr(hist.slice().sort((a, b) => reOpen(b).localeCompare(reOpen(a)))[0]['수강생ID'])},this)">이전 기록에서 빈 칸 가져오기 (기본·상세정보)</button>` : ''}${hist.map(h => `<a class="alert" href="javascript:editStudent(${attr(h['수강생ID'])})" style="margin-bottom:6px">${esc(h['기수명'])} · ${stageBadge(stageOf(h))}${h['탈락사유'] ? ' <span class="muted">' + esc(h['탈락사유']) + '</span>' : ''}${h['보관일'] ? ' <span class="muted">(휴지통)</span>' : ''}<span class="go">›</span></a>`).join('')}` : ''}`;
 }
 function bulkAdd() {
   openDrawer('명단 붙여넣기', staffList() + `<p class="muted" style="margin-top:0">한 줄에 한 명씩 「이름」 또는 「이름, 연락처」. 엑셀에서 두 칸을 복사해 붙여도 돼요.</p>
@@ -2617,7 +2635,8 @@ async function doBulkAdd(btn) {
   if (!list.length) return toast('명단을 입력하세요', true);
   const dup = list.filter(x => live().some(s => s['이름'] === x['이름'] && String(s['기수명']) === v['기수명']));
   if (dup.length && !await ask('이미 있는 이름', dup.map(x => x['이름']).join(', ') + '\n그래도 모두 추가할까요?', '추가')) return;
-  if (await save('student', list.map(x => Object.assign({ '기수명': v['기수명'], '입고일': v['입고일'], '담당전도사': v['담당전도사'] }, x)), list.length + '명을 등록했어요', btn)) { closeDrawer(); render(); }
+  const out = await save('student', list.map(x => Object.assign({ '기수명': v['기수명'], '입고일': v['입고일'], '담당전도사': v['담당전도사'] }, x)), list.length + '명을 등록했어요', btn);
+  if (out) { reNotice(out); closeDrawer(); render(); }
 }
 function bulkStage() {
   const ids = [...SEL]; if (!ids.length) return;
@@ -2898,6 +2917,7 @@ async function delStaff(id) {
 }
 
 /* ═════════ 분석 ═════════ */
+const ANG = {};
 PAGES.analysis = () => {
   const tab = ROUTE.arg || 'diag', tabs = [['diag', '진단'], ['kpi', '성과 지표'], ['month', '월별 추이'], ['flow', '흐름·요인'], ['cohort', '기수 비교'], ['ins', '강사'], ['eva', '전도사'], ['who', '수강생 특성'], ['lead', '인도자·섬김이·교사']];
   const scope = `<div class="row" style="margin-bottom:12px"><span class="muted">분석 범위</span><div class="chips">${['종강 기수만', '전체 기수'].map(x => `<button class="chip ${(DB.statScope || '종강 기수만') === x ? 'on' : ''}" onclick="setScope(${attr(x)},this)">${x}</button>`).join('')}</div></div>`;
@@ -2918,7 +2938,9 @@ PAGES.analysis = () => {
   }
   if (tab === 'who') body = whoBody();
   if (tab === 'lead') body = leadBody();
-  return `<div class="ph"><div><h1>분석</h1><p>현황을 보고, 문제를 찾고, 무엇을 고칠지 정하는 곳이에요</p></div></div><div class="tabs">${tabs.map(t => `<a href="#analysis/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${body}`;
+  const GR = [['현황', '진단·성과·추이', ['diag', 'kpi', 'month']], ['사람', '수강생·인도자·강사·전도사', ['who', 'lead', 'ins', 'eva']], ['흐름·비교', '어디서 빠지나·기수 비교', ['flow', 'cohort']]], cur = GR.find(g => g[2].includes(tab)) || GR[0], nm = k => (tabs.find(t => t[0] === k) || [k, k])[1];
+  ANG[cur[0]] = tab;
+  return `<div class="ph"><div><h1>분석</h1><p>현황을 보고, 문제를 찾고, 무엇을 고칠지 정하는 곳이에요</p></div></div><div class="angr">${GR.map(g => `<a href="#analysis/${ANG[g[0]] || g[2][0]}" class="${g === cur ? 'on' : ''}"><b>${g[0]}</b><small>${g[1]}</small></a>`).join('')}</div><div class="tabs ansub">${cur[2].map(k => `<a href="#analysis/${k}" class="${k === tab ? 'on' : ''}">${nm(k)}</a>`).join('')}</div>${body}`;
 };
 /* ═════════ 진단: 문제 찾기 ═════════ */
 const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : '';
@@ -3030,8 +3052,104 @@ function statTable(rows, cols, onclick) {
   const cell = (v, t) => t === 'p' ? `<td class="c"><span class="b ${v === '' || v === undefined ? '' : num(v) < .5 ? 'bad' : num(v) < .7 ? 'warn' : 'ok'}">${pct(v)}</span></td>`
     : t === 'd' ? `<td class="c" style="font-weight:700;color:${num(v) > 0 ? 'var(--ok)' : num(v) < 0 ? 'var(--bad)' : ''}">${v === '' || v === undefined ? '-' : (num(v) > 0 ? '+' : '') + (Math.round(num(v) * 1000) / 10) + '%p'}</td>`
     : t === 'n' ? `<td class="c">${v === '' || v === undefined ? '-' : v}</td>` : `<td>${esc(v)}</td>`;
-  return `<div class="tw"><table><tr>${cols.map(c => `<th class="${c[1] === 't' ? '' : 'c'}">${esc(c[0])}</th>`).join('')}</tr>${rows.map(r => `<tr class="${onclick ? 'click' : ''}" ${onclick ? `onclick="${esc(onclick(r))}"` : ''}>${cols.map(c => cell(r[c[0]], c[1])).join('')}</tr>`).join('')}</table></div>`;
+  return `<div class="tw"><table class="mc"><tr>${cols.map(c => `<th class="${c[1] === 't' ? '' : 'c'}">${esc(c[0])}</th>`).join('')}</tr>${rows.map(r => `<tr class="${onclick ? 'click' : ''}" ${onclick ? `onclick="${esc(onclick(r))}"` : ''}>${cols.map(c => cell(r[c[0]], c[1])).join('')}</tr>`).join('')}</table></div>`;
 }
+
+/* ═════════ 재수강자 연결 (같은 사람ID = 이름+연락처 또는 이름+생년월일) ═════════ */
+let RE_C = null, RE_K = '';
+function reMap() {
+  const k = DB.student.length + '|' + (DB.student[0] || {})['수강생ID'] + '|' + DB.cohort.length;
+  if (RE_C && RE_K === k && RE_C.src === DB.student) return RE_C.m;
+  const m = new Map(); DB.student.forEach(s => { if (s['사람ID']) { if (!m.has(s['사람ID'])) m.set(s['사람ID'], []); m.get(s['사람ID']).push(s); } });
+  RE_C = { m, src: DB.student }; RE_K = k; return m;
+}
+const reOpen = s => String((cohortOf(s['기수명']) || {})['개강일'] || s['입고일'] || '').slice(0, 10);
+/** 이 기록보다 먼저 들은 기록들 (오래된 순) */
+function prevOf(s) { if (!s || !s['사람ID']) return []; const me = reOpen(s); return (reMap().get(s['사람ID']) || []).filter(x => x['수강생ID'] !== s['수강생ID'] && reOpen(x) < me).sort((a, b) => reOpen(a).localeCompare(reOpen(b))); }
+function reBadge(s) { const p = prevOf(s); if (!p.length) return ''; return ` <span class="b blue re-b" title="이전: ${esc(p.map(x => x['기수명'] + ' ' + stageOf(x)).join(' · '))}">재수강${p.length > 1 ? ' ' + (p.length + 1) + '번째' : ''}</span>`; }
+/** 저장한 사람 중 재수강자가 있으면 알려 주기 */
+function reNotice(rows) {
+  const hits = (rows || []).map(r => DB.student.find(s => s['수강생ID'] === r['수강생ID'])).filter(Boolean).map(s => [s, prevOf(s)]).filter(x => x[1].length);
+  if (!hits.length) return;
+  const t = hits.slice(0, 4).map(([s, p]) => { const l = p[p.length - 1]; return `${s['이름']}(${l['기수명']} · ${stageOf(l)}${l['탈락사유'] ? ' · ' + l['탈락사유'] : ''})`; }).join(', ');
+  setTimeout(() => toast(`재수강자 ${hits.length}명: ${t}${hits.length > 4 ? ' 외' : ''} — 이전 기록과 연결했어요`), 900);
+}
+const RE_BASIC = ['성별', '생년월일', '실제생년월일', '양음력', '주소', '소속부서', '인도자', '인도자부서', '섬김이', '섬김이부서', '교사', '교사부서'];
+/** 이전 기수 기록에서 빈 칸만 가져오기 */
+async function copyPrev(id, from, btn) {
+  const s = DB.student.find(x => x['수강생ID'] === id), p = DB.student.find(x => x['수강생ID'] === from); if (!s || !p) return;
+  const blank = v => v === '' || v === null || v === undefined;
+  const row = { '수강생ID': id }; RE_BASIC.forEach(k => { if (blank(s[k]) && !blank(p[k])) row[k] = p[k]; });
+  const d0 = detailOf(id), d1 = detailOf(from), det = {}; DKEYS.forEach(k => { if (blank(d0[k]) && !blank(d1[k])) det[k] = d1[k]; });
+  const n = Object.keys(row).length - 1 + Object.keys(det).length;
+  if (!n) return toast('가져올 빈 칸이 없어요');
+  busy(btn, true);
+  try {
+    if (Object.keys(row).length > 1) await save('student', [row]);
+    if (Object.keys(det).length) await save('survey', [Object.assign({ '수강생ID': id, '기수명': s['기수명'], '이름': s['이름'] }, det)]);
+    toast(`${p['기수명']} 기록에서 ${n}칸을 가져왔어요`); editStudent(id);
+  } finally { busy(btn, false); }
+}
+
+/* ═════════ 다크 모드 (설정 → 기기 설정 따라가기 / 직접 켜고 끄기) ═════════ */
+const TH = (() => {
+  const KEY = 'dc_theme', mq = matchMedia('(prefers-color-scheme: dark)');
+  const get = () => { try { return localStorage.getItem(KEY) || 'auto'; } catch (e) { return 'auto'; } };
+  const dark = () => { const v = get(); return v === 'dark' || (v === 'auto' && mq.matches); };
+  const parse = c => {
+    c = c.trim().toLowerCase(); if (c === 'white') return [255, 255, 255, 1]; if (c === 'black') return [0, 0, 0, 1];
+    let m = c.match(/^#([0-9a-f]{3,8})$/); if (m) { let h = m[1]; if (h.length <= 4) h = h.split('').map(x => x + x).join(''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1]; }
+    m = c.match(/^rgba?\(([^)]+)\)$/); if (m) { const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat); if (p.length >= 3) return [p[0], p[1], p[2], p[3] === undefined ? 1 : p[3]]; }
+    return null;
+  };
+  const toHsl = (r, g, b) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0; if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; } return [h, s, l]; };
+  const fromHsl = (h, s, l) => { if (!s) return [l, l, l].map(v => Math.round(v * 255)); const f = (p, q, t) => { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }; const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q; return [f(p, q, h + 1 / 3), f(p, q, h), f(p, q, h - 1 / 3)].map(v => Math.round(v * 255)); };
+  /* t=글자 · b=바탕/테두리 · m=강조색 · x=둘 다(그림) · s=그림자 */
+  const map = (c, role) => {
+    const p = parse(c); if (!p || role === 's') return c;
+    let [h, s, l] = toHsl(p[0], p[1], p[2]);
+    if (role === 'x') role = l > .8 ? 'b' : l < .42 ? 't' : 'k';
+    if (role === 't' && l < .62) { l = .95 - l * .7; if (s < .06) { h = .6; s = .1; } }
+    else if (role === 'b' && l > .6) { l = .115 + (1 - l) * .6; if (s < .06) { h = .6; s = .14; } else s *= .7; }
+    else if (role === 'm' && l < .5) l = Math.min(.62, l + .08);
+    else return c;
+    const [r, g, b] = fromHsl(h, s, l); return p[3] < 1 ? `rgba(${r},${g},${b},${p[3]})` : `rgb(${r},${g},${b})`;
+  };
+  const VR = { '--bg': 'b', '--surface': 'b', '--line': 'b', '--line2': 'b', '--ink': 't', '--ink2': 't', '--sub': 't', '--pri-l': 'b', '--ok-l': 'b', '--warn-l': 'b', '--bad-l': 'b', '--pri': 'm', '--pri-d': 'm', '--ok': 'm', '--warn': 'm', '--warn-d': 'm', '--bad': 'm', '--sh': 's', '--sh-h': 's', '--sh2': 's' };
+  const roleOf = p => p.startsWith('--') ? VR[p] || 'x' : /^(color|-webkit-text-fill-color|caret-color)$/.test(p) ? 't' : /shadow/.test(p) ? 's' : /^(fill|stroke|stop-color)$/.test(p) ? 'x' : /^(background|border|outline)/.test(p) ? 'b' : '';
+  const COL = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\bwhite\b|\bblack\b/g;
+  const tv = (p, v) => {
+    if (/^(background|background-color|border-color)$/.test(p) && /^\s*var\(--ink2?\)/.test(v)) return v.replace(/var\(--ink2?\)/, '#3b4757');
+    if (p === 'color' && /^\s*var\(--(surface|bg)\)/.test(v)) return v.replace(/var\(--(surface|bg)\)/, '#fff');
+    const r = roleOf(p); return r ? v.replace(COL, c => map(c, r)) : v;
+  };
+  const css = t => t.replace(/([{;]\s*)(-{0,2}[a-zA-Z][\w-]*)\s*:\s*([^;{}]+)/g, (m, pre, p, v) => pre + p + ':' + tv(p.toLowerCase(), v));
+  let el = null, obs = null;
+  const fixEl = e => {
+    if (e.nodeType !== 1 || e.closest && e.closest('.no-dk')) return;
+    const st = e.getAttribute('style'); if (st && e.__dkS === undefined) { e.__dkS = st; e.setAttribute('style', st.replace(/(^|;)\s*([\w-]+)\s*:\s*([^;]+)/g, (m, a, p, v) => a + p + ':' + tv(p.toLowerCase(), v))); }
+    ['fill', 'stroke', 'stop-color'].forEach(a => { const v = e.getAttribute(a); if (v && /#|rgb/.test(v) && !(e.__dkA || {})[a]) { (e.__dkA = e.__dkA || {})[a] = v; e.setAttribute(a, map(v, 'x')); } });
+  };
+  const fixAll = root => { fixEl(root); root.querySelectorAll && root.querySelectorAll('[style],[fill],[stroke],[stop-color]').forEach(fixEl); };
+  const apply = () => {
+    const on = dark(); document.documentElement.classList.toggle('dark', on); document.documentElement.style.colorScheme = on ? 'dark' : 'light';
+    const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = on ? '#15191f' : '#ffffff';
+    if (on) {
+      if (!el) { el = document.createElement('style'); el.id = 'dkcss'; el.textContent = css([...document.querySelectorAll('style:not(#dkcss)')].map(s => s.textContent).join('\n')) + '\nhtml.dark img{filter:brightness(.92)}'; document.head.appendChild(el); }
+      el.media = 'all'; fixAll(document.body);
+      if (!obs) { obs = new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(fixAll))); obs.observe(document.body, { childList: true, subtree: true }); }
+    } else {
+      if (el) el.media = 'not all';
+      if (obs) { obs.disconnect(); obs = null; }
+      document.querySelectorAll('*').forEach(e => { if (e.__dkS !== undefined) { e.setAttribute('style', e.__dkS); delete e.__dkS; } if (e.__dkA) { Object.keys(e.__dkA).forEach(a => e.setAttribute(a, e.__dkA[a])); delete e.__dkA; } });
+    }
+    document.querySelectorAll('.th-ic').forEach(b => b.innerHTML = on ? '☀️' : '🌙');
+    document.querySelectorAll('.th-tx').forEach(b => b.textContent = on ? '밝은 화면으로' : '다크 모드로');
+  };
+  mq.addEventListener && mq.addEventListener('change', () => { if (get() === 'auto') apply(); });
+  return { apply, dark, get, set: v => { try { localStorage.setItem(KEY, v); } catch (e) { } apply(); } };
+})();
+function toggleTheme() { TH.set(TH.dark() ? 'light' : 'dark'); toast(TH.dark() ? '다크 모드로 바꿨어요' : '밝은 화면으로 바꿨어요'); }
 
 /* ═════════ 분석: 수강생 특성 · 인도자·섬김이·교사 ═════════ */
 let AN = { dim: '성별', x: '', sc: 'all', role: '인도자', mode: 'dept', q: '', open: '', min: 1 };
@@ -3044,7 +3162,7 @@ const AN_DIMS = [
   ['신앙 년수', s => detailOf(s['수강생ID'])['신앙년수']], ['섭외 유형', s => detailOf(s['수강생ID'])['섭외유형']], ['거주형태', s => detailOf(s['수강생ID'])['거주형태']],
   ['최종학력', s => detailOf(s['수강생ID'])['최종학력']], ['결혼·이성친구', s => detailOf(s['수강생ID'])['결혼·이성친구']], ['자녀', s => detailOf(s['수강생ID'])['자녀']],
   ['종교 거부감', s => detailOf(s['수강생ID'])['종교거부감']], ['신천지 경계심', s => detailOf(s['수강생ID'])['신천지 경계심']], ['복음방 횟수', s => detailOf(s['수강생ID'])['복음방 횟수']],
-  ['재수강', s => detailOf(s['수강생ID'])['재수강 여부']], ['MBTI', s => detailOf(s['수강생ID'])['MBTI']], ['혈액형', s => detailOf(s['수강생ID'])['혈액형']],
+  ['재수강', s => prevOf(s).length ? '재수강' : detailOf(s['수강생ID'])['재수강 여부'] === '네' ? '재수강' : '처음 수강'], ['MBTI', s => detailOf(s['수강생ID'])['MBTI']], ['혈액형', s => detailOf(s['수강생ID'])['혈액형']],
   ['담당전도사', s => s['담당전도사']], ['분반', s => s['분반']], ['인도자 부서', s => s['인도자부서']], ['기수', s => s['기수명']]
 ];
 const anDim = n => (AN_DIMS.find(d => d[0] === n) || AN_DIMS[0])[1];
@@ -3112,7 +3230,7 @@ function whoBody() {
     <div class="chips an-dims">${dims.map(d => `<button class="chip ${AN.dim === d ? 'on' : ''}" onclick="AN.dim=${attr(d)};render()">${esc(d)}<small>${filled(d)}</small></button>`).join('')}</div>
     <div class="row" style="gap:8px;margin:10px 0 4px"><span class="muted">함께 나눠 보기</span><select onchange="AN.x=this.value;render()" style="width:auto"><option value="">(안 함)</option>${dims.filter(d => d !== AN.dim).map(d => `<option ${AN.x === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select><span class="muted" style="font-size:12px">칩 옆 숫자 = 그 항목이 입력된 인원</span></div>
     ${notes.length ? `<div class="alert blue" style="margin:10px 0">${notes.join(' · ')}<br><small class="muted">3명 이상인 항목끼리만 비교해요</small></div>` : ''}
-    <div class="tw"><table class="an-t">${anHead}${rows.map(r => anRow(r[0], r[1], r[2])).join('')}<tr class="an-sum">${(() => { const st = all; return `<td><b>전체</b></td><td class="c"><b>${st.n}</b></td><td class="c">${pct(st.regR)}</td><td class="c">${st.re ? pct(st.endR) : '-'}</td><td class="c">${pct(st.dropR)}</td><td class="c">${pct(st.att)}</td><td></td>`; })()}</tr></table></div>${anStgLegend}
+    <div class="tw"><table class="an-t mc">${anHead}${rows.map(r => anRow(r[0], r[1], r[2])).join('')}<tr class="an-sum">${(() => { const st = all; return `<td><b>전체</b></td><td class="c"><b>${st.n}</b></td><td class="c">${pct(st.regR)}</td><td class="c">${st.re ? pct(st.endR) : '-'}</td><td class="c">${pct(st.dropR)}</td><td class="c">${pct(st.att)}</td><td></td>`; })()}</tr></table></div>${anStgLegend}
   </div>${cross}
   <p class="muted" style="font-size:12px;margin-top:10px">종교·신앙 년수·섭외 유형 등은 수강생 「상세정보(앙케이트)」에 적힌 값으로 계산해요. 비어 있는 사람은 (미입력)으로 묶여요.</p>`;
 }
@@ -3150,7 +3268,7 @@ function leadBody() {
       <div class="card kpi"><div class="l">종강률</div><div class="v">${tot.re ? pct(tot.endR) : '-'}</div><div class="muted" style="font-size:12px;margin-top:2px">${tot.re ? '종강 기수 등록자 ' + tot.re + '명 중' : '종강 기수 자료 없음'}</div></div></div>
     ${bestD ? `<div class="alert blue" style="margin-bottom:12px">센터 등록률이 가장 높은 부서: <b>${esc(bestD.k)}</b> (${pct(bestD.st.regR)}, ${bestD.st.n}명) <small class="muted">· 3명 이상인 부서끼리 비교</small></div>` : ''}
     ${AN.mode === 'person' ? `<div class="row" style="gap:8px;margin-bottom:10px"><input placeholder="${R} 이름·부서 찾기" value="${esc(AN.q)}" oninput="AN.q=this.value;clearTimeout(window.__anq);window.__anq=setTimeout(()=>{render();const i=document.querySelector('#anQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},300)" id="anQ" style="max-width:240px"><select onchange="AN.min=+this.value;render()" style="width:auto">${[1, 2, 3, 5].map(n => `<option value="${n}" ${AN.min === n ? 'selected' : ''}>${n === 1 ? '모두' : n + '명 이상 맡은 사람'}</option>`).join('')}</select><span class="muted">${rows.length}명</span></div>` : ''}
-    <div class="card" style="padding:0"><div class="tw"><table class="an-t">${head}${body || `<tr><td colspan="8" class="muted" style="padding:16px">찾는 ${R}가 없어요</td></tr>`}</table></div></div>${anStgLegend}
+    <div class="card" style="padding:0"><div class="tw"><table class="an-t mc">${head}${body || `<tr><td colspan="8" class="muted" style="padding:16px">찾는 ${R}가 없어요</td></tr>`}</table></div></div>${anStgLegend}
     <p class="muted" style="font-size:12px;margin-top:10px">줄을 누르면 ${AN.mode === 'dept' ? `그 부서의 ${R}와 수강생 명단이` : '맡은 수강생 명단이'} 펼쳐져요. 이름은 수강생 정보의 「${R}」·「${R} 부서」 칸 기준이에요.</p>`;
 }
 function anDeptPeople(list, nm) {
@@ -3818,7 +3936,7 @@ async function deckPng(btn) {
 }
 /** PDF: 슬라이드만 따로 열어 한 장씩 인쇄 (대상에서 「PDF로 저장」) */
 function deckPdf() {
-  const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+  const css = [...document.querySelectorAll('style:not(#dkcss)')].map(s => s.textContent).join('\n');
   const w = window.open('', '_blank'); if (!w) return toast('팝업이 막혀 있어요. 이 사이트의 팝업을 허용해 주세요.', true);
   const html = [...document.querySelectorAll('#deck .sld')].map(s => s.outerHTML.replace(/style="transform:[^"]*"/, '').replace(/contenteditable="true"/g, '')).join('');
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${deckName()}</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"><style>${css}
@@ -4177,7 +4295,7 @@ async function loadDue(force) {
   if (!force && DUE && Date.now() - DUE_AT < 60e3) return DUE;
   DUE = await api('dataDue'); DUE_AT = Date.now(); return DUE;
 }
-const DUE_IC = { '출석': '📋', '기수': '🎓', '재정': '💰', '수료': '🎖', '기준': '📌', '사명자': '👥' };
+const DUE_IC = { '출석': '📋', '기수': '🎓', '재정': '💰', '수료': '🎖', '기준': '📌', '정보': '🗂', '사명자': '👥' };
 function admTodo() {
   if (!DUE) return '<div class="sk" style="height:260px"></div>';
   const it = DUE.items, urg = it.filter(i => i.urgent), cats = {}; it.forEach(i => (cats[i.cat] = cats[i.cat] || []).push(i));
@@ -4231,7 +4349,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-11-30c';
+const BUILD = '2026-11-30d';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
@@ -4243,6 +4361,7 @@ const BUILD = '2026-11-30c';
 (async function init() {
   // 매번 비밀번호로 로그인: 이 기기에 오래 남는 로그인·비밀번호·보관 데이터는 모두 지움 (브라우저를 닫으면 로그아웃)
   try { Object.keys(localStorage).forEach(k => { if (/^dc_(pw|tk|db\|)/.test(k)) localStorage.removeItem(k); }); Object.keys(sessionStorage).forEach(k => { if (k.indexOf('dc_pw') === 0) sessionStorage.removeItem(k); }); } catch (e) { }
+  try { TH.apply(); } catch (e) { }
   if (authed()) start(); else showLogin();
 })();
 </script>
