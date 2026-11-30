@@ -750,6 +750,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#93c5fd!import
 .me-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.me-g>div{border:1px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column}.me-g span{font-size:11.5px;color:var(--sub);font-weight:600}.me-g b{font-size:14px}
 .tg-code{font-size:22px;font-weight:800;letter-spacing:.12em;background:#eef2ff;color:#3730a3;border-radius:10px;padding:10px 14px;margin:10px 0;text-align:center;font-variant-numeric:tabular-nums}
 .ro-note{background:var(--line2);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-size:13px;color:var(--ink2);margin-bottom:12px}
+.an-mix{display:grid;gap:10px}.an-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line2);gap:2px}.an-bar i{display:block;height:100%;min-width:3px}.an-bar.sm{height:10px;min-width:90px}
+.an-lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}.an-lg span{display:inline-flex;align-items:center;gap:5px}.an-lg i{width:9px;height:9px;border-radius:3px;display:inline-block}.an-lg small{color:var(--sub);font-size:11px}
+.an-dims{flex-wrap:wrap}.an-dims .chip small{margin-left:4px;font-size:11px;color:var(--sub)}.an-dims .chip.on small{color:inherit;opacity:.8}
+.an-t th small{display:block;font-weight:500;font-size:10.5px;color:var(--sub)}.an-t td,.an-t th{white-space:nowrap}.an-t .an-stg{width:22%;min-width:110px}.an-t tr.an-sum td{background:var(--line2)}
+.an-t tr.click{cursor:pointer}.an-t tr.click:hover td,.an-t tr.on td{background:var(--line2)}.an-open td{background:#fafbfd;padding:10px 14px!important;white-space:normal!important}
+.an-ppl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.an-p{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:pointer}.an-p:hover{border-color:var(--pri)}
+.an-stu{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px}.an-stu>div>*{white-space:nowrap}.an-stu>div>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.an-stu>div{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}.an-stu>div:hover{border-color:var(--pri)}
+.an-x td,.an-x th{white-space:nowrap}.dash2>.card{margin-top:0!important}
+@media (max-width:700px){.an-t .an-stg{display:none}}
 </style>
 </head>
 <body>
@@ -2889,7 +2898,7 @@ async function delStaff(id) {
 
 /* ═════════ 분석 ═════════ */
 PAGES.analysis = () => {
-  const tab = ROUTE.arg || 'diag', tabs = [['diag', '진단'], ['kpi', '성과 지표'], ['month', '월별 추이'], ['flow', '흐름·요인'], ['cohort', '기수 비교'], ['ins', '강사'], ['eva', '전도사'], ['lead', '인도자·부서']];
+  const tab = ROUTE.arg || 'diag', tabs = [['diag', '진단'], ['kpi', '성과 지표'], ['month', '월별 추이'], ['flow', '흐름·요인'], ['cohort', '기수 비교'], ['ins', '강사'], ['eva', '전도사'], ['who', '수강생 특성'], ['lead', '인도자·섬김이·교사']];
   const scope = `<div class="row" style="margin-bottom:12px"><span class="muted">분석 범위</span><div class="chips">${['종강 기수만', '전체 기수'].map(x => `<button class="chip ${(DB.statScope || '종강 기수만') === x ? 'on' : ''}" onclick="setScope(${attr(x)},this)">${x}</button>`).join('')}</div></div>`;
   let body = '';
   if (tab === 'diag') body = diagBody();
@@ -2906,11 +2915,8 @@ PAGES.analysis = () => {
     const bars = arr => { const mx = Math.max(1, ...arr.map(x => x[1])); return arr.map(x => `<div class="hbar"><span class="t">${esc(x[0])}</span><div class="bar"><i style="width:${x[1] / mx * 100}%;background:var(--bad)"></i></div><b>${x[1]}</b></div>`).join('') || '<div class="muted">탈락 기록이 없어요</div>'; };
     body = `<div class="grid g-2"><div class="card"><h3>사유별 <small>${d.length}명</small></h3>${bars(cnt(s => s['탈락사유']))}</div><div class="card"><h3>탈락 단계별</h3>${bars(cnt(stg))}</div><div class="card"><h3>담당전도사별</h3>${bars(cnt(s => s['담당전도사']))}</div><div class="card"><h3>기수별</h3>${bars(cnt(s => String(s['기수명'])))}</div></div>`;
   }
-  if (tab === 'lead') {
-    const g = key => { const m = {}; live().forEach(s => { const k = s[key] || '(미입력)', x = m[k] = m[k] || { k, a: 0, r: 0, f: 0, d: 0 }; x.a++; if (s['센터등록일']) x.r++; if (s['입교일']) x.f++; if (s['탈락일']) x.d++; }); return Object.values(m).sort((a, b) => b.a - a.a).map(x => ({ [key === '인도자' ? '인도자' : '소속부서']: x.k, '입고': x.a, '등록': x.r, '입교': x.f, '탈락': x.d, '입고→등록': x.a ? x.r / x.a : '', '등록→입교': x.r ? x.f / x.r : '' })); };
-    const cols = k => [[k, 't'], ['입고', 'n'], ['등록', 'n'], ['입교', 'n'], ['탈락', 'n'], ['입고→등록', 'p'], ['등록→입교', 'p']];
-    body = `<p class="muted" style="margin-top:0">전도 파이프라인과 이어서 보는 인도자·부서별 결과예요. 진행 중인 기수도 포함돼요.</p><div class="card" style="padding:0"><h3 style="padding:16px 20px 0">부서별</h3>${statTable(g('소속부서'), cols('소속부서'))}</div><div class="card mt" style="padding:0"><h3 style="padding:16px 20px 0">인도자별</h3>${statTable(g('인도자'), cols('인도자'))}</div>`;
-  }
+  if (tab === 'who') body = whoBody();
+  if (tab === 'lead') body = leadBody();
   return `<div class="ph"><div><h1>분석</h1><p>현황을 보고, 문제를 찾고, 무엇을 고칠지 정하는 곳이에요</p></div></div><div class="tabs">${tabs.map(t => `<a href="#analysis/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${body}`;
 };
 /* ═════════ 진단: 문제 찾기 ═════════ */
@@ -3024,6 +3030,134 @@ function statTable(rows, cols, onclick) {
     : t === 'd' ? `<td class="c" style="font-weight:700;color:${num(v) > 0 ? 'var(--ok)' : num(v) < 0 ? 'var(--bad)' : ''}">${v === '' || v === undefined ? '-' : (num(v) > 0 ? '+' : '') + (Math.round(num(v) * 1000) / 10) + '%p'}</td>`
     : t === 'n' ? `<td class="c">${v === '' || v === undefined ? '-' : v}</td>` : `<td>${esc(v)}</td>`;
   return `<div class="tw"><table><tr>${cols.map(c => `<th class="${c[1] === 't' ? '' : 'c'}">${esc(c[0])}</th>`).join('')}</tr>${rows.map(r => `<tr class="${onclick ? 'click' : ''}" ${onclick ? `onclick="${esc(onclick(r))}"` : ''}>${cols.map(c => cell(r[c[0]], c[1])).join('')}</tr>`).join('')}</table></div>`;
+}
+
+/* ═════════ 분석: 수강생 특성 · 인도자·섬김이·교사 ═════════ */
+let AN = { dim: '성별', x: '', sc: 'all', role: '인도자', mode: 'dept', q: '', open: '', min: 1 };
+const AN_AGE = s => { const b = String(s['실제생년월일'] || s['생년월일'] || '').slice(0, 10); if (!/^\d{4}-\d\d/.test(b)) return ''; const ref = String(s['입고일'] || '').slice(0, 10) || todayStr(); let a = +ref.slice(0, 4) - +b.slice(0, 4); if (ref.slice(5) < b.slice(5)) a--; if (!(a > 5 && a < 100)) return ''; return a < 20 ? '10대' : a < 25 ? '20대 초반' : a < 30 ? '20대 후반' : a < 40 ? '30대' : a < 50 ? '40대' : a < 60 ? '50대' : '60대 이상'; };
+const AN_AGE_ORDER = ['10대', '20대 초반', '20대 후반', '30대', '40대', '50대', '60대 이상'];
+const AN_STAGE = s => s['탈락일'] ? '탈락' : s['입교일'] ? '입교' : s['고등진급일'] ? '고등' : s['중등진급일'] ? '중등' : s['센터등록일'] ? '초등' : '등록 전';
+/* [이름, 값 꺼내기] — d: 상세정보(앙케이트) 칸 */
+const AN_DIMS = [
+  ['성별', s => s['성별']], ['연령대', AN_AGE], ['종교(신앙여부)', s => detailOf(s['수강생ID'])['신앙여부']], ['편입부서', s => s['소속부서']],
+  ['신앙 년수', s => detailOf(s['수강생ID'])['신앙년수']], ['섭외 유형', s => detailOf(s['수강생ID'])['섭외유형']], ['거주형태', s => detailOf(s['수강생ID'])['거주형태']],
+  ['최종학력', s => detailOf(s['수강생ID'])['최종학력']], ['결혼·이성친구', s => detailOf(s['수강생ID'])['결혼·이성친구']], ['자녀', s => detailOf(s['수강생ID'])['자녀']],
+  ['종교 거부감', s => detailOf(s['수강생ID'])['종교거부감']], ['신천지 경계심', s => detailOf(s['수강생ID'])['신천지 경계심']], ['복음방 횟수', s => detailOf(s['수강생ID'])['복음방 횟수']],
+  ['재수강', s => detailOf(s['수강생ID'])['재수강 여부']], ['MBTI', s => detailOf(s['수강생ID'])['MBTI']], ['혈액형', s => detailOf(s['수강생ID'])['혈액형']],
+  ['담당전도사', s => s['담당전도사']], ['분반', s => s['분반']], ['인도자 부서', s => s['인도자부서']], ['기수', s => s['기수명']]
+];
+const anDim = n => (AN_DIMS.find(d => d[0] === n) || AN_DIMS[0])[1];
+const anVal = (n, s) => { const v = String(anDim(n)(s) || '').trim(); return v || '(미입력)'; };
+function anPool() {
+  const ended = n => (cohortOf(n) || {})['상태'] === '종강';
+  return live().filter(s => AN.sc === 'all' ? true : AN.sc === 'ended' ? ended(s['기수명']) : AN.sc === 'run' ? !ended(s['기수명']) : String(s['기수명']) === AN.sc);
+}
+/** 한 묶음의 지표: 인원 · 등록률 · 진급 · 종강률(종강 기수의 등록자 중 입교) · 탈락률 · 출석률 */
+function anStat(list) {
+  const n = list.length, reg = list.filter(s => s['센터등록일']), ended = n => (cohortOf(n) || {})['상태'] === '종강';
+  const re = reg.filter(s => ended(s['기수명'])), at = list.filter(s => s['출석률'] !== '' && s['출석률'] !== undefined && s['출석률'] !== null).map(s => num(s['출석률']));
+  return { n, reg: reg.length, regR: n ? reg.length / n : '', mid: list.filter(s => s['중등진급일']).length, fin: list.filter(s => s['입교일']).length,
+    re: re.length, endR: re.length ? re.filter(s => s['입교일']).length / re.length : '', drop: list.filter(s => s['탈락일']).length, dropR: n ? list.filter(s => s['탈락일']).length / n : '',
+    att: at.length ? at.reduce((a, b) => a + b, 0) / at.length : '' };
+}
+function anGroup(list, key) { const m = {}; list.forEach(s => { const k = key(s); (m[k] = m[k] || []).push(s); }); return m; }
+const anSortKeys = (dim, keys) => dim === '연령대' ? keys.sort((a, b) => (AN_AGE_ORDER.indexOf(a) + 1 || 99) - (AN_AGE_ORDER.indexOf(b) + 1 || 99)) : keys;
+const AN_COL = ['#2b6cb8', '#e0782e', '#3a9e6f', '#8b5cc7', '#d14b6a', '#2a9bb0', '#b08a1e', '#64748b'];
+function anMix(list, dim, top) {   // 구성 비율 막대 (가장 많은 순 · 나머지는 기타)
+  const m = anGroup(list, s => anVal(dim, s)); let arr = Object.entries(m).map(([k, v]) => [k, v.length]).sort((a, b) => b[1] - a[1]);
+  if (dim === '연령대') arr = anSortKeys(dim, arr.map(x => x[0])).map(k => [k, m[k].length]);
+  const mi = arr.filter(x => x[0] === '(미입력)'), rest = arr.filter(x => x[0] !== '(미입력)'), lim = top || 6;
+  const shown = rest.slice(0, lim), etc = rest.slice(lim).reduce((a, b) => a + b[1], 0), tot = list.length || 1;
+  const parts = shown.concat(etc ? [['기타', etc]] : []);
+  return `<div class="an-mix"><div class="an-bar">${parts.map((x, i) => `<i style="width:${x[1] / tot * 100}%;background:${AN_COL[i % AN_COL.length]}" title="${esc(x[0])} ${x[1]}명"></i>`).join('')}${mi.length ? `<i style="width:${mi[0][1] / tot * 100}%;background:#e2e8f0" title="미입력 ${mi[0][1]}명"></i>` : ''}</div>
+    <div class="an-lg">${parts.map((x, i) => `<span><i style="background:${AN_COL[i % AN_COL.length]}"></i>${esc(x[0])} <b>${x[1]}</b><small>${pct(x[1] / tot)}</small></span>`).join('')}${mi.length ? `<span class="muted"><i style="background:#e2e8f0"></i>미입력 ${mi[0][1]}</span>` : ''}</div></div>`;
+}
+function anScopeSel() {
+  const cs = cohorts().slice().sort((a, b) => String(b['개강일']).localeCompare(String(a['개강일'])));
+  return `<select onchange="AN.sc=this.value;AN.open='';render()" style="width:auto"><option value="all" ${AN.sc === 'all' ? 'selected' : ''}>전체 기수</option><option value="ended" ${AN.sc === 'ended' ? 'selected' : ''}>종강한 기수만</option><option value="run" ${AN.sc === 'run' ? 'selected' : ''}>진행 중인 기수만</option>${cs.map(c => `<option value="${esc(c['기수명'])}" ${AN.sc === String(c['기수명']) ? 'selected' : ''}>${esc(c['기수명'])}</option>`).join('')}</select>`;
+}
+const anHead = `<tr><th>항목</th><th class="c">인원</th><th class="c">센터 등록률</th><th class="c">종강률<small>종강 기수 등록자 중 입교</small></th><th class="c">탈락률</th><th class="c">평균 출석률</th><th class="an-stg">단계</th></tr>`;
+function anRow(k, st, list, extra) {
+  const stg = ['입교', '고등', '중등', '초등', '등록 전', '탈락'], cc = { '입교': '#2b6cb8', '고등': '#5b9be0', '중등': '#9cc3ee', '초등': '#cfe0f5', '등록 전': '#e2e8f0', '탈락': '#e5484d' }, sm = {}; list.forEach(s => { const g = AN_STAGE(s); sm[g] = (sm[g] || 0) + 1; });
+  return `<tr ${extra || ''}><td><b>${esc(k)}</b></td><td class="c">${st.n}</td><td class="c"><span class="b ${TONE(st.regR, .8, .6)}">${pct(st.regR)}</span></td><td class="c">${st.re ? `<span class="b ${TONE(st.endR, .5, .3)}">${pct(st.endR)}</span><small class="muted"> ${st.re}명 중</small>` : '<span class="muted">-</span>'}</td><td class="c"><span class="b ${TONE(st.dropR, .1, .25, true)}">${pct(st.dropR)}</span></td><td class="c">${pct(st.att)}</td>
+    <td class="an-stg"><div class="an-bar sm">${stg.filter(g => sm[g]).map(g => `<i style="width:${sm[g] / st.n * 100}%;background:${cc[g]}" title="${g} ${sm[g]}명"></i>`).join('')}</div></td></tr>`;
+}
+const anStgLegend = `<div class="vlg" style="margin-top:8px">${[['입교', '#2b6cb8'], ['고등', '#5b9be0'], ['중등', '#9cc3ee'], ['초등', '#cfe0f5'], ['등록 전', '#e2e8f0'], ['탈락', '#e5484d']].map(x => `<span><i style="background:${x[1]}"></i>${x[0]}</span>`).join('')}</div>`;
+/** 수강생 특성 분석 */
+function whoBody() {
+  const P = anPool(), all = anStat(P);
+  if (!P.length) return empty('이 범위에 수강생이 없어요', '위에서 범위를 바꿔 보세요.');
+  const dims = AN_DIMS.map(d => d[0]), filled = n => P.filter(s => anVal(n, s) !== '(미입력)').length;
+  const G = anGroup(P, s => anVal(AN.dim, s)), keys = anSortKeys(AN.dim, Object.keys(G).sort((a, b) => a === '(미입력)' ? 1 : b === '(미입력)' ? -1 : G[b].length - G[a].length));
+  const rows = keys.map(k => [k, anStat(G[k]), G[k]]);
+  const ok = rows.filter(r => r[0] !== '(미입력)' && r[1].n >= 3);
+  const best = ok.length > 1 && ok.some(r => r[1].regR > 0) ? ok.reduce((a, b) => (b[1].regR || 0) > (a[1].regR || 0) ? b : a) : null, worst = ok.length > 1 ? ok.reduce((a, b) => (b[1].dropR || 0) > (a[1].dropR || 0) ? b : a) : null;
+  const okE = ok.filter(r => r[1].re >= 3), bestE = okE.length > 1 && okE.some(r => r[1].endR > 0) ? okE.reduce((a, b) => (b[1].endR || 0) > (a[1].endR || 0) ? b : a) : null;
+  const notes = [best && `센터 등록률이 가장 높은 쪽은 <b>${esc(best[0])}</b> (${pct(best[1].regR)})`, bestE && `종강률이 가장 높은 쪽은 <b>${esc(bestE[0])}</b> (${pct(bestE[1].endR)})`, worst && worst[1].drop && `탈락률이 가장 높은 쪽은 <b style="color:var(--bad)">${esc(worst[0])}</b> (${pct(worst[1].dropR)})`].filter(Boolean);
+  // 교차표
+  let cross = '';
+  if (AN.x && AN.x !== AN.dim) {
+    const ck = anSortKeys(AN.x, Object.keys(anGroup(P, s => anVal(AN.x, s))).sort((a, b) => a === '(미입력)' ? 1 : b === '(미입력)' ? -1 : 0));
+    cross = `<div class="card mt"><h3>${esc(AN.dim)} × ${esc(AN.x)} <small>칸 = 인원 · 아래는 센터 등록률</small></h3><div class="tw"><table class="an-x"><tr><th></th>${ck.map(c => `<th class="c">${esc(c)}</th>`).join('')}<th class="c">합계</th></tr>${keys.map(k => `<tr><td><b>${esc(k)}</b></td>${ck.map(c => { const l = G[k].filter(s => anVal(AN.x, s) === c), st = anStat(l); return `<td class="c">${l.length ? `<b>${l.length}</b><div class="muted" style="font-size:11px">${pct(st.regR)}</div>` : '<span class="muted">·</span>'}</td>`; }).join('')}<td class="c"><b>${G[k].length}</b></td></tr>`).join('')}</table></div></div>`;
+  }
+  return `<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><span class="muted">범위</span>${anScopeSel()}<span class="muted" style="margin-left:6px">전체 ${all.n}명 · 등록 ${all.reg} · 입교 ${all.fin} · 탈락 ${all.drop}</span></div>
+  <div class="dash2">
+    <div class="card"><h3>성별</h3>${anMix(P, '성별')}</div>
+    <div class="card"><h3>연령대 <small>입고일 기준 나이</small></h3>${anMix(P, '연령대', 7)}</div>
+    <div class="card"><h3>종교(신앙 여부)</h3>${anMix(P, '종교(신앙여부)')}</div>
+    <div class="card"><h3>편입부서</h3>${anMix(P, '편입부서')}</div>
+  </div>
+  <div class="card mt"><h3>항목별로 자세히 <small>어떤 사람이 잘 등록하고 끝까지 남는지</small></h3>
+    <div class="chips an-dims">${dims.map(d => `<button class="chip ${AN.dim === d ? 'on' : ''}" onclick="AN.dim=${attr(d)};render()">${esc(d)}<small>${filled(d)}</small></button>`).join('')}</div>
+    <div class="row" style="gap:8px;margin:10px 0 4px"><span class="muted">함께 나눠 보기</span><select onchange="AN.x=this.value;render()" style="width:auto"><option value="">(안 함)</option>${dims.filter(d => d !== AN.dim).map(d => `<option ${AN.x === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select><span class="muted" style="font-size:12px">칩 옆 숫자 = 그 항목이 입력된 인원</span></div>
+    ${notes.length ? `<div class="alert blue" style="margin:10px 0">${notes.join(' · ')}<br><small class="muted">3명 이상인 항목끼리만 비교해요</small></div>` : ''}
+    <div class="tw"><table class="an-t">${anHead}${rows.map(r => anRow(r[0], r[1], r[2])).join('')}<tr class="an-sum">${(() => { const st = all; return `<td><b>전체</b></td><td class="c"><b>${st.n}</b></td><td class="c">${pct(st.regR)}</td><td class="c">${st.re ? pct(st.endR) : '-'}</td><td class="c">${pct(st.dropR)}</td><td class="c">${pct(st.att)}</td><td></td>`; })()}</tr></table></div>${anStgLegend}
+  </div>${cross}
+  <p class="muted" style="font-size:12px;margin-top:10px">종교·신앙 년수·섭외 유형 등은 수강생 「상세정보(앙케이트)」에 적힌 값으로 계산해요. 비어 있는 사람은 (미입력)으로 묶여요.</p>`;
+}
+/** 인도자 · 섬김이 · 교사 — 부서별 / 개인별 */
+function leadBody() {
+  const P = anPool(), R = AN.role, dk = R + '부서';
+  const roles = ['인도자', '섬김이', '교사'], has = P.filter(s => String(s[R] || '').trim());
+  const top = `<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><div class="chips">${roles.map(r => `<button class="chip ${R === r ? 'on' : ''}" onclick="AN.role=${attr(r)};AN.open='';render()">${r}</button>`).join('')}</div>
+    <div class="chips">${[['dept', '부서별'], ['person', '개인별']].map(m => `<button class="chip ${AN.mode === m[0] ? 'on' : ''}" onclick="AN.mode=${attr(m[0])};AN.open='';render()">${m[1]}</button>`).join('')}</div><span class="muted">범위</span>${anScopeSel()}</div>`;
+  if (!has.length) return top + empty(`${R}가 입력된 수강생이 없어요`, `수강생 정보에서 「${R}」와 「${R} 부서」를 적으면 여기서 볼 수 있어요.`);
+  const nm = s => String(s[R] || '').trim(), dp = s => String(s[dk] || '').trim() || '(부서 미입력)';
+  let groups, label;
+  if (AN.mode === 'dept') { label = R + ' 부서'; groups = anGroup(has, dp); }
+  else { label = R; groups = {}; Object.entries(anGroup(has, nm)).forEach(([k, l]) => { const dc = {}; l.forEach(x => { const d = dp(x); dc[d] = (dc[d] || 0) + 1; }); const ds = Object.keys(dc).sort((a, b) => dc[b] - dc[a]); groups[k + '\u0001' + ds.filter(d => d !== '(부서 미입력)').join(', ') || ds[0]] = l; }); }
+  let rows = Object.entries(groups).map(([k, l]) => ({ k, l, st: anStat(l), ppl: new Set(l.map(nm)).size }));
+  if (AN.mode === 'person' && AN.q) rows = rows.filter(r => r.k.toLowerCase().includes(AN.q.toLowerCase()));
+  if (AN.mode === 'person' && AN.min > 1) rows = rows.filter(r => r.st.n >= AN.min);
+  rows.sort((a, b) => b.st.n - a.st.n || (b.st.regR || 0) - (a.st.regR || 0));
+  const tot = anStat(has), ppl = new Set(has.map(nm)).size;
+  const multi = Object.values(anGroup(has, nm)).filter(l => l.length >= 2);
+  const lines = AN.mode === 'dept' ? rows.map(r => r.st.n >= 3 ? r : null).filter(Boolean) : [];
+  const bestD = lines.length > 1 && lines.some(r => r.st.regR > 0) ? lines.reduce((a, b) => (b.st.regR || 0) > (a.st.regR || 0) ? b : a) : null;
+  const head = `<tr><th>${esc(label)}</th>${AN.mode === 'dept' ? `<th class="c">${R} 수</th>` : '<th>부서</th>'}<th class="c">맡은 수강생</th><th class="c">센터 등록률</th><th class="c">종강률<small>종강 기수 등록자 중 입교</small></th><th class="c">탈락률</th><th class="c">평균 출석률</th><th class="an-stg">단계</th></tr>`;
+  const body = rows.map(r => {
+    const [n1, d1] = r.k.split('\u0001'), key = r.k, open = AN.open === key, st = r.st;
+    const row = anRow(AN.mode === 'dept' ? n1 : n1, st, r.l, `class="click ${open ? 'on' : ''}" onclick="AN.open=AN.open===${attr(key)}?'':${attr(key)};render()"`)
+      .replace('<td class="c">' + st.n + '</td>', (AN.mode === 'dept' ? `<td class="c">${r.ppl}명</td>` : `<td>${esc(d1)}</td>`) + `<td class="c">${st.n}</td>`);
+    const det = open ? `<tr class="an-open"><td colspan="8">${AN.mode === 'dept' ? anDeptPeople(r.l, nm) : ''}${anStuList(r.l)}</td></tr>` : '';
+    return row + det;
+  }).join('');
+  return top + `<div class="grid g-kpi" style="margin-bottom:12px">
+      <div class="card kpi"><div class="l">${R}</div><div class="v">${ppl}명</div><div class="muted" style="font-size:12px;margin-top:2px">수강생 ${has.length}명을 맡음 (입력률 ${pct(has.length / P.length)})</div></div>
+      <div class="card kpi"><div class="l">2명 이상 맡은 ${R}</div><div class="v">${multi.length}명</div><div class="muted" style="font-size:12px;margin-top:2px">1인당 평균 ${ppl ? Math.round(has.length / ppl * 10) / 10 : 0}명</div></div>
+      <div class="card kpi"><div class="l">센터 등록률</div><div class="v">${pct(tot.regR)}</div><div class="muted" style="font-size:12px;margin-top:2px">${R}가 있는 수강생 기준</div></div>
+      <div class="card kpi"><div class="l">종강률</div><div class="v">${tot.re ? pct(tot.endR) : '-'}</div><div class="muted" style="font-size:12px;margin-top:2px">${tot.re ? '종강 기수 등록자 ' + tot.re + '명 중' : '종강 기수 자료 없음'}</div></div></div>
+    ${bestD ? `<div class="alert blue" style="margin-bottom:12px">센터 등록률이 가장 높은 부서: <b>${esc(bestD.k)}</b> (${pct(bestD.st.regR)}, ${bestD.st.n}명) <small class="muted">· 3명 이상인 부서끼리 비교</small></div>` : ''}
+    ${AN.mode === 'person' ? `<div class="row" style="gap:8px;margin-bottom:10px"><input placeholder="${R} 이름·부서 찾기" value="${esc(AN.q)}" oninput="AN.q=this.value;clearTimeout(window.__anq);window.__anq=setTimeout(()=>{render();const i=document.querySelector('#anQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},300)" id="anQ" style="max-width:240px"><select onchange="AN.min=+this.value;render()" style="width:auto">${[1, 2, 3, 5].map(n => `<option value="${n}" ${AN.min === n ? 'selected' : ''}>${n === 1 ? '모두' : n + '명 이상 맡은 사람'}</option>`).join('')}</select><span class="muted">${rows.length}명</span></div>` : ''}
+    <div class="card" style="padding:0"><div class="tw"><table class="an-t">${head}${body || `<tr><td colspan="8" class="muted" style="padding:16px">찾는 ${R}가 없어요</td></tr>`}</table></div></div>${anStgLegend}
+    <p class="muted" style="font-size:12px;margin-top:10px">줄을 누르면 ${AN.mode === 'dept' ? `그 부서의 ${R}와 수강생 명단이` : '맡은 수강생 명단이'} 펼쳐져요. 이름은 수강생 정보의 「${R}」·「${R} 부서」 칸 기준이에요.</p>`;
+}
+function anDeptPeople(list, nm) {
+  const g = anGroup(list, nm), arr = Object.entries(g).map(([k, l]) => [k, anStat(l)]).sort((a, b) => b[1].n - a[1].n);
+  return `<div class="an-ppl">${arr.map(([k, st]) => `<span class="an-p" onclick="event.stopPropagation();AN.mode='person';AN.q=${attr(k)};AN.open='';render()"><b>${esc(k)}</b> ${st.n}명 · 등록 ${st.reg} · 입교 ${st.fin}${st.drop ? ` · <span style="color:var(--bad)">탈락 ${st.drop}</span>` : ''}</span>`).join('')}</div>`;
+}
+function anStuList(list) {
+  return `<div class="an-stu">${list.slice().sort((a, b) => String(b['기수명']).localeCompare(String(a['기수명']))).map(s => { const g = AN_STAGE(s); return `<div onclick="event.stopPropagation();editStudent(${attr(s['수강생ID'])})"><b>${esc(s['이름'])}</b><span class="muted">${esc(s['기수명'])}</span><span class="b ${g === '탈락' ? 'bad' : g === '입교' ? 'ok' : ''}">${g}</span><span class="muted">${s['출석률'] !== '' && s['출석률'] !== undefined ? '출석 ' + pct(num(s['출석률'])) : ''}</span></div>`; }).join('')}</div>`;
 }
 
 /* ═════════ 보고서 (인쇄 · PDF) ═════════ */
@@ -4096,7 +4230,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-11-30a';
+const BUILD = '2026-11-30b';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
