@@ -3159,11 +3159,11 @@ function settingsBody() {
   <div class="card mt"><h3>휴지통 <small>${trash.length}명</small></h3>${trash.length ? trash.map(t => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line2)"><b>${esc(t['이름'])}</b><span class="muted">${esc(t['기수명'])} · ${md(t['보관일'])} 삭제</span><span class="sp"></span><button class="btn sm" onclick="restoreStu(${attr(t['수강생ID'])},this)">되살리기</button><button class="btn d sm" onclick="purgeStu(${attr(t['수강생ID'])})">영구 삭제</button></div>`).join('') : '<div class="muted">비어 있어요</div>'}</div>`;
 }
 function kpiSetCard(S2) {
-  const K = Object.assign({ endTarget: .6, regTarget: .765, years: {} }, S2.kpi || {}), cy = SHIN(new Date().getFullYear()), ys = [cy, cy - 1, cy - 2];
+  const K = Object.assign({ endTarget: .6, regTarget: .765, years: {} }, S2.kpi || {}), cy = SHIN(new Date().getFullYear()), ys = [cy + 1, cy, cy - 1, cy - 2];
   const f = (y, k, ph) => `<input type="number" step="any" data-ky="${y}.${k}" value="${esc((K.years[y] || {})[k] ?? '')}" placeholder="${ph || ''}" style="width:100%">`;
   return `<div class="card mt"><h3>성과 지표 <small>분석 → 성과 지표 · 발표 자료 → 월말 성과보고서</small></h3><div class="setgrid"><label class="fld"><span>종강률 목표</span><div class="row" style="flex-wrap:nowrap"><input type="number" data-kt="endTarget" value="${Math.round(K.endTarget * 1000) / 10}" style="width:100%"><span class="muted">%</span></div></label><label class="fld"><span>면접 대비 등록률 목표</span><div class="row" style="flex-wrap:nowrap"><input type="number" data-kt="regTarget" value="${Math.round(K.regTarget * 1000) / 10}" style="width:100%"><span class="muted">%</span></div></label></div>
     <div class="sec">연도별 외부 기준 · 명단 없는 해의 실적 <span class="muted" style="font-weight:500">비워 두면 기수 기록에서 자동 집계 · 적으면 그 값을 씀 (명단 없는 지난해 등)</span></div>
-    <div class="tw" style="box-shadow:none"><table class="htbl"><tr><th>연도</th><th>전도재적</th><th>지파 평균 종강률(%)</th><th>지파 재적 대비 입교율(%)</th><th>개강 기수</th><th>입고(면접)</th><th>센터 등록</th><th>종강 최종 인원</th><th>입교</th></tr>${ys.map(y => `<tr><td><b>신 ${y}년</b></td><td>${f(y, 'members', '명')}</td><td>${f(y, 'tribeEnd')}</td><td>${f(y, 'tribeMem')}</td><td>${f(y, 'opened')}</td><td>${f(y, 'interview')}</td><td>${f(y, 'reg')}</td><td>${f(y, 'final')}</td><td>${f(y, 'fin')}</td></tr>`).join('')}</table></div></div>`;
+    <div class="tw" style="box-shadow:none"><table class="htbl"><tr><th>연도</th><th>전도재적</th><th>지파 평균 종강률(%)</th><th>지파 재적 대비 입교율(%)</th><th>개강 기수</th><th>입고(면접)</th><th>센터 등록</th><th>종강 최종 인원</th><th>입교</th></tr>${ys.map(y => `<tr><td style="white-space:nowrap"><b>신 ${y}년</b><div class="muted" style="font-size:12px;font-weight:500">${y + 1983}년${y === cy ? ' · 올해' : y === cy + 1 ? ' · 내년' : ''}</div></td><td>${f(y, 'members', '명')}</td><td>${f(y, 'tribeEnd')}</td><td>${f(y, 'tribeMem')}</td><td>${f(y, 'opened')}</td><td>${f(y, 'interview')}</td><td>${f(y, 'reg')}</td><td>${f(y, 'final')}</td><td>${f(y, 'fin')}</td></tr>`).join('')}</table></div></div>`;
 }
 function readSets() {
   const o = JSON.parse(JSON.stringify(SETS));
@@ -4096,7 +4096,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-11-26g';
+const BUILD = '2026-11-30a';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
