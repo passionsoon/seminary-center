@@ -777,9 +777,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#93c5fd!import
 }
 .mo-h h3{margin:0 0 10px;font-size:16px}.mo-h small{font-weight:500;color:var(--sub);font-size:12px;margin-left:6px}
 .mo-g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-.mo-c{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-height:128px;position:relative;overflow:hidden;transition:transform .15s}
+.mo-c{border-radius:18px!important;display:flex;flex-direction:column;gap:6px;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-height:128px;position:relative;overflow:hidden;transition:transform .15s}
 .mo-c:hover{transform:translateY(-2px)}.mo-c::after{content:'›';position:absolute;right:14px;bottom:10px;color:var(--sub);font-size:18px}
-.mo-c.g{background:linear-gradient(160deg,#f1f9f2,var(--surface) 70%)}.mo-c.b{background:linear-gradient(160deg,#eef4fd,var(--surface) 70%)}.mo-c.v{background:linear-gradient(160deg,#f5f0fd,var(--surface) 70%)}.mo-c.o{background:linear-gradient(160deg,#fdf4ea,var(--surface) 70%)}
+.mo-c.mt1{background:linear-gradient(160deg,#f1f9f2,var(--surface) 70%)}.mo-c.mt2{background:linear-gradient(160deg,#eef4fd,var(--surface) 70%)}.mo-c.mt3{background:linear-gradient(160deg,#f5f0fd,var(--surface) 70%)}.mo-c.mt4{background:linear-gradient(160deg,#fdf4ea,var(--surface) 70%)}
 .mo-t{font-size:13px;font-weight:700;color:var(--ink2)}.mo-t .b{font-size:11px;margin-left:4px}
 .mo-v{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.1}.mo-v small{font-size:13px;font-weight:600;color:var(--sub);margin-left:2px}.mo-none{font-size:16px;font-weight:700;color:var(--ink2)}
 .mo-s{font-size:12px;color:var(--sub)}
@@ -791,6 +791,38 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#93c5fd!import
 .em-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.em-l a{font-size:12.5px;background:var(--line2);border-radius:8px;padding:4px 8px;color:var(--ink)}.em-l small{color:var(--sub);margin-left:4px}
 @media (max-width:900px){.mo-g{grid-template-columns:repeat(2,1fr)}.fn-row{grid-template-columns:1fr}.fn-r{grid-template-columns:auto auto auto auto;justify-content:start}}
 @media (max-width:520px){.mo-g{gap:8px}.mo-c{padding:12px;min-height:110px}.mo-v{font-size:24px}.fn-b{grid-template-columns:78px 1fr 28px 50px}}
+/* ═════════ v6: 맛디아지파 대시보드처럼 크게 · 진하게 · 색으로 구분 ═════════ */
+:root{--ink:#0b1220;--ink2:#1f2937;--sub:#4b5563;--line:#e2e6ee;--line2:#f1f4f8;--bg:#f2f4f8}
+html,body{font-size:15.5px;color:var(--ink)}
+.ph h1{font-size:29px;font-weight:900;letter-spacing:-.035em;background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:var(--ink)!important}
+.ph p{font-size:14.5px;color:var(--sub);margin-top:4px}
+.card{border-radius:18px;border:1px solid var(--line);box-shadow:0 1px 3px rgba(15,23,42,.05),0 8px 24px -18px rgba(15,23,42,.25)}
+.card h3{font-size:18px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.card h3 small{font-size:13px;color:var(--sub);font-weight:500}
+.kpi .l{font-size:14px;font-weight:700;color:var(--ink2)}
+.kpi .v{font-size:34px;font-weight:900;letter-spacing:-.035em;line-height:1.15}
+.kpi .v small{font-size:15px;font-weight:700}
+th{font-size:13px!important;font-weight:800!important;color:#334155!important;background:#eef2f7!important}
+td{font-size:14.5px;color:var(--ink)}
+.muted{color:#5b6473}
+.b{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px}
+.btn{font-size:14.5px;font-weight:700}.btn.sm{font-size:13px}
+.chip{font-size:14px;font-weight:700}
+.tabs a{font-size:15px;font-weight:700}
+.navg{font-size:12px!important;color:#64748b!important;font-weight:800!important}
+#side nav a{font-size:15px!important;font-weight:700!important}
+#side nav a .nt small{font-size:11.5px!important;color:#6b7280!important}
+#side nav a.on{background:linear-gradient(90deg,#e0ecff,#f1f6ff)!important;border-color:#c7dbff!important;color:#1d4ed8!important;font-weight:800!important}
+#side nav a.on .ic{background:#2563eb!important;color:#fff!important}
+.alert{font-size:14.5px;font-weight:600}
+.cbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-4px 0 16px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.cb-l{font-size:12px;font-weight:800;color:var(--sub);margin-right:2px}
+.cb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--line2);color:var(--ink2);border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px;cursor:pointer}
+.cb small{font-size:11px;color:var(--warn-d);font-weight:700}.cb.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}.cb.on small{color:#fde68a}
+.cb-dot{width:8px;height:8px;border-radius:50%;background:#cbd5e1;display:inline-block}.cb-dot.on{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+.cb-sel{width:auto;border-radius:999px;padding:7px 12px;font-weight:700;font-size:13.5px}.cb-sel.on{border-color:#1d4ed8;color:#1d4ed8}
+.bk-one+.bk-one{margin-top:16px}.bk-h{gap:10px;flex-wrap:wrap;margin-bottom:12px}
+@media (max-width:760px){html,body{font-size:15px}.ph h1{font-size:23px;white-space:nowrap;flex-shrink:0}.kpi .v{font-size:27px}.card h3{font-size:16.5px}.cbar{flex-wrap:nowrap;overflow-x:auto;margin-left:-2px;margin-right:-2px}.cb{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -922,6 +954,7 @@ const CAP_I = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" strok
 function decorate() {
   const v = $('#view'); if (!v) return;
   const bn = secBanner(); if (bn) v.insertAdjacentHTML('afterbegin', bn);
+  if ((ONE_PAGES.includes(ROUTE.page) || (ROUTE.page === 'followup' && FU.scope !== 'all') || (ROUTE.page === 'finance' && FN.scope !== 'all') || (ROUTE.page === 'students' && SF.scope === 'cur')) && !isCo() && !v.querySelector('.cbar')) { const ph0 = v.querySelector('.ph'); if (ph0) ph0.insertAdjacentHTML('afterend', cohortBar(ROUTE.page)); }
   v.querySelectorAll('table.mc').forEach(t => { const hs = [...(t.rows[0] || { cells: [] }).cells].map(c => (c.firstChild && c.firstChild.nodeType === 3 ? c.firstChild.textContent : c.textContent).trim()); [...t.rows].slice(1).forEach(r => { if (r.cells.length === hs.length) [...r.cells].forEach((c, i) => c.setAttribute('data-label', hs[i])); }); });
   if (ROLE.type === 'viewer') {   // 보기 전용: 입력·수정 버튼은 감추고 안내 한 줄
     v.querySelectorAll('button.btn, a.btn').forEach(b => { if (/^\s*(\+|명단 붙여넣기|가져오기|저장|수정|정보 수정|삭제|추가|새 |출석 체크|입력|보내기|기록|등록)/.test(b.textContent) && !b.classList.contains('cap-page')) b.style.display = 'none'; });
@@ -1367,7 +1400,8 @@ async function start() {
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
   const nav = isCo() ? CO_NAV : NAV, mnav = isCo() ? CO_NAV[0][1].slice(0, 4).map(n => [n[0], n[1], n[2].replace(' 체크', '').replace(' 현황', '')]).concat([['more', 'menu', '더보기']]) : MOBILE_NAV;
   if (!window.PICK0) window.PICK0 = document.querySelector('.cohortPick').innerHTML;
-  if (!isCo()) { document.querySelector('.cohortPick').innerHTML = PICK0; $('#cohortSelM').style.display = ''; }
+  if (!isCo()) { const cp = document.querySelector('.cohortPick'); cp.innerHTML = PICK0; cp.style.display = 'none'; $('#cohortSelM').style.display = 'none'; if (!window.__allInit) { window.__allInit = 1; WK.scope = 'all'; FU.scope = 'all'; FN.scope = 'all'; SF.scope = 'all'; } }
+  else { document.querySelector('.cohortPick').style.display = ''; $('#cohortSelM').style.display = ''; }
   if (isCo()) { document.querySelector('.cohortPick').innerHTML = (ROLE.cohorts || []).length > 1 ? `<label>담당 기수</label><select onchange="pickMyCohort(this.value)">${ROLE.cohorts.map(c => `<option ${c === ROLE.cohort ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : `<label>담당 기수</label><b style="display:block;font-size:15px;padding:2px 0">${esc(ROLE.cohort)}</b>`; $('#cohortSelM').style.display = 'none'; S.cohort = ROLE.cohort; }
   paintMe(); LAST_ACT = Date.now(); setTimeout(loadMe, 400);
   $('#nav').innerHTML = nav.map(g => `<div class="navg">${g[0]}</div>` + g[1].map(n => `<a href="#${n[0]}" data-p="${n[0]}"><span class="ic">${icon(n[1], 16)}</span><span class="nt">${n[2]}${NAV_DESC[n[0]] ? `<small>${NAV_DESC[n[0]]}</small>` : ''}</span></a>`).join('')).join('');
@@ -1390,6 +1424,7 @@ function route() {
   if (isCo() && !['attend', 'students', 'weekly', 'wreport', 'book', 'progress', 'followup', 'register', 'present', 'finance'].includes(ROUTE.page)) ROUTE = { page: 'attend' };
   if (['attend', 'book', 'progress', 'register', 'followup', 'report'].includes(ROUTE.page) && ROUTE.arg && cohortOf(ROUTE.arg)) setCohort(ROUTE.arg);
   if (ROUTE.page === 'cohort' && cohortOf(ROUTE.arg)) setCohort(ROUTE.arg);
+  if (ROUTE.page === 'book') BOOKALL = !(ROUTE.arg && cohortOf(ROUTE.arg));
   closeAll(); vtip(null, '');
   render(); window.scrollTo(0, 0);
 }
@@ -1438,6 +1473,16 @@ function pickCohort(n) {
   if (ROUTE.page === 'cohort') { location.hash = 'cohort/' + encodeURIComponent(n); return; }
   render();
 }
+const ONE_PAGES = ['attend', 'book', 'register', 'progress', 'report'];
+let BOOKALL = true;
+function cohortBar(page) {
+  if (isCo()) return '';
+  const cs = cohorts(), act = cs.filter(c => c['상태'] !== '종강').sort((a, b) => String(a['개강일']).localeCompare(String(b['개강일']))), end = cs.filter(c => c['상태'] === '종강');
+  const all = page === 'book' && BOOKALL, cur = all ? '' : curCohort();
+  const dot = c => c['상태'] === '진행중' ? '<i class="cb-dot on"></i>' : '<i class="cb-dot"></i>';
+  return `<div class="cbar noprint"><span class="cb-l">기수</span>${page === 'book' ? `<button class="cb ${all ? 'on' : ''}" onclick="pickBar('__all')">전체 기수</button>` : ''}${act.map(c => `<button class="cb ${String(c['기수명']) === cur ? 'on' : ''}" onclick="pickBar(${attr(c['기수명'])})">${dot(c)}${esc(c['기수명'])}<small>${c['상태'] === '모집중' ? '모집중' : ''}</small></button>`).join('')}${end.length ? `<select class="cb-sel ${end.some(c => String(c['기수명']) === cur) ? 'on' : ''}" onchange="pickBar(this.value)"><option value="">종강 기수 ${end.length}개 ▾</option>${end.map(c => `<option value="${esc(c['기수명'])}" ${String(c['기수명']) === cur ? 'selected' : ''}>${esc(c['기수명'])}</option>`).join('')}</select>` : ''}</div>`;
+}
+function pickBar(v) { if (!v) return; if (v === '__all') { BOOKALL = true; render(); return; } BOOKALL = false; pickCohort(v); }
 function needCohort() { return `<div class="card empty"><b>기수가 없습니다</b>「기수 관리」에서 첫 기수를 만들어 주세요.<div class="mt"><button class="btn p" onclick="go('cohorts');setTimeout(()=>editCohort(),50)">+ 새 기수 만들기</button></div></div>`; }
 
 /* ═════════ 데이터 도우미 ═════════ */
@@ -2267,6 +2312,10 @@ function wkTrend(cs, from) {
 /* ═════════ 출석부 ═════════ */
 PAGES.book = () => {
   const n = curCohort(); if (!n) return needCohort();
+  if (!isCo() && BOOKALL) {
+    const act = cohorts().filter(c => c['상태'] !== '종강').sort((a, b) => String(a['개강일']).localeCompare(String(b['개강일'])));
+    return `<div class="ph"><div><h1>출석부</h1><p>진행 중인 모든 기수 · 칸을 누르면 바로 고칠 수 있어요</p></div></div>${act.map(c => { const m = String(c['기수명']); return `<div class="card bk-one"><div class="row bk-h"><h3 style="margin:0">${esc(m)} <span class="b ${c['상태'] === '진행중' ? 'ok' : 'warn'}">${esc(c['상태'] || '')}</span></h3><span class="muted">${esc([c['강사'], c['전도사1'], c['전도사2']].filter(Boolean).join(' · '))}</span><span class="sp"></span><button class="btn sm" onclick="pickBar(${attr(m)})">이 기수만 크게</button><button class="btn sm" onclick="bookCsv(${attr(m)})">⬇ 엑셀</button></div>${bookBody(m)}</div>`; }).join('') || needCohort()}`;
+  }
   return `<div class="ph"><div><h1>출석부</h1><p>${esc(n)} · 칸을 누르면 바로 고칠 수 있어요</p></div><div class="acts"><button class="btn" onclick="bookCsv(${attr(n)})">⬇ 엑셀로 받기</button></div></div>${preBook(n)}${bookBody(n)}`;
 };
 function bookData(n) {
@@ -3119,10 +3168,10 @@ function homeMonthly() {
   const card = (ic, t, badge, big, sub, href, tone) => `<a class="mo-c ${tone || ''}" href="#${href}"><div class="mo-t">${ic} ${t} <span class="b">${badge}</span></div><div class="mo-v">${big}</div><div class="mo-s">${sub}</div></a>`;
   return `<div class="mo-h"><h3>📅 ${d.getFullYear()}년 ${M}월 결산 <small>지난달 마감 숫자 · 매달 1일에 다음 달로 넘어가요</small></h3></div>
   <div class="mo-g">
-    ${card('🌱', M + '월 개강', op.length + '개 기수', op.length ? `${S(op, 'inN')}<small>명 입고</small>` : `<span class="mo-none">${M}월 개강 기수 없음</span>`, op.length ? op.map(x => esc(x.n)).join(' · ') : '', 'admin/oc', 'g')}
-    ${card('🎓', M + '월 종강', en.length + '개 기수', en.length ? r(S(en, 'fin'), S(en, 'final')) : `<span class="mo-none">${M}월 종강 기수 없음</span>`, en.length ? `입교 ${S(en, 'fin')} / 총원 ${S(en, 'final')}명` : '', 'admin/oc', 'b')}
-    ${card('🙋', M + '월 센터 등록', rg.length + '개 기수', rg.length ? `${S(rg, 'reg')}<small>명</small>` : `<span class="mo-none">${M}월 등록 기수 없음</span>`, rg.length ? `입고 ${S(rg, 'inN')}명 대비 ${r(S(rg, 'reg'), S(rg, 'inN'))}` : '', 'admin/oc', 'v')}
-    ${card('⏱', '지금 진행 중', live.length + '개 기수', at ? pct(ar / at) : '-', `최근 수업 출석 ${ar} / ${at}명${ex.length ? ` · 예상 입교 ${exN}명(${tot ? pct(exN / tot) : '-'})` : ''}`, 'admin/oc', 'o')}
+    ${card('🌱', M + '월 개강', op.length + '개 기수', op.length ? `${S(op, 'inN')}<small>명 입고</small>` : `<span class="mo-none">${M}월 개강 기수 없음</span>`, op.length ? op.map(x => esc(x.n)).join(' · ') : '', 'admin/oc', 'mt1')}
+    ${card('🎓', M + '월 종강', en.length + '개 기수', en.length ? r(S(en, 'fin'), S(en, 'final')) : `<span class="mo-none">${M}월 종강 기수 없음</span>`, en.length ? `입교 ${S(en, 'fin')} / 총원 ${S(en, 'final')}명` : '', 'admin/oc', 'mt2')}
+    ${card('🙋', M + '월 센터 등록', rg.length + '개 기수', rg.length ? `${S(rg, 'reg')}<small>명</small>` : `<span class="mo-none">${M}월 등록 기수 없음</span>`, rg.length ? `입고 ${S(rg, 'inN')}명 대비 ${r(S(rg, 'reg'), S(rg, 'inN'))}` : '', 'admin/oc', 'mt3')}
+    ${card('⏱', '지금 진행 중', live.length + '개 기수', at ? pct(ar / at) : '-', `최근 수업 출석 ${ar} / ${at}명${ex.length ? ` · 예상 입교 ${exN}명(${tot ? pct(exN / tot) : '-'})` : ''}`, 'admin/oc', 'mt4')}
   </div>`;
 }
 /** 개강 퍼널: 수강접수 → 수강신청(입고) → 센터 등록 */
@@ -3726,7 +3775,7 @@ function vizCompare(G, opt) {
 /** 히트맵: 줄 × 월 출석률 + 앞·뒤 평균 · 증감 */
 function vizHeat(G) {
   const ms = G.ms; if (!ms.length || !G.rows.length) return '<div class="muted vz-empty">자료가 아직 없어요</div>';
-  const per = (l) => l.length === 1 ? Number(l[0].slice(5)) + '월' : Number(l[0].slice(5)) + '~' + Number(l[l.length - 1].slice(5)) + '월';
+  const per = (l) => !l || !l.length ? '-' : l.length === 1 ? Number(l[0].slice(5)) + '월' : Number(l[0].slice(5)) + '~' + Number(l[l.length - 1].slice(5)) + '월';
   const td = (v, c) => { if (v === '' || v === undefined) return '<td class="hm-na">-</td>'; const h = heatOf(v); return `<td style="background:${h[1]};color:${h[2]}" data-tip="${c ? c.ok + '/' + c.n + '회 출석 · 실시간 ' + pct(c.rl / c.n) : ''}">${(Math.round(v * 1000) / 10).toFixed(1)}%</td>`; };
   const dd = d => d === '' ? '<td class="hm-na">-</td>' : `<td class="hm-d" style="color:${d >= 0 ? '#15803d' : '#b91c1c'};background:${d >= 0 ? '#ecfdf3' : '#fef2f2'}">${d >= 0 ? '+' : '−'}${Math.abs(Math.round(d * 1000) / 10).toFixed(1)}%p</td>`;
   const row = (r, tot) => { const s = STAT(r.b === '' ? r.all : r.b); return `<tr class="${tot ? 'hm-tot' : ''}"><th>${!tot && G.by === '기수' ? `<i class="dot" style="background:${colorOf(r.k)}"></i>` : ''}${esc(r.k)}</th>${tot ? '<td class="hm-gap"></td>' : `<td><span class="cm-s" style="color:${s[1]};border-color:${s[1]}55;background:${s[1]}12">${s[2]} ${s[0]}</span></td>`}${r.v.map((v, i) => td(v, r.cells[i])).join('')}<td class="hm-gap"></td>${td(r.a)}${td(r.b)}${dd(r.d)}</tr>`; };
@@ -4453,7 +4502,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-08a';
+const BUILD = '2026-12-08b';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
