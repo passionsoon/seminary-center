@@ -4225,7 +4225,7 @@ PAGES.absrep = () => {
   const tom = (() => { const t = new Date(todayStr() + 'T00:00:00'); t.setDate(t.getDate() + 1); return t.toISOString().slice(0, 10); })();
   const pre = (DB.prechk || []).filter(r => String(r['날짜']).slice(0, 10) >= todayStr());
   const ro = ROLE.type === 'viewer';
-  const panel = `<div class="card mt"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h3 style="margin:0">텔레그램 출석방 <small>기수마다 주제방 하나 · 수업 날 ${att.hour === undefined ? 9 : att.hour}시 출석표 · 전날 ${att.pre === undefined ? 22 : att.pre}시 참석 확인</small></h3>${ro ? '' : '<button class="btn sm" onclick="abSetup()">⚙ 출석방 설정</button>'}</div>
+  const panel = `<div class="card mt"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h3 style="margin:0">텔레그램 출석방 <small>기수마다 주제방 하나 · 수업 날 ${att.hour === undefined ? 9 : att.hour}시 출석표 · 전날 ${(att.remind === undefined ? 18 : att.remind) < 24 ? (att.remind === undefined ? 18 : att.remind) + '시 연락 알림 · ' : ''}${att.pre === undefined ? 22 : att.pre}시 참석 확인</small></h3>${ro ? '' : '<button class="btn sm" onclick="abSetup()">⚙ 출석방 설정</button>'}</div>
     <div class="tw mt" style="box-shadow:none"><table class="htbl mc"><tr><th>기수</th><th>수업 요일</th><th>주제방</th><th class="c">다가오는 참석 확인</th><th></th></tr>
     ${live.map(c => { const n = String(c['기수명']), d = abDays(n), on = topics[n] !== undefined, pc = pre.filter(r => String(r['기수명']) === n), cnt = s => pc.filter(r => r['상태'] === s).length;
       return `<tr><td><i class="dot" style="background:${colorOf(n)}"></i><b>${esc(n)}</b></td><td>${ro ? (d.join('·') || '-') : `<div class="chips">${WDK.map(w => `<button class="chip sm ${d.includes(w) ? 'on' : ''}" onclick="abDay(${attr(n)},'${w}')">${w}</button>`).join('')}</div>`}</td>
@@ -4251,13 +4251,13 @@ async function abSetup() {
     const [r, ch] = await Promise.all([api('attInfo', {}), api('tgChats', {})]), a = r.att || {};
     $('#dBody').innerHTML = `<p class="muted">비서봇이 들어가 있는 단체방 중에서 <b>출석방</b>으로 쓸 방을 고르세요. 그 방이 「주제(토픽)」를 쓰는 방이어야 하고, 주제방을 자동으로 만들려면 봇을 그 방의 관리자로 지정하고 「주제 관리」 권한을 켜 주세요.</p>
       <div class="list mt">${(ch.chats || []).filter(c => String(c.id).startsWith('-')).map(c => `<button class="btn ${String(c.id) === String(a.chat) ? 'p' : ''}" style="display:flex;width:100%;justify-content:space-between;margin-bottom:6px" onclick="abChat(${attr(c.id)},this)"><span>${esc(c.name || '(이름 없음)')}</span><span class="muted">${String(c.id) === String(a.chat) ? '출석방' : esc(c.id)}</span></button>`).join('') || '<div class="empty">봇이 들어간 단체방이 아직 없어요. 신학부방에 봇을 초대한 뒤 다시 열어 주세요.</div>'}</div>
-      <div class="form mt2">${F('hour', '수업 날 출석표 보내는 시각', a.hour === undefined ? 9 : a.hour, 'number', null, { hint: '0~23시 · 24 = 끄기' })}${F('pre', '전날 참석 확인 보내는 시각', a.pre === undefined ? 22 : a.pre, 'number', null, { hint: '0~23시 · 24 = 끄기' })}</div>
+      <div class="form mt2">${F('hour', '수업 날 출석표 보내는 시각', a.hour === undefined ? 9 : a.hour, 'number', null, { hint: '0~23시 · 24 = 끄기' })}${F('remind', '전날 「내일 수업 — 연락 돌려 주세요」 알림 시각', a.remind === undefined ? 18 : a.remind, 'number', null, { hint: '담당 전도사님 이름을 불러서 알려요 · 24 = 끄기' })}${F('pre', '전날 참석 확인 보내는 시각', a.pre === undefined ? 22 : a.pre, 'number', null, { hint: '0~23시 · 24 = 끄기' })}</div>
       <div class="row mt" style="justify-content:flex-end"><button class="btn p" onclick="abHours(this)">시각 저장</button></div>`;
   } catch (e) { $('#dBody').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 async function abSaveAtt(r) { if (SETS) SETS.tg = Object.assign({}, SETS.tg, { att: r.att }); DB.settings = Object.assign({}, DB.settings, { tg: Object.assign({}, (DB.settings || {}).tg, { att: r.att }) }); }
 async function abChat(id, btn) { busy(btn, true); try { abSaveAtt(await api('attConfig', { chat: id })); toast('출석방을 정했어요'); closeDrawer(); render(); } catch (e) { toast(e.message, true); } finally { busy(btn, false); } }
-async function abHours(btn) { const v = vals(); busy(btn, true); try { abSaveAtt(await api('attConfig', { hour: num(v.hour), pre: num(v.pre) })); toast('저장했어요'); closeDrawer(); render(); } catch (e) { toast(e.message, true); } finally { busy(btn, false); } }
+async function abHours(btn) { const v = vals(); busy(btn, true); try { abSaveAtt(await api('attConfig', { hour: num(v.hour), remind: num(v.remind), pre: num(v.pre) })); toast('저장했어요'); closeDrawer(); render(); } catch (e) { toast(e.message, true); } finally { busy(btn, false); } }
 async function abTopic(n, btn) { busy(btn, true); try { abSaveAtt(await api('attSetup', { cohort: n })); toast(n + ' 출석 주제방을 만들었어요'); render(); } catch (e) { toast(e.message, true); } finally { busy(btn, false); } }
 async function abPost(n, kind, btn) {
   let date = todayStr(); if (kind === 'pre') { const d = abDays(n); const t = new Date(todayStr() + 'T00:00:00'); for (let i = 0; i < 7; i++) { t.setDate(t.getDate() + 1); if (!d.length || d.includes('일월화수목금토'[t.getDay()])) break; } date = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
@@ -4821,7 +4821,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-08g';
+const BUILD = '2026-12-08h';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
