@@ -856,6 +856,15 @@ th{background:#f6f8fb!important;color:#475467!important;font-size:12.5px!importa
 .muted{color:#667085}
 html.dark body{background:var(--bg)}html.dark .card,html.dark .tw{border-color:#2b3442}html.dark th{background:#1b222d!important;color:#c3cad6!important;border-color:#2b3442!important}html.dark td{border-color:#262e3a}html.dark table tr.click:hover td{background:#1d2530}html.dark .r4-home a{border-color:#2b3442!important;background:var(--surface)!important}
 @media (max-width:760px){.sf-ax{font-size:17px}.sf-lv{font-size:17px}.sf-lg{font-size:12.5px}}
+.pr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:14px;align-items:start}.pr-g>.card{margin-top:0}
+.pr-c.off{opacity:.6}.pr-h{display:flex;gap:12px;align-items:flex-start}.pr-h h3{margin:0;font-size:18px}.pr-ic{width:42px;height:42px;border-radius:12px;background:var(--pri-l);color:var(--pri);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pr-a{font-size:13.5px;color:var(--ink2);margin-top:4px}.lnk{background:none;border:0;padding:0;color:var(--pri);font-weight:700;cursor:pointer;font-size:13px;text-decoration:none}
+.pr-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}.pr-chips span{background:var(--line2);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.pr-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px}.pr-t{font-size:13px;font-weight:800;color:var(--sub);margin-bottom:6px}.pr-t small{font-weight:600}
+.pr-r{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}.pr-r span{color:var(--sub)}.pr-r.tot b{color:var(--bad)}
+.pr-sec{display:grid;gap:6px}.pr-s{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;background:var(--line2);border-radius:10px;padding:7px 10px}.pr-s span{font-size:13.5px;font-weight:700}.pr-s em{font-style:normal;color:var(--sub);font-weight:600}.pr-s code{font-family:ui-monospace,Menlo,monospace;font-size:14px;font-weight:700;letter-spacing:.06em}
+.pr-m{margin-top:12px;padding:10px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;font-size:13.5px;white-space:pre-wrap}
+@media (max-width:760px){.pr-g{grid-template-columns:1fr}.pr-cols{grid-template-columns:1fr}.pr-s{grid-template-columns:1fr auto auto}.pr-s code{grid-column:1/-1;order:3}}
 </style>
 </head>
 <body>
@@ -926,6 +935,7 @@ html.dark body{background:var(--bg)}html.dark .card,html.dark .tw{border-color:#
 /* ═════════ 설정 ═════════ */
 const DEFAULT_API = 'https://script.google.com/macros/s/AKfycbwqvK_bKcaVfHq5AkIBIro7u3l-a7nDrdZqF1h8dXUg8ezL0UNXPCxDEJD-arbsv_Qu/exec';
 const IC = {
+  bld: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8.5 7h2M13.5 7h2M8.5 11h2M13.5 11h2M8.5 15h2M13.5 15h2M10 21v-3h4v3"/>',
   home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
   check: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m8 12 3 3 5-6"/>',
   cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -951,7 +961,7 @@ const IC = {
 };
 const icon = (k, sz) => `<svg class="i" width="${sz || 18}" height="${sz || 18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k] || ''}</svg>`;
 /* ═════════ 고화질 이미지 저장 · CSV 내보내기 (모든 화면 공통) ═════════ */
-const NAV_DESC = { home: '전체 기수 한눈에', weekly: '이번 주 출결 흐름', wreport: '보고용 출석표', book: '회차별 출석부', finance: '기수 통장 · 입출금', sfin: '회계 월 마감 · 텔레그램', students: '명단 · 단계 · 상담', cohorts: '개강 · 등록 · 종강', staff: '강사 · 전도사 · 조직', admin: '핵심 지표 · 입력 비서', analysis: '추이 · 비교 · 성과', present: '발표용 슬라이드', settings: '기준 · 알림 · 자동 작업', attend: '오늘 출석 체크', followup: '결석자 연락 · 보강', progress: '진도 · 수업 일정', register: '센터 등록 판정' };
+const NAV_DESC = { home: '전체 기수 한눈에', weekly: '이번 주 출결 흐름', wreport: '보고용 출석표', book: '회차별 출석부', finance: '기수 통장 · 입출금', sfin: '회계 월 마감 · 텔레그램', prop: '센터 · 계약 · 비밀번호', students: '명단 · 단계 · 상담', cohorts: '개강 · 등록 · 종강', staff: '강사 · 전도사 · 조직', admin: '핵심 지표 · 입력 비서', analysis: '추이 · 비교 · 성과', present: '발표용 슬라이드', settings: '기준 · 알림 · 자동 작업', attend: '오늘 출석 체크', followup: '결석자 연락 · 보강', progress: '진도 · 수업 일정', register: '센터 등록 판정' };
 async function h2c() { await loadLib('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js', () => window.html2canvas); if (document.fonts && document.fonts.ready) await document.fonts.ready; }
 const fileSafe = s => String(s || '').replace(/[\\/:*?"<>|\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
 async function snapEl(el, name, btn) {
@@ -1013,7 +1023,7 @@ function decorate() {
   });
 }
 const NAV = [
-  ['운영', [['home', 'home', '대시보드'], ['weekly', 'week', '주간 현황'], ['wreport', 'print', '출석 보고서'], ['book', 'cal', '출석부'], ['finance', 'won', '기수 재정'], ['sfin', 'won', '신학부 재정']]],
+  ['운영', [['home', 'home', '대시보드'], ['weekly', 'week', '주간 현황'], ['wreport', 'print', '출석 보고서'], ['book', 'cal', '출석부'], ['finance', 'won', '기수 재정'], ['sfin', 'won', '신학부 재정'], ['prop', 'bld', '부동산 현황']]],
   ['사람', [['students', 'users', '수강생'], ['cohorts', 'layers', '기수 관리'], ['staff', 'org', '사명자·조직도']]],
   ['분석', [['admin', 'trend', '종합 행정'], ['analysis', 'chart', '분석'], ['present', 'slides', '발표 자료'], ['settings', 'gear', '설정']]]
 ];
@@ -1021,7 +1031,7 @@ const CO_NAV = [['담당 기수', [['attend', 'check', '출석 체크'], ['stude
 const MOBILE_NAV = [['home', 'home', '홈'], ['book', 'cal', '출석부'], ['students', 'users', '수강생'], ['cohorts', 'layers', '기수'], ['more', 'menu', '더보기']];
 const STAGES = ['센터(등록전)', '초등(등록)', '중등', '고등', '입교', '탈락'];
 const ATT = ['실시간', '보강', '결석'];
-const KEYS = { staff: ['고유번호'], cohort: ['기수명'], student: ['수강생ID'], session: ['기수명', '회차'], attend: ['기록ID'], summary: ['기수명', '회차'], survey: ['수강생ID'], fin: ['거래ID'], sfin: ['구분', '월'] };
+const KEYS = { staff: ['고유번호'], cohort: ['기수명'], student: ['수강생ID'], session: ['기수명', '회차'], attend: ['기록ID'], summary: ['기수명', '회차'], survey: ['수강생ID'], fin: ['거래ID'], sfin: ['구분', '월'], prop: ['시설ID'] };
 let DB = null, ROUTE = { page: 'home' }, DIRTY = false, MEMO = {};
 const LINK_C = new URLSearchParams(location.search).get('c') || '';   // 기수 담당자 링크(?c=기수명)
 let ROLE = { type: LINK_C ? 'cohort' : 'admin', cohort: LINK_C };
@@ -1461,7 +1471,7 @@ function route() {
   closeAll(); vtip(null, '');
   render(); window.scrollTo(0, 0);
 }
-const TITLES = { present: '발표 자료', finance: '기수 재정', sfin: '신학부 재정', followup: '결석·보강', settings: '설정', report: '보고서', home: '대시보드', attend: '출석 체크', book: '출석부', progress: '수업 일정', register: '등록 판정', students: '수강생', cohorts: '기수 관리', cohort: '기수', staff: '사명자·조직도', analysis: '분석', weekly: '주간 현황', wreport: '출석 보고서' };
+const TITLES = { present: '발표 자료', finance: '기수 재정', sfin: '신학부 재정', prop: '부동산 현황', followup: '결석·보강', settings: '설정', report: '보고서', home: '대시보드', attend: '출석 체크', book: '출석부', progress: '수업 일정', register: '등록 판정', students: '수강생', cohorts: '기수 관리', cohort: '기수', staff: '사명자·조직도', analysis: '분석', weekly: '주간 현황', wreport: '출석 보고서' };
 function render() {
   if (!DB) return;
   MEMO = {}; paintQueue();
@@ -4199,6 +4209,69 @@ function finCatBars(F, kind) {
   const rows = Object.keys(by).sort((a, b) => by[b] - by[a]).map(k => ({ k, v: by[k] }));
   return vizBars(rows, { max: Math.max(1, ...rows.map(r => r.v)), fmt: won, color: kind === '출금' ? '#dc2626' : '#16a34a', target: null });
 }
+/* ═════════ 부동산 현황: 센터·교실·숙소 (평수 · 보증금 · 월세 · 관리비 · 계약 · 출입/와이파이/컴퓨터 비밀번호) ═════════ */
+const PROP_SEC = [['현관비밀번호', '🚪 현관'], ['사무실비밀번호', '🔑 사무실'], ['와이파이비밀번호', '📶 와이파이'], ['컴퓨터비밀번호', '💻 컴퓨터'], ['기타비밀번호', '🔒 기타']];
+const PRP = { show: {}, q: '', st: '사용중' };
+function propRows() { return (DB.prop || []).slice().sort((a, b) => (num(a['순서']) || 999) - (num(b['순서']) || 999) || String(a['이름']).localeCompare(String(b['이름']))); }
+const dday = d => { if (!/^\d{4}-\d{2}-\d{2}/.test(String(d || ''))) return null; return Math.round((new Date(String(d).slice(0, 10) + 'T00:00:00') - new Date(todayStr() + 'T00:00:00')) / 864e5); };
+PAGES.prop = () => {
+  const all = propRows(), list = all.filter(r => (PRP.st === 'all' || (r['상태'] || '사용중') === PRP.st) && (!PRP.q || [r['이름'], r['주소'], r['구분'], r['용도'], r['메모']].join(' ').includes(PRP.q)));
+  const live = all.filter(r => (r['상태'] || '사용중') === '사용중'), T = k => live.reduce((a, r) => a + num(r[k]), 0);
+  const soon = live.filter(r => { const d = dday(r['계약만기']); return d !== null && d <= 90; });
+  const ro = ROLE.type === 'viewer';
+  const head = `<div class="ph"><div><h1>부동산 현황</h1><p>센터·교실·숙소의 평수 · 보증금 · 월세 · 관리비 · 계약 · 출입 정보를 한곳에</p></div><div class="acts">${ro ? '' : '<button class="btn p" onclick="propEdit()">+ 시설 추가</button>'}</div></div>`;
+  const kp = [['사용 중인 시설', live.length + '<small>곳</small>', 'var(--ink)', T('평수') ? '총 ' + (Math.round(T('평수') * 10) / 10) + '평' : ''], ['매달 나가는 돈', won(T('월세') + T('관리비')), 'var(--bad)', '월세 ' + won(T('월세')) + ' + 관리비 ' + won(T('관리비'))], ['보증금 합계', won(T('보증금')), 'var(--pri)', '돌려받을 돈'], ['계약 만기 90일 안', soon.length + '<small>곳</small>', soon.length ? 'var(--warn)' : 'var(--ok)', soon.length ? soon.map(r => esc(r['이름'])).join(', ') : '임박한 계약 없음']];
+  const bar = `<div class="row mt" style="flex-wrap:wrap;gap:8px"><div class="chips">${[['사용중', '사용 중'], ['종료', '종료'], ['all', '전체']].map(c => `<button class="chip ${PRP.st === c[0] ? 'on' : ''}" onclick="PRP.st='${c[0]}';render()">${c[1]}</button>`).join('')}</div><span class="sp"></span><input type="search" placeholder="이름·주소 검색" value="${esc(PRP.q)}" oninput="PRP.q=this.value;clearTimeout(window._pq);window._pq=setTimeout(render,300)" style="width:200px"></div>`;
+  if (!all.length) return head + `<div class="card empty"><b>아직 등록한 시설이 없어요</b>센터 본관, 증설 교실, 숙소 같은 곳을 하나씩 추가해 주세요. 평수·월세·관리비·계약 만기와 현관·와이파이·컴퓨터 비밀번호까지 같이 적어 둘 수 있어요.${ro ? '' : '<div class="mt"><button class="btn p" onclick="propEdit()">+ 첫 시설 추가</button></div>'}</div>`;
+  return head + `<div class="grid g-kpi">${kp.map(k => `<div class="card kpi"><div class="l">${k[0]}</div><div class="v" style="color:${k[2]};font-size:24px">${k[1]}</div>${k[3] ? `<div class="muted" style="font-size:12.5px">${k[3]}</div>` : ''}</div>`).join('')}</div>${bar}
+  <div class="pr-g mt">${list.map(propCard).join('') || '<div class="card empty">조건에 맞는 시설이 없어요</div>'}</div>
+  <p class="muted mt" style="font-size:12.5px">🔒 비밀번호는 관리자·서무 계정에만 보여요 (보기 전용·기수 담당 계정에는 서버에서부터 가려서 보내요). 구글 시트 「DB_부동산」에도 저장되니 시트 공유 범위를 꼭 확인하세요.</p>`;
+};
+function propCard(r) {
+  const id = String(r['시설ID']), d = dday(r['계약만기']), cost = num(r['월세']) + num(r['관리비']), ro = ROLE.type === 'viewer';
+  const addr = [r['주소'], r['상세주소']].filter(Boolean).join(' ');
+  const rowv = (l, v) => v === '' || v === undefined || v === null ? '' : `<div class="pr-r"><span>${l}</span><b>${v}</b></div>`;
+  const sec = PROP_SEC.filter(([k]) => r[k] !== '' && r[k] !== undefined).map(([k, l]) => {
+    const hidden = r[k] === '●●●', on = PRP.show[id + k];
+    return `<div class="pr-s"><span>${l}${k === '와이파이비밀번호' && r['와이파이이름'] ? ` <em>${esc(r['와이파이이름'])}</em>` : ''}</span><code>${hidden ? '권한 없음' : on ? esc(r[k]) : '••••••'}</code>${hidden ? '' : `<button class="btn sm" onclick="PRP.show['${esc(id + k)}']=!PRP.show['${esc(id + k)}'];render()">${on ? '숨기기' : '보기'}</button><button class="btn sm" onclick="navigator.clipboard.writeText(${attr(String(r[k]))}).then(()=>toast('복사했어요'))">복사</button>`}</div>`;
+  }).join('');
+  return `<div class="card pr-c ${(r['상태'] || '사용중') === '종료' ? 'off' : ''}">
+    <div class="pr-h"><div class="pr-ic">${icon('bld', 22)}</div><div style="min-width:0"><h3>${esc(r['이름'] || '(이름 없음)')} ${r['구분'] ? `<span class="b">${esc(r['구분'])}</span>` : ''}${(r['상태'] || '사용중') === '종료' ? ' <span class="b bad">종료</span>' : ''}</h3>
+      ${addr ? `<div class="pr-a">${esc(addr)} <button class="lnk" onclick="navigator.clipboard.writeText(${attr(addr)}).then(()=>toast('주소를 복사했어요'))">복사</button> · <a class="lnk" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${encodeURIComponent(r['주소'] || addr)}">지도</a></div>` : '<div class="pr-a muted">주소 미입력</div>'}</div>
+      ${ro ? '' : `<button class="btn sm" style="margin-left:auto" onclick="propEdit(${attr(id)})">수정</button>`}</div>
+    <div class="pr-chips">${[r['평수'] ? r['평수'] + '평' : '', r['층'] ? r['층'] : '', r['용도'] || '', num(r['대면교실']) ? '대면 교실 ' + num(r['대면교실']) : '', num(r['영상교실']) ? '영상 교실 ' + num(r['영상교실']) : '', num(r['수용인원']) ? num(r['수용인원']) + '명 수용' : ''].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div>
+    <div class="pr-cols"><div><div class="pr-t">비용 <small>${esc(r['계약형태'] || '')}</small></div>${rowv('보증금', num(r['보증금']) ? won(r['보증금']) : '')}${rowv('월세', num(r['월세']) ? won(r['월세']) : '')}${rowv('관리비', num(r['관리비']) ? won(r['관리비']) : '')}${cost ? `<div class="pr-r tot"><span>매달 합계</span><b>${won(cost)}</b></div>` : ''}${rowv('납부일', esc(r['납부일'] || ''))}${rowv('납부 방법', esc(r['납부방법'] || ''))}</div>
+      <div><div class="pr-t">계약</div>${rowv('기간', r['계약시작'] || r['계약만기'] ? esc(String(r['계약시작'] || '').slice(0, 10)) + ' ~ ' + esc(String(r['계약만기'] || '').slice(0, 10)) : '')}${d !== null ? `<div class="pr-r"><span>만기까지</span><b style="color:${d < 0 ? 'var(--bad)' : d <= 90 ? 'var(--warn)' : 'var(--ok)'}">${d < 0 ? '만기 지남 ' + (-d) + '일' : 'D-' + d}</b></div>` : ''}${rowv('임대인', esc(r['임대인'] || ''))}${rowv('임대인 연락처', r['임대인연락처'] && r['임대인연락처'] !== '●●●' ? `<a href="tel:${esc(r['임대인연락처'])}">${esc(r['임대인연락처'])}</a>` : esc(r['임대인연락처'] || ''))}${rowv('관리실', r['관리실연락처'] ? `<a href="tel:${esc(r['관리실연락처'])}">${esc(r['관리실연락처'])}</a>` : '')}</div></div>
+    ${sec ? `<div class="pr-t" style="margin-top:14px">출입 · 비밀번호</div><div class="pr-sec">${sec}</div>` : ''}
+    ${r['메모'] ? `<div class="pr-m">${esc(r['메모'])}</div>` : ''}</div>`;
+}
+function propEdit(id) {
+  const r = id ? (DB.prop || []).find(x => String(x['시설ID']) === id) || {} : { '상태': '사용중', '계약형태': '월세' };
+  const sx = (k, l, hint) => `<label class="fld"><span>${l}${hint ? `<em>${hint}</em>` : ''}</span><input data-k="${k}" type="text" autocomplete="off" spellcheck="false" value="${esc(r[k] === '●●●' ? '' : r[k] || '')}"></label>`;
+  openDrawer(id ? esc(r['이름']) + '<small>' + esc(id) + '</small>' : '시설 추가', `<div class="pr-t">기본</div><div class="form">
+    ${F('이름', '이름', r['이름'], 'text', null, { ph: '예: 논산센터 본관' })}${F('구분', '구분', r['구분'], 'select', ['본관', '증설', '교실', '숙소', '창고', '기타'])}
+    ${F('주소', '주소', r['주소'], 'text', null, { full: true, ph: '도로명 주소' })}${F('상세주소', '상세 주소', r['상세주소'], 'text', null, { ph: '동·호수' })}${F('층', '층', r['층'], 'text', null, { ph: '예: 3층' })}
+    ${F('평수', '평수', r['평수'], 'number')}${F('용도', '용도', r['용도'], 'text', null, { ph: '예: 강의·사무실' })}${F('대면교실', '대면 교실 수', r['대면교실'], 'number')}${F('영상교실', '영상 교실 수', r['영상교실'], 'number')}${F('수용인원', '수용 인원', r['수용인원'], 'number')}${F('상태', '상태', r['상태'] || '사용중', 'select', ['사용중', '종료'])}</div>
+    <div class="pr-t mt2">비용 · 계약</div><div class="form">${F('계약형태', '계약 형태', r['계약형태'], 'select', ['월세', '전세', '자가', '무상', '기타'])}${F('보증금', '보증금 (원)', r['보증금'], 'number')}${F('월세', '월세 (원)', r['월세'], 'number')}${F('관리비', '관리비 (원)', r['관리비'], 'number')}
+    ${F('납부일', '납부일', r['납부일'], 'text', null, { ph: '예: 매월 25일' })}${F('납부방법', '납부 방법', r['납부방법'], 'text', null, { ph: '예: 신학부 통장 자동이체' })}${F('계약시작', '계약 시작', String(r['계약시작'] || '').slice(0, 10), 'date')}${F('계약만기', '계약 만기', String(r['계약만기'] || '').slice(0, 10), 'date')}
+    ${F('임대인', '임대인', r['임대인'])}${F('임대인연락처', '임대인 연락처', r['임대인연락처'] === '●●●' ? '' : r['임대인연락처'], 'tel')}${F('관리실연락처', '관리실 연락처', r['관리실연락처'], 'tel')}<div></div></div>
+    <div class="pr-t mt2">출입 · 비밀번호 <small>관리자·서무만 볼 수 있어요</small></div><div class="form">${sx('현관비밀번호', '현관 비밀번호')}${sx('사무실비밀번호', '사무실 비밀번호')}${F('와이파이이름', '와이파이 이름', r['와이파이이름'])}${sx('와이파이비밀번호', '와이파이 비밀번호')}${sx('컴퓨터비밀번호', '컴퓨터 비밀번호')}${sx('기타비밀번호', '기타 비밀번호', '금고·복사기 등')}</div>
+    <div class="form mt2">${F('메모', '메모', r['메모'], 'area', null, { ph: '열쇠 위치, 주차, 분리수거 요일 등' })}${F('순서', '보이는 순서', r['순서'], 'number', null, { hint: '작을수록 앞' })}</div>`,
+    `${id ? `<button class="btn d" onclick="propDel(${attr(id)})">삭제</button>` : ''}<span class="sp"></span><button class="btn" onclick="closeDrawer()">취소</button><button class="btn p" onclick="propSave(${id ? attr(id) : 'false'},this)">저장</button>`);
+}
+async function propSave(id, btn) {
+  const v = vals(); if (!String(v['이름'] || '').trim()) return toast('이름을 적어 주세요', true);
+  ['평수', '대면교실', '영상교실', '수용인원', '보증금', '월세', '관리비', '순서'].forEach(k => { v[k] = v[k] === '' ? '' : num(v[k]); });
+  if (id) v['시설ID'] = id;
+  busy(btn, true);
+  try { const j = await api('upsert', { table: 'prop', rows: [v] }); applyRows('prop', j.rows); toast('저장했어요'); bgSync(); closeDrawer(); render(); }
+  catch (e) { toast(e.message, true); } finally { busy(btn, false); }
+}
+async function propDel(id) {
+  if (!(await ask('시설 삭제', '이 시설 정보를 지울까요? 기록을 남기려면 상태를 「종료」로 바꾸는 걸 권해요.', '삭제', true))) return;
+  try { await api('remove', { table: 'prop', keyValues: { '시설ID': id } }); DB.prop = (DB.prop || []).filter(r => String(r['시설ID']) !== id); toast('지웠어요'); closeDrawer(); render(); }
+  catch (e) { toast(e.message, true); }
+}
 /* ═════════ 신학부 재정 (회계 월 마감 보고 · 텔레그램 보고방에서 자동 저장) ═════════ */
 const SF2 = { g: '', r: 'all' };
 /** 신학부 재정 추이: 회계잔금(굵은 선·면) + 월입금·월출금(가는 선). 보고가 없는 달은 점선으로 건너뜀 */
@@ -4437,7 +4510,7 @@ async function finImportSave(n, btn) {
 }
 /* ═════════ 종합 행정: 교회 단위 핵심 지표 (개강등록·월말수강·종강·종합전도율·수료·구간출결·센터·사명자) ═════════ */
 const AD = { Y: 0, M: 0 };
-const ADM_TABS = [['todo', '📝 입력 비서'], ['r44', '📊 보고지표'], ['home', '종합 현황'], ['evg', '종합 전도율'], ['oc', '개강·종강'], ['seg', '구간 출결'], ['cert', '수료 관리'], ['ctr', '센터 재정·시설'], ['load', '사명자 현황']];
+const ADM_TABS = [['todo', '📝 입력 비서'], ['r44', '📊 보고지표'], ['home', '종합 현황'], ['evg', '종합 전도율'], ['oc', '개강·종강'], ['seg', '구간 출결'], ['cert', '수료 관리']];
 function adYM() { if (!AD.Y) { const d = new Date(); AD.Y = d.getFullYear(); AD.M = d.getMonth() + 1; } return AD.Y + '-' + pad(AD.M); }
 const monEnd = ym => { const [y, m] = ym.split('-').map(Number); return ymd(new Date(y, m, 0)); };
 /** 기수 한 개의 행정 숫자 (명단이 있으면 명단, 없으면 직접 입력) */
@@ -4665,7 +4738,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-08d';
+const BUILD = '2026-12-08e';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
