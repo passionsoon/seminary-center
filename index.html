@@ -236,6 +236,19 @@ td input.inl:focus,td select.inl:focus{border-color:var(--pri);background:#fff}
 .org .node.grp[data-k]{border-style:solid;background:var(--line2);padding:6px 14px;min-width:80px;cursor:grab;box-shadow:var(--sh)}.org .node.grp[data-k] b{color:var(--ink2)}.org .node.g-dir{background:#fff8e6}
 .orgwrap{overflow:auto;padding:4px 0 8px}
 .org{position:relative}.org li::before,.org li::after,.org ul ul::before{display:none!important}
+/* 조직도 사진 */
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;object-fit:cover;color:#fff;font-weight:800;flex-shrink:0;letter-spacing:-.5px;box-shadow:0 0 0 3px #fff,0 2px 8px rgba(15,23,42,.18)}
+.org .node.pp{display:inline-flex;flex-direction:column;align-items:center;gap:3px;padding:12px 14px 10px;min-width:118px}
+.org .node.pp .av{margin-bottom:4px}.org .node.pp b{font-size:15px}.org .node.pp .car{font-style:normal;font-size:11px;color:var(--sub);background:var(--line2);border-radius:99px;padding:1px 8px;margin-top:2px}
+.org .node.top.pp .car{background:rgba(255,255,255,.18);color:#e5efff}
+.org .node .av,.av-row .av{color:#fff!important}
+.av-row{display:inline-flex;align-items:center;gap:10px}
+.ph-pick{display:flex;gap:16px;align-items:center;padding:4px 2px 14px;border-bottom:1px solid var(--line2);margin-bottom:12px}
+.sf-k .v{font-size:26px;white-space:nowrap}@media(max-width:700px){.sf-k .v{font-size:19px!important}}
+.sf-chart{display:flex;align-items:flex-end;gap:6px;height:190px;padding-top:6px}
+.sf-m{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.sf-b{height:140px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px}.sf-b i{width:40%;max-width:16px;border-radius:4px 4px 0 0;min-height:2px}
+.sf-m span{font-size:12px;color:var(--sub)}.sf-m b{font-size:11.5px}
 svg.orglines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 .orgroots{display:flex;justify-content:center;align-items:flex-start;gap:28px;min-width:max-content;padding:0 8px}
 .orgroots>ul{padding-top:0}.orgroots>ul>li{padding-top:0}.orgroots>ul>li::before,.orgroots>ul>li::after{display:none}
@@ -918,7 +931,7 @@ const IC = {
 };
 const icon = (k, sz) => `<svg class="i" width="${sz || 18}" height="${sz || 18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k] || ''}</svg>`;
 /* ═════════ 고화질 이미지 저장 · CSV 내보내기 (모든 화면 공통) ═════════ */
-const NAV_DESC = { home: '전체 기수 한눈에', weekly: '이번 주 출결 흐름', wreport: '보고용 출석표', book: '회차별 출석부', finance: '기수 통장 · 입출금', students: '명단 · 단계 · 상담', cohorts: '개강 · 등록 · 종강', staff: '강사 · 전도사 · 조직', admin: '핵심 지표 · 입력 비서', analysis: '추이 · 비교 · 성과', present: '발표용 슬라이드', settings: '기준 · 알림 · 자동 작업', attend: '오늘 출석 체크', followup: '결석자 연락 · 보강', progress: '진도 · 수업 일정', register: '센터 등록 판정' };
+const NAV_DESC = { home: '전체 기수 한눈에', weekly: '이번 주 출결 흐름', wreport: '보고용 출석표', book: '회차별 출석부', finance: '기수 통장 · 입출금', sfin: '회계 월 마감 · 텔레그램', students: '명단 · 단계 · 상담', cohorts: '개강 · 등록 · 종강', staff: '강사 · 전도사 · 조직', admin: '핵심 지표 · 입력 비서', analysis: '추이 · 비교 · 성과', present: '발표용 슬라이드', settings: '기준 · 알림 · 자동 작업', attend: '오늘 출석 체크', followup: '결석자 연락 · 보강', progress: '진도 · 수업 일정', register: '센터 등록 판정' };
 async function h2c() { await loadLib('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js', () => window.html2canvas); if (document.fonts && document.fonts.ready) await document.fonts.ready; }
 const fileSafe = s => String(s || '').replace(/[\\/:*?"<>|\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
 async function snapEl(el, name, btn) {
@@ -980,7 +993,7 @@ function decorate() {
   });
 }
 const NAV = [
-  ['운영', [['home', 'home', '대시보드'], ['weekly', 'week', '주간 현황'], ['wreport', 'print', '출석 보고서'], ['book', 'cal', '출석부'], ['finance', 'won', '기수 재정']]],
+  ['운영', [['home', 'home', '대시보드'], ['weekly', 'week', '주간 현황'], ['wreport', 'print', '출석 보고서'], ['book', 'cal', '출석부'], ['finance', 'won', '기수 재정'], ['sfin', 'won', '신학부 재정']]],
   ['사람', [['students', 'users', '수강생'], ['cohorts', 'layers', '기수 관리'], ['staff', 'org', '사명자·조직도']]],
   ['분석', [['admin', 'trend', '종합 행정'], ['analysis', 'chart', '분석'], ['present', 'slides', '발표 자료'], ['settings', 'gear', '설정']]]
 ];
@@ -988,7 +1001,7 @@ const CO_NAV = [['담당 기수', [['attend', 'check', '출석 체크'], ['stude
 const MOBILE_NAV = [['home', 'home', '홈'], ['book', 'cal', '출석부'], ['students', 'users', '수강생'], ['cohorts', 'layers', '기수'], ['more', 'menu', '더보기']];
 const STAGES = ['센터(등록전)', '초등(등록)', '중등', '고등', '입교', '탈락'];
 const ATT = ['실시간', '보강', '결석'];
-const KEYS = { staff: ['고유번호'], cohort: ['기수명'], student: ['수강생ID'], session: ['기수명', '회차'], attend: ['기록ID'], summary: ['기수명', '회차'], survey: ['수강생ID'], fin: ['거래ID'] };
+const KEYS = { staff: ['고유번호'], cohort: ['기수명'], student: ['수강생ID'], session: ['기수명', '회차'], attend: ['기록ID'], summary: ['기수명', '회차'], survey: ['수강생ID'], fin: ['거래ID'], sfin: ['구분', '월'] };
 let DB = null, ROUTE = { page: 'home' }, DIRTY = false, MEMO = {};
 const LINK_C = new URLSearchParams(location.search).get('c') || '';   // 기수 담당자 링크(?c=기수명)
 let ROLE = { type: LINK_C ? 'cohort' : 'admin', cohort: LINK_C };
@@ -1428,7 +1441,7 @@ function route() {
   closeAll(); vtip(null, '');
   render(); window.scrollTo(0, 0);
 }
-const TITLES = { present: '발표 자료', finance: '기수 재정', followup: '결석·보강', settings: '설정', report: '보고서', home: '대시보드', attend: '출석 체크', book: '출석부', progress: '수업 일정', register: '등록 판정', students: '수강생', cohorts: '기수 관리', cohort: '기수', staff: '사명자·조직도', analysis: '분석', weekly: '주간 현황', wreport: '출석 보고서' };
+const TITLES = { present: '발표 자료', finance: '기수 재정', sfin: '신학부 재정', followup: '결석·보강', settings: '설정', report: '보고서', home: '대시보드', attend: '출석 체크', book: '출석부', progress: '수업 일정', register: '등록 판정', students: '수강생', cohorts: '기수 관리', cohort: '기수', staff: '사명자·조직도', analysis: '분석', weekly: '주간 현황', wreport: '출석 보고서' };
 function render() {
   if (!DB) return;
   MEMO = {}; paintQueue();
@@ -2823,6 +2836,28 @@ function drawOrgLines() {
 }
 AFTER.staff = () => { drawOrgLines(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawOrgLines); };
 window.addEventListener('resize', () => { if (ROUTE.page === 'staff') drawOrgLines(); });
+/** 사명자 사진 (없으면 이름 첫 글자) */
+const AV_COL = ['#2563eb', '#0891b2', '#7c3aed', '#db2777', '#ea580c', '#16a34a', '#0f766e', '#4f46e5'];
+function avatar(s, size) {
+  const n = String(s['이름'] || '?'), z = size || 40, ph = String(s['사진'] || '');
+  if (/^data:image\//.test(ph)) return `<img class="av" src="${esc(ph)}" alt="" style="width:${z}px;height:${z}px">`;
+  const c = AV_COL[[...n].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AV_COL.length];
+  return `<span class="av" style="width:${z}px;height:${z}px;background:${c};font-size:${Math.round(z * .4)}px">${esc(n.slice(-2))}</span>`;
+}
+/** 사진 고르기 → 가운데를 잘라 160px JPEG로 줄여서 저장 (시트 한 칸에 들어가는 크기) */
+function staffPhotoPick(file) {
+  if (!file) return; if (!/^image\//.test(file.type)) return toast('사진 파일을 골라 주세요', true);
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const S2 = 160, cv = document.createElement('canvas'); cv.width = cv.height = S2; const g = cv.getContext('2d');
+    const m = Math.min(img.width, img.height), sx = (img.width - m) / 2, sy = Math.max(0, (img.height - m) * .3);   // 얼굴이 위쪽에 오도록 살짝 위를 기준
+    g.fillStyle = '#fff'; g.fillRect(0, 0, S2, S2); g.drawImage(img, sx, sy, m, m, 0, 0, S2, S2); URL.revokeObjectURL(url);
+    let q = .85, d = cv.toDataURL('image/jpeg', q); while (d.length > 40000 && q > .4) { q -= .1; d = cv.toDataURL('image/jpeg', q); }
+    $('#phVal').value = d; $('#phPrev').innerHTML = `<img class="av" src="${d}" style="width:88px;height:88px">`; $('#phDel').hidden = false;
+  };
+  img.onerror = () => toast('사진을 읽지 못했어요', true); img.src = url;
+}
+function staffPhotoDel() { $('#phVal').value = ''; $('#phPrev').innerHTML = avatar({ '이름': (vals()['이름'] || '?') }, 88); $('#phDel').hidden = true; }
 function under(M, k, anc) { let p = M.par[k], n = 0; while (p && n++ < 40) { if (p === anc) return true; p = M.par[p]; } return false; }
 PAGES.staff = () => {
   const list = DB.staff.slice().sort((a, b) => (rankOf(a) - rankOf(b)) || sid(a).localeCompare(sid(b)));
@@ -2830,7 +2865,7 @@ PAGES.staff = () => {
   <div class="card"><div class="orghelp"><span>🖐 상자 <b>가운데</b>에 놓으면 그 아래로</span><span>↔ <b>왼쪽·오른쪽 끝</b>에 놓으면 옆자리로</span><span>⬆ <b>맨 위 칸</b>에 놓으면 최상단으로</span><span>🏷 그룹 이름을 누르면 이름 바꾸기·삭제</span></div>
   <div id="orgTop">여기에 놓으면 맨 위(최상단)로</div><div class="orgwrap" id="orgWrap"><div class="org">${orgTree()}</div></div></div>
   <div class="tw mt"><table><tr><th>이름</th><th>고유번호</th><th>직책</th><th class="hm">직분</th><th class="c hm">만 나이</th><th class="c">사명 경력</th><th>상태</th></tr>
-  ${list.map(s => `<tr class="click" onclick="editStaff(${attr(sid(s))})"><td><b>${esc(s['이름'])}</b></td><td class="muted">${esc(sid(s))}</td><td>${esc(roleText(s))}</td><td class="hm">${esc(s['직분'] || '')}</td><td class="c hm">${esc(s['만나이(자동)'] === undefined ? '' : s['만나이(자동)'])}</td><td class="c">${careerOf(s) ? `<b style="font-weight:600">${careerOf(s)}</b><div class="muted" style="font-size:11.5px">${esc(String(s['시작일']).slice(0, 10))}~</div>` : '<span class="muted">-</span>'}</td><td><span class="b ${s['상태'] === '활동' ? 'ok' : s['상태'] === '종료' ? '' : 'warn'}">${esc(s['상태'] || '')}</span></td></tr>`).join('') || `<tr><td colspan="7">${empty('사명자가 없어요')}</td></tr>`}</table></div>`;
+  ${list.map(s => `<tr class="click" onclick="editStaff(${attr(sid(s))})"><td><span class="av-row">${avatar(s, 32)}<b>${esc(s['이름'])}</b></span></td><td class="muted">${esc(sid(s))}</td><td>${esc(roleText(s))}</td><td class="hm">${esc(s['직분'] || '')}</td><td class="c hm">${esc(s['만나이(자동)'] === undefined ? '' : s['만나이(자동)'])}</td><td class="c">${careerOf(s) ? `<b style="font-weight:600">${careerOf(s)}</b><div class="muted" style="font-size:11.5px">${esc(String(s['시작일']).slice(0, 10))}~</div>` : '<span class="muted">-</span>'}</td><td><span class="b ${s['상태'] === '활동' ? 'ok' : s['상태'] === '종료' ? '' : 'warn'}">${esc(s['상태'] || '')}</span></td></tr>`).join('') || `<tr><td colspan="7">${empty('사명자가 없어요')}</td></tr>`}</table></div>`;
 };
 function orgTree() {
   const M = orgModel(), seen = new Set();
@@ -2840,7 +2875,7 @@ function orgTree() {
     const ch = M.kids(k).map(box).filter(Boolean), sub = ch.length ? '<ul>' + ch.join('') + '</ul>' : '';
     if (k === 'g:edu?') return `<li><div class="node grp"><b>담당 강사 미정</b><span>강사 상자 위로 끌어 주세요</span></div>${sub}</li>`;
     if (M.gById[k]) return `<li><div class="node grp g-${esc(k.slice(2))}" data-k="${esc(k)}" onclick="orgClick(this)"><b>${esc(M.gById[k].name)}</b></div>${sub}</li>`;
-    const s = M.byId[k]; return `<li><div class="node ${cls(s)}" data-k="${esc(k)}" data-id="${esc(k)}" onclick="orgClick(this)"><b>${esc(s['이름'])}</b><span>${esc(roleText(s))}${s['직분'] ? ' · ' + esc(s['직분']) : ''}</span></div>${sub}</li>`;
+    const s = M.byId[k]; return `<li><div class="node pp ${cls(s)}" data-k="${esc(k)}" data-id="${esc(k)}" onclick="orgClick(this)">${avatar(s, 56)}<b>${esc(s['이름'])}</b><span>${esc(roleText(s))}${s['직분'] ? ' · ' + esc(s['직분']) : ''}</span>${careerOf(s) ? `<i class="car">${careerOf(s)}</i>` : ''}</div>${sub}</li>`;
   };
   const roots = M.kids('').map(box).filter(Boolean);
   return roots.length ? '<div class="orgroots">' + roots.map(r => '<ul>' + r + '</ul>').join('') + '</div>' : '<div class="empty">사명자를 등록하면 조직도가 그려져요</div>';
@@ -2942,7 +2977,9 @@ async function orgReset() {
 }
 function editStaff(id) {
   const s = id ? DB.staff.find(x => sid(x) === id) : { '상태': '활동' };
-  openDrawer(id ? `${esc(s['이름'])}<small>${esc(id)}</small>` : '새 사명자', `<div class="form">
+  openDrawer(id ? `${esc(s['이름'])}<small>${esc(id)}</small>` : '새 사명자', `<div class="ph-pick"><div id="phPrev">${avatar(s, 88)}</div><div><b>사진</b><div class="muted" style="font-size:12.5px">얼굴이 잘 보이는 사진 · 자동으로 작게 줄여서 저장돼요</div>
+      <div class="row" style="gap:6px;margin-top:8px"><label class="btn sm">📷 사진 고르기<input type="file" accept="image/*" hidden onchange="staffPhotoPick(this.files[0])"></label><button type="button" class="btn sm" id="phDel" ${s['사진'] ? '' : 'hidden'} onclick="staffPhotoDel()">사진 빼기</button></div>
+      <input type="hidden" data-k="사진" id="phVal" value="${esc(s['사진'] || '')}"></div></div><div class="form">
     ${F('이름', '이름', s['이름'])}${F('고유번호', '고유번호', id || '', 'text', null, { ph: '부서 자체 고유번호', hint: id ? '바꾸면 조직도 연결도 함께 바뀌어요' : '필수' })}
     <div class="fld full"><span>직책<em>여러 개 고르면 겸직 · 처음 고른 것이 주 직책</em></span><input type="hidden" data-k="직책" id="roleVal" value="${esc(rolesOf(s).join(', '))}">
       <div class="chips" id="roleChips">${L('직책').concat(rolesOf(s).filter(r => !L('직책').includes(r))).map(r => `<button type="button" class="chip ${rolesOf(s).includes(r) ? 'on' : ''}" data-r="${esc(r)}" onclick="roleToggle(this)">${esc(r)}</button>`).join('')}</div>
@@ -4142,6 +4179,78 @@ function finCatBars(F, kind) {
   const rows = Object.keys(by).sort((a, b) => by[b] - by[a]).map(k => ({ k, v: by[k] }));
   return vizBars(rows, { max: Math.max(1, ...rows.map(r => r.v)), fmt: won, color: kind === '출금' ? '#dc2626' : '#16a34a', target: null });
 }
+/* ═════════ 신학부 재정 (회계 월 마감 보고 · 텔레그램 보고방에서 자동 저장) ═════════ */
+const SF2 = { g: '' };
+function sfinRows() { return (DB.sfin || []).map(r => Object.assign({}, r, { 월: String(r['월'] || '').replace(/^'/, '').slice(0, 7) })).filter(r => /^\d{4}-\d{2}$/.test(r['월'])); }
+PAGES.sfin = () => {
+  const all = sfinRows(), gs = [...new Set(all.map(r => r['구분']))].sort(), g = gs.includes(SF2.g) ? SF2.g : (gs[0] || '');
+  const rows = all.filter(r => r['구분'] === g).sort((a, b) => a['월'].localeCompare(b['월'])), last = rows[rows.length - 1];
+  const ymT = m => m.slice(0, 4) + '년 ' + Number(m.slice(5)) + '월', bad = rows.filter(r => String(r['검산']).indexOf('맞음') !== 0);
+  const tg = (SET().tg || {}), linked = !!tg.finChat;
+  const yr = last ? last['월'].slice(0, 4) : '', ys = rows.filter(r => r['월'].slice(0, 4) === yr);
+  const head = `<div class="ph"><div><h1>신학부 재정</h1><p>회계님이 텔레그램 보고방에 올리는 「○월 재정마감」 보고가 저절로 쌓여요 · 기수 재정과는 따로 관리</p></div><div class="acts"><button class="btn" onclick="sfinLink()">🔗 보고방 연결</button><button class="btn p" onclick="sfinEdit()">+ 직접 입력</button></div></div>
+  ${linked ? '' : `<div class="alert warn">⚠ 아직 텔레그램 보고방이 연결되지 않았어요. 「보고방 연결」을 눌러 주세요.</div>`}
+  ${gs.length > 1 ? `<div class="chips" style="margin:10px 0">${gs.map(x => `<button class="chip ${x === g ? 'on' : ''}" onclick="SF2.g=${attr(x)};render()">${esc(x)}</button>`).join('')}</div>` : ''}`;
+  if (!rows.length) return head + `<div class="card empty mt"><b>아직 마감 보고가 없어요</b>회계님이 보고방에 「논산센터 11월 재정마감 · 이월금 · 월입금 · 월출금 · 월잔액 · 회계잔금」 형식으로 올리면 여기에 저절로 들어와요.<br>지난 보고는 관리자 텔레그램 채팅으로 <b>전달(포워드)</b>해 주시거나 「직접 입력」으로 넣어 주세요.</div>`;
+  const kp = [['회계잔금', won(last['회계잔금']), 'var(--pri)', ymT(last['월']) + ' 마감 기준'], [Number(last['월'].slice(5)) + '월 입금', '+' + won(last['월입금']), 'var(--ok)', ''], [Number(last['월'].slice(5)) + '월 출금', '−' + won(last['월출금']), 'var(--bad)', ''], [Number(last['월'].slice(5)) + '월 손익', wonS(last['월잔액']) + '원', num(last['월잔액']) < 0 ? 'var(--bad)' : 'var(--ok)', '입금 − 출금']];
+  const mx = Math.max(1, ...rows.slice(-12).map(r => Math.max(num(r['월입금']), num(r['월출금']))));
+  const bars = rows.slice(-12).map(r => `<div class="sf-m"><div class="sf-b"><i style="height:${Math.round(num(r['월입금']) / mx * 100)}%;background:var(--ok)" title="입금 ${won(r['월입금'])}"></i><i style="height:${Math.round(num(r['월출금']) / mx * 100)}%;background:var(--bad)" title="출금 ${won(r['월출금'])}"></i></div><span>${Number(r['월'].slice(5))}월</span><b>${(Math.round(num(r['회계잔금']) / 1000) / 10).toLocaleString('ko-KR')}만</b></div>`).join('');
+  return head + `<div class="grid g-kpi mt">${kp.map(k => `<div class="card kpi sf-k"><div class="l">${k[0]}</div><div class="v" style="color:${k[2]}">${k[1]}</div>${k[3] ? `<div class="muted">${k[3]}</div>` : ''}</div>`).join('')}</div>
+  ${bad.length ? `<div class="alert warn mt">⚠ 숫자가 안 맞는 달이 ${bad.length}개 있어요: ${bad.map(r => ymT(r['월'])).join(', ')} — 이월금 + 입금 − 출금 = 회계잔금 인지 회계님께 확인해 주세요.</div>` : `<div class="alert ok mt">✅ 모든 달의 검산이 맞아요 (이월금 + 월입금 − 월출금 = 회계잔금)</div>`}
+  <div class="grid g-2 mt"><div class="card"><h3>월별 입금 · 출금 <small>최근 12개월 · 아래 숫자는 회계잔금</small></h3><div class="sf-chart">${bars}</div><div class="row muted" style="gap:14px;font-size:12.5px;margin-top:8px"><span><i class="dot" style="background:var(--ok)"></i>입금</span><span><i class="dot" style="background:var(--bad)"></i>출금</span></div></div>
+  <div class="card"><h3>${yr}년 누계 <small>${ys.length}개월</small></h3>${adRowsSf([['입금 합계', won(ys.reduce((a, r) => a + num(r['월입금']), 0))], ['출금 합계', won(ys.reduce((a, r) => a + num(r['월출금']), 0))], ['손익', wonS(ys.reduce((a, r) => a + num(r['월잔액']), 0)) + '원'], ['월평균 출금', won(ys.length ? ys.reduce((a, r) => a + num(r['월출금']), 0) / ys.length : 0)], ['연초 이월금', won((ys[0] || {})['이월금'])]])}</div></div>
+  <div class="tw mt"><table class="htbl mc"><tr><th>월</th><th class="r">이월금</th><th class="r">월입금</th><th class="r">월출금</th><th class="r">월잔액</th><th class="r">회계잔금</th><th class="c">검산</th><th>보고</th><th class="c">증빙</th></tr>
+  ${rows.slice().reverse().map(r => `<tr class="click" onclick="sfinEdit(${attr(r['구분'])},${attr(r['월'])})"><td class="nw"><b>${ymT(r['월'])}</b></td><td class="r nw">${won(r['이월금'])}</td><td class="r nw" style="color:var(--ok);font-weight:700">+${won(r['월입금'])}</td><td class="r nw" style="color:var(--bad);font-weight:700">−${won(r['월출금'])}</td><td class="r nw">${wonS(r['월잔액'])}</td><td class="r nw"><b>${won(r['회계잔금'])}</b></td><td class="c">${String(r['검산']).indexOf('맞음') === 0 ? '<span class="b ok">맞음</span>' : `<span class="b warn" title="${esc(r['검산'])}">확인</span>`}</td><td class="muted nw">${esc(r['보고자'] || '-')}${r['보고일시'] ? '<div style="font-size:12px">' + esc(String(r['보고일시']).slice(5, 16)) + '</div>' : ''}</td><td class="c">${r['증빙'] ? `<button class="btn sm" onclick="event.stopPropagation();sfinPhoto(${attr(r['증빙'])},${attr(ymT(r['월']))})">🧾 보기</button>` : '<span class="muted">-</span>'}</td></tr>`).join('')}</table></div>`;
+};
+function adRowsSf(L) { return L.map(x => `<div class="row" style="justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line2)"><span class="muted">${x[0]}</span><b>${x[1]}</b></div>`).join(''); }
+async function sfinPhoto(id, t) {
+  openDrawer('재정 증빙<small>' + esc(t) + '</small>', '<div class="empty">사진을 불러오는 중…</div>', '<span class="sp"></span><button class="btn" onclick="closeDrawer()">닫기</button>');
+  try { const r = await api('sfinPhoto', { id }); $('#dBody').innerHTML = `<img src="data:${r.type};base64,${r.data}" style="width:100%;border-radius:10px;border:1px solid var(--line)">`; }
+  catch (e) { $('#dBody').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+function sfinEdit(g, m) {
+  const r = (g && m && sfinRows().find(x => x['구분'] === g && x['월'] === m)) || {}, prev = sfinRows().filter(x => x['구분'] === (g || SF2.g || '논산센터')).sort((a, b) => b['월'].localeCompare(a['월']))[0];
+  const nf = (k, l, v) => `<label class="fld"><span>${l}</span><input type="number" data-k="${k}" value="${v === undefined || v === '' ? '' : num(v)}" oninput="sfinCalc()"></label>`;
+  openDrawer(m ? '신학부 재정<small>' + esc(g) + ' ' + esc(m) + '</small>' : '신학부 재정 직접 입력', `<div class="form">
+    ${F('구분', '구분 (통장)', r['구분'] || g || SF2.g || '논산센터')}<label class="fld"><span>월</span><input type="month" data-k="월" value="${esc(r['월'] || '')}" ${m ? 'disabled' : ''}></label>
+    ${nf('이월금', '이월금 (전월 회계잔금)', r['이월금'] !== undefined ? r['이월금'] : prev ? prev['회계잔금'] : '')}${nf('월입금', '월입금', r['월입금'])}${nf('월출금', '월출금', r['월출금'])}${nf('회계잔금', '회계잔금', r['회계잔금'])}
+    ${F('비고', '비고', r['비고'] || '')}</div><div id="sfCalc" class="alert mt"></div>${r['원문'] ? `<div class="card mt" style="white-space:pre-wrap;font-size:13px"><b>텔레그램 원문</b>\n${esc(r['원문'])}</div>` : ''}`,
+    `${m ? `<button class="btn d" onclick="sfinDel(${attr(g)},${attr(m)})">삭제</button>` : ''}<span class="sp"></span><button class="btn" onclick="closeDrawer()">취소</button><button class="btn p" onclick="sfinSave(${attr(m || '')},this)">저장</button>`);
+  sfinCalc();
+}
+function sfinCalc() {
+  const v = vals(), el = $('#sfCalc'); if (!el) return; const c = num(v['이월금']) + num(v['월입금']) - num(v['월출금']);
+  el.className = 'alert mt ' + (v['회계잔금'] === '' ? 'blue' : c === num(v['회계잔금']) ? 'ok' : 'warn');
+  el.innerHTML = v['회계잔금'] === '' ? `계산한 회계잔금: <b>${won(c)}</b>` : c === num(v['회계잔금']) ? '✅ 검산이 맞아요' : `⚠ 계산(${won(c)})과 회계잔금이 ${won(Math.abs(c - num(v['회계잔금'])))} 차이 나요`;
+}
+async function sfinSave(m, btn) {
+  const v = vals(); if (m) v['월'] = m; if (!/^\d{4}-\d{2}$/.test(v['월'] || '')) return toast('월을 골라 주세요', true); if (!v['구분']) return toast('구분을 적어 주세요', true);
+  ['이월금', '월입금', '월출금', '회계잔금'].forEach(k => v[k] = num(v[k])); if (v['회계잔금'] === 0 && !$('[data-k="회계잔금"]').value) v['회계잔금'] = v['이월금'] + v['월입금'] - v['월출금'];
+  v['월잔액'] = v['월입금'] - v['월출금']; const d = v['이월금'] + v['월잔액'] - v['회계잔금']; v['검산'] = d ? '확인 필요 (차이 ' + d.toLocaleString() + '원)' : '맞음';
+  if (!m) { v['보고자'] = (ROLE.name || '사이트 입력'); const d0 = new Date(); v['보고일시'] = todayStr() + ' ' + String(d0.getHours()).padStart(2, '0') + ':' + String(d0.getMinutes()).padStart(2, '0'); }
+  busy(btn, true);
+  try { const j = await api('upsert', { table: 'sfin', rows: [v] }); applyRows('sfin', j.rows); SF2.g = v['구분']; toast('저장했어요'); bgSync(); closeDrawer(); render(); }
+  catch (e) { toast(e.message, true); } finally { busy(btn, false); }
+}
+async function sfinDel(g, m) {
+  if (!(await ask('재정 마감 삭제', g + ' ' + m + ' 마감 기록을 지울까요?', '삭제', true))) return;
+  try { await api('remove', { table: 'sfin', keyValues: { '구분': g, '월': m } }); DB.sfin = (DB.sfin || []).filter(r => !(r['구분'] === g && String(r['월']).replace(/^'/, '').slice(0, 7) === m)); toast('지웠어요'); closeDrawer(); render(); }
+  catch (e) { toast(e.message, true); }
+}
+async function sfinLink() {
+  openDrawer('텔레그램 보고방 연결', '<div class="empty">봇이 들어가 있는 채팅을 찾는 중…</div>', '<span class="sp"></span><button class="btn" onclick="closeDrawer()">닫기</button>');
+  try {
+    const r = await api('tgChats', {}), cur = String((SET().tg || {}).finChat || '');
+    $('#dBody').innerHTML = `<p class="muted">회계님이 마감 보고를 올리는 방을 고르세요. 그 방에 올라오는 「○월 재정마감」 글만 읽어서 저장해요. 다른 대화에는 끼어들지 않아요.</p>
+      <div class="list mt">${(r.chats || []).map(c => `<button class="btn ${String(c.id) === cur ? 'p' : ''}" style="display:flex;width:100%;justify-content:space-between;margin-bottom:6px" onclick="sfinLinkSet(${attr(c.id)},this)"><span>${esc(c.name || '(이름 없음)')}</span><span class="muted">${String(c.id) === cur ? '연결됨' : esc(c.id)}</span></button>`).join('') || '<div class="empty">봇이 들어간 채팅이 아직 없어요. 보고방에 봇을 초대한 뒤 다시 눌러 주세요.</div>'}</div>`;
+  } catch (e) { $('#dBody').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+async function sfinLinkSet(id, btn) {
+  busy(btn, true);
+  try { const r = await api('sfinChat', { chat: id }); if (SETS) SETS.tg = Object.assign({}, SETS.tg, { finChat: r.finChat }); DB.settings = Object.assign({}, DB.settings, { tg: Object.assign({}, (DB.settings || {}).tg, { finChat: r.finChat }) });
+    toast(r.readAll ? '보고방을 연결했어요' : '연결했어요. 다만 봇이 단체방 글을 읽도록 설정이 필요해요', !r.readAll); closeDrawer(); render(); }
+  catch (e) { toast(e.message, true); } finally { busy(btn, false); }
+}
 PAGES.finance = () => {
   if (!DB.fin) DB.fin = [];
   const allMode = FN.scope === 'all' && !isCo(), n = curCohort(); if (!n) return needCohort();
@@ -4502,7 +4611,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-08b';
+const BUILD = '2026-12-08c';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
