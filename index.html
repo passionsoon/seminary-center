@@ -792,7 +792,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#93c5fd!import
 .mo-g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .mo-c{border-radius:18px!important;display:flex;flex-direction:column;gap:6px;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-height:128px;position:relative;overflow:hidden;transition:transform .15s}
 .mo-c:hover{transform:translateY(-2px)}.mo-c::after{content:'›';position:absolute;right:14px;bottom:10px;color:var(--sub);font-size:18px}
-.mo-c.mt1{background:linear-gradient(160deg,#f1f9f2,var(--surface) 70%)}.mo-c.mt2{background:linear-gradient(160deg,#eef4fd,var(--surface) 70%)}.mo-c.mt3{background:linear-gradient(160deg,#f5f0fd,var(--surface) 70%)}.mo-c.mt4{background:linear-gradient(160deg,#fdf4ea,var(--surface) 70%)}
+.mo-c.tn1{background:linear-gradient(160deg,#f1f9f2,var(--surface) 70%)}.mo-c.tn2{background:linear-gradient(160deg,#eef4fd,var(--surface) 70%)}.mo-c.tn3{background:linear-gradient(160deg,#f5f0fd,var(--surface) 70%)}.mo-c.tn4{background:linear-gradient(160deg,#fdf4ea,var(--surface) 70%)}
 .mo-t{font-size:13px;font-weight:700;color:var(--ink2)}.mo-t .b{font-size:11px;margin-left:4px}
 .mo-v{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.1}.mo-v small{font-size:13px;font-weight:600;color:var(--sub);margin-left:2px}.mo-none{font-size:16px;font-weight:700;color:var(--ink2)}
 .mo-s{font-size:12px;color:var(--sub)}
@@ -836,6 +836,26 @@ td{font-size:14.5px;color:var(--ink)}
 .cb-sel{width:auto;border-radius:999px;padding:7px 12px;font-weight:700;font-size:13.5px}.cb-sel.on{border-color:#1d4ed8;color:#1d4ed8}
 .bk-one+.bk-one{margin-top:16px}.bk-h{gap:10px;flex-wrap:wrap;margin-bottom:12px}
 @media (max-width:760px){html,body{font-size:15px}.ph h1{font-size:23px;white-space:nowrap;flex-shrink:0}.kpi .v{font-size:27px}.card h3{font-size:16.5px}.cbar{flex-wrap:nowrap;overflow-x:auto;margin-left:-2px;margin-right:-2px}.cb{white-space:nowrap}}
+/* ── v7: 깔끔한 정돈 (여백·표·카드 통일, 색은 꼭 필요한 곳에만) ── */
+.sf-tr svg{width:100%;height:auto;display:block;margin-top:10px}.sf-ax{font-size:12px;fill:var(--sub);font-weight:600}.sf-lv{font-size:13px;font-weight:800;fill:#2563eb}
+.sf-h .sf-xl{stroke:var(--ink);stroke-opacity:0;stroke-width:1;stroke-dasharray:3 3}.sf-h:hover .sf-xl{stroke-opacity:.35}
+.sf-lg{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px;margin-top:6px}.sf-lg span{display:inline-flex;align-items:center;gap:6px}.sf-lg i{display:inline-block;width:18px;height:2px;border-radius:2px}
+body{background:#f3f5f9}
+.card{border:1px solid #e4e8ef;box-shadow:0 1px 2px rgba(16,24,40,.04)!important;border-radius:16px}
+.card h3{font-size:16.5px;font-weight:800;letter-spacing:-.01em}.card h3 small{font-size:12.5px;font-weight:600;color:var(--sub);margin-left:6px}
+.tw{border:1px solid #e4e8ef;border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.04)!important}
+table{font-variant-numeric:tabular-nums}
+td{border-bottom:1px solid #eef1f5}
+tr:last-child td{border-bottom:0}
+table tr.click:hover td{background:#f7f9fc}
+th{background:#f6f8fb!important;color:#475467!important;font-size:12.5px!important;border-bottom:1px solid #e4e8ef!important}
+.ph p{color:#5b6576}
+.btn{border-radius:10px;font-weight:700}
+.r4-home a{background:var(--surface)!important;border:1px solid #e4e8ef!important;border-top:4px solid var(--c)!important;border-radius:14px!important}
+.alert.warn{border:1px solid #f7dfae}.alert.bad{border:1px solid #f5c2c7}.alert.ok{border:1px solid #bfe9cf}.alert.blue{border:1px solid #cfe0fb}
+.muted{color:#667085}
+html.dark body{background:var(--bg)}html.dark .card,html.dark .tw{border-color:#2b3442}html.dark th{background:#1b222d!important;color:#c3cad6!important;border-color:#2b3442!important}html.dark td{border-color:#262e3a}html.dark table tr.click:hover td{background:#1d2530}html.dark .r4-home a{border-color:#2b3442!important;background:var(--surface)!important}
+@media (max-width:760px){.sf-ax{font-size:17px}.sf-lv{font-size:17px}.sf-lg{font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -3205,10 +3225,10 @@ function homeMonthly() {
   const card = (ic, t, badge, big, sub, href, tone) => `<a class="mo-c ${tone || ''}" href="#${href}"><div class="mo-t">${ic} ${t} <span class="b">${badge}</span></div><div class="mo-v">${big}</div><div class="mo-s">${sub}</div></a>`;
   return `<div class="mo-h"><h3>📅 ${d.getFullYear()}년 ${M}월 결산 <small>지난달 마감 숫자 · 매달 1일에 다음 달로 넘어가요</small></h3></div>
   <div class="mo-g">
-    ${card('🌱', M + '월 개강', op.length + '개 기수', op.length ? `${S(op, 'inN')}<small>명 입고</small>` : `<span class="mo-none">${M}월 개강 기수 없음</span>`, op.length ? op.map(x => esc(x.n)).join(' · ') : '', 'admin/oc', 'mt1')}
-    ${card('🎓', M + '월 종강', en.length + '개 기수', en.length ? r(S(en, 'fin'), S(en, 'final')) : `<span class="mo-none">${M}월 종강 기수 없음</span>`, en.length ? `입교 ${S(en, 'fin')} / 총원 ${S(en, 'final')}명` : '', 'admin/oc', 'mt2')}
-    ${card('🙋', M + '월 센터 등록', rg.length + '개 기수', rg.length ? `${S(rg, 'reg')}<small>명</small>` : `<span class="mo-none">${M}월 등록 기수 없음</span>`, rg.length ? `입고 ${S(rg, 'inN')}명 대비 ${r(S(rg, 'reg'), S(rg, 'inN'))}` : '', 'admin/oc', 'mt3')}
-    ${card('⏱', '지금 진행 중', live.length + '개 기수', at ? pct(ar / at) : '-', `최근 수업 출석 ${ar} / ${at}명${ex.length ? ` · 예상 입교 ${exN}명(${tot ? pct(exN / tot) : '-'})` : ''}`, 'admin/oc', 'mt4')}
+    ${card('🌱', M + '월 개강', op.length + '개 기수', op.length ? `${S(op, 'inN')}<small>명 입고</small>` : `<span class="mo-none">${M}월 개강 기수 없음</span>`, op.length ? op.map(x => esc(x.n)).join(' · ') : '', 'admin/oc', 'tn1')}
+    ${card('🎓', M + '월 종강', en.length + '개 기수', en.length ? r(S(en, 'fin'), S(en, 'final')) : `<span class="mo-none">${M}월 종강 기수 없음</span>`, en.length ? `입교 ${S(en, 'fin')} / 총원 ${S(en, 'final')}명` : '', 'admin/oc', 'tn2')}
+    ${card('🙋', M + '월 센터 등록', rg.length + '개 기수', rg.length ? `${S(rg, 'reg')}<small>명</small>` : `<span class="mo-none">${M}월 등록 기수 없음</span>`, rg.length ? `입고 ${S(rg, 'inN')}명 대비 ${r(S(rg, 'reg'), S(rg, 'inN'))}` : '', 'admin/oc', 'tn3')}
+    ${card('⏱', '지금 진행 중', live.length + '개 기수', at ? pct(ar / at) : '-', `최근 수업 출석 ${ar} / ${at}명${ex.length ? ` · 예상 입교 ${exN}명(${tot ? pct(exN / tot) : '-'})` : ''}`, 'admin/oc', 'tn4')}
   </div>`;
 }
 /** 개강 퍼널: 수강접수 → 수강신청(입고) → 센터 등록 */
@@ -4180,7 +4200,40 @@ function finCatBars(F, kind) {
   return vizBars(rows, { max: Math.max(1, ...rows.map(r => r.v)), fmt: won, color: kind === '출금' ? '#dc2626' : '#16a34a', target: null });
 }
 /* ═════════ 신학부 재정 (회계 월 마감 보고 · 텔레그램 보고방에서 자동 저장) ═════════ */
-const SF2 = { g: '' };
+const SF2 = { g: '', r: 'all' };
+/** 신학부 재정 추이: 회계잔금(굵은 선·면) + 월입금·월출금(가는 선). 보고가 없는 달은 점선으로 건너뜀 */
+function sfTrend(all) {
+  const yNow = todayStr().slice(0, 4);
+  let rows = SF2.r === '12' ? all.slice(-12) : SF2.r === 'y' ? all.filter(r => r['월'].slice(0, 4) === yNow) : all;
+  if (rows.length < 2) return '<div class="empty">추이를 그리려면 두 달 이상 보고가 필요해요</div>';
+  const mi = m => Number(m.slice(0, 4)) * 12 + Number(m.slice(5)) - 1, m0 = mi(rows[0]['월']), m1 = mi(rows[rows.length - 1]['월']), span = Math.max(1, m1 - m0);
+  const W = 920, H = 300, L = 64, R = 18, T = 18, B = 40, iw = W - L - R, ih = H - T - B;
+  const vals = rows.flatMap(r => [num(r['회계잔금']), num(r['월입금']), num(r['월출금'])]), mx = Math.max(1, ...vals) * 1.08;
+  const X = m => L + (mi(m) - m0) / span * iw, Y = v => T + ih - Math.max(0, v) / mx * ih;
+  const step = Math.pow(10, Math.floor(Math.log10(mx / 4))), nice = [1, 2, 2.5, 5, 10].map(k => k * step).find(k => mx / k <= 5) || step * 10;
+  const ticks = []; for (let v = 0; v <= mx; v += nice) ticks.push(v);
+  const man = v => (v >= 1e4 ? (Math.round(v / 1e3) / 10).toLocaleString('ko-KR') + '만' : v.toLocaleString('ko-KR'));
+  const path = (k) => { let d = '', dd = ''; rows.forEach((r, i) => { const p = `${X(r['월']).toFixed(1)} ${Y(num(r[k])).toFixed(1)}`; if (!i) d += 'M' + p; else if (mi(r['월']) - mi(rows[i - 1]['월']) > 1) { dd += `M${X(rows[i - 1]['월']).toFixed(1)} ${Y(num(rows[i - 1][k])).toFixed(1)}L${p}`; d += 'M' + p; } else d += 'L' + p; }); return [d, dd]; };
+  const [pb, gb] = path('회계잔금'), [pi] = path('월입금'), [po] = path('월출금');
+  const area = rows.reduce((a, r, i) => { const brk = i && mi(r['월']) - mi(rows[i - 1]['월']) > 1; return a.concat(brk || !i ? [[r]] : (a[a.length - 1].push(r), [])); }, []).map(seg => seg.length > 1 ? `<path d="M${X(seg[0]['월'])} ${T + ih}${seg.map(r => `L${X(r['월']).toFixed(1)} ${Y(num(r['회계잔금'])).toFixed(1)}`).join('')}L${X(seg[seg.length - 1]['월'])} ${T + ih}Z" fill="url(#sfG)"/>` : '').join('');
+  const lab = rows.length > 14 ? rows.filter((r, i) => i % 2 === (rows.length - 1) % 2) : rows;
+  const last = rows[rows.length - 1], first = rows[0], dlt = num(last['회계잔금']) - num(first['회계잔금']);
+  const hit = rows.map((r, i) => { const x = X(r['월']), w2 = Math.max(14, iw / (span + 1)); return `<g class="sf-h"><rect x="${x - w2 / 2}" y="${T}" width="${w2}" height="${ih}" fill="transparent"/><line x1="${x}" x2="${x}" y1="${T}" y2="${T + ih}" class="sf-xl"/><title>${r['월'].slice(0, 4)}년 ${Number(r['월'].slice(5))}월\n회계잔금 ${won(r['회계잔금'])}\n월입금 ${won(r['월입금'])}\n월출금 ${won(r['월출금'])}\n손익 ${wonS(r['월잔액'])}원</title></g>`; }).join('');
+  return `<div class="sf-tr"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="신학부 재정 추이">
+    <defs><linearGradient id="sfG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2563eb" stop-opacity=".18"/><stop offset="1" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs>
+    ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" class="sf-ax">${man(v)}</text>`).join('')}
+    ${lab.map(r => `<text x="${X(r['월'])}" y="${H - 14}" text-anchor="middle" class="sf-ax">${r['월'].slice(5) === '01' || r === first ? r['월'].slice(2, 4) + '.' : ''}${Number(r['월'].slice(5))}월</text>`).join('')}
+    ${area}
+    <path d="${pi}" fill="none" stroke="#16a34a" stroke-width="2" stroke-linejoin="round" opacity=".85"/>
+    <path d="${po}" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" opacity=".85"/>
+    <path d="${pb}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="${gb}" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 5" opacity=".6"/>
+    ${rows.map(r => `<circle cx="${X(r['월'])}" cy="${Y(num(r['회계잔금']))}" r="4.5" fill="#2563eb" stroke="var(--surface)" stroke-width="2"/>`).join('')}
+    <text x="${X(last['월'])}" y="${Y(num(last['회계잔금'])) - 12}" text-anchor="end" class="sf-lv">${man(num(last['회계잔금']))}</text>
+    ${hit}</svg>
+    <div class="sf-lg"><span><i style="background:#2563eb;height:4px"></i>회계잔금</span><span><i style="background:#16a34a"></i>월입금</span><span><i style="background:#dc2626"></i>월출금</span><span class="muted">점선 = 보고가 없는 달 · 그래프에 마우스를 올리면 숫자가 보여요</span>
+    <span class="sp"></span><b>${sfYM(first['월'])} → ${sfYM(last['월'])} 회계잔금 <span style="color:${dlt < 0 ? 'var(--bad)' : 'var(--ok)'}">${wonS(dlt)}원</span></b></div></div>`;
+}
+const sfYM = m => m.slice(2, 4) + '년 ' + Number(m.slice(5)) + '월';
 function sfinRows() { return (DB.sfin || []).map(r => Object.assign({}, r, { 월: String(r['월'] || '').replace(/^'/, '').slice(0, 7) })).filter(r => /^\d{4}-\d{2}$/.test(r['월'])); }
 PAGES.sfin = () => {
   const all = sfinRows(), gs = [...new Set(all.map(r => r['구분']))].sort(), g = gs.includes(SF2.g) ? SF2.g : (gs[0] || '');
@@ -4197,6 +4250,7 @@ PAGES.sfin = () => {
   const bars = rows.slice(-12).map(r => `<div class="sf-m"><div class="sf-b"><i style="height:${Math.round(num(r['월입금']) / mx * 100)}%;background:var(--ok)" title="입금 ${won(r['월입금'])}"></i><i style="height:${Math.round(num(r['월출금']) / mx * 100)}%;background:var(--bad)" title="출금 ${won(r['월출금'])}"></i></div><span>${Number(r['월'].slice(5))}월</span><b>${(Math.round(num(r['회계잔금']) / 1000) / 10).toLocaleString('ko-KR')}만</b></div>`).join('');
   return head + `<div class="grid g-kpi mt">${kp.map(k => `<div class="card kpi sf-k"><div class="l">${k[0]}</div><div class="v" style="color:${k[2]}">${k[1]}</div>${k[3] ? `<div class="muted">${k[3]}</div>` : ''}</div>`).join('')}</div>
   ${bad.length ? `<div class="alert warn mt">⚠ 숫자가 안 맞는 달이 ${bad.length}개 있어요: ${bad.map(r => ymT(r['월'])).join(', ')} — 이월금 + 입금 − 출금 = 회계잔금 인지 회계님께 확인해 주세요.</div>` : `<div class="alert ok mt">✅ 모든 달의 검산이 맞아요 (이월금 + 월입금 − 월출금 = 회계잔금)</div>`}
+  <div class="card mt"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h3 style="margin:0">재정 추이 <small>회계잔금 · 월입금 · 월출금</small></h3><div class="chips">${[['all', '전체'], ['12', '최근 12개월'], ['y', '올해']].map(c => `<button class="chip ${SF2.r === c[0] ? 'on' : ''}" onclick="SF2.r='${c[0]}';render()">${c[1]}</button>`).join('')}</div></div>${sfTrend(rows)}</div>
   <div class="grid g-2 mt"><div class="card"><h3>월별 입금 · 출금 <small>최근 12개월 · 아래 숫자는 회계잔금</small></h3><div class="sf-chart">${bars}</div><div class="row muted" style="gap:14px;font-size:12.5px;margin-top:8px"><span><i class="dot" style="background:var(--ok)"></i>입금</span><span><i class="dot" style="background:var(--bad)"></i>출금</span></div></div>
   <div class="card"><h3>${yr}년 누계 <small>${ys.length}개월</small></h3>${adRowsSf([['입금 합계', won(ys.reduce((a, r) => a + num(r['월입금']), 0))], ['출금 합계', won(ys.reduce((a, r) => a + num(r['월출금']), 0))], ['손익', wonS(ys.reduce((a, r) => a + num(r['월잔액']), 0)) + '원'], ['월평균 출금', won(ys.length ? ys.reduce((a, r) => a + num(r['월출금']), 0) / ys.length : 0)], ['연초 이월금', won((ys[0] || {})['이월금'])]])}</div></div>
   <div class="tw mt"><table class="htbl mc"><tr><th>월</th><th class="r">이월금</th><th class="r">월입금</th><th class="r">월출금</th><th class="r">월잔액</th><th class="r">회계잔금</th><th class="c">검산</th><th>보고</th><th class="c">증빙</th></tr>
@@ -4611,7 +4665,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-08c';
+const BUILD = '2026-12-08d';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
