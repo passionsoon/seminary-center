@@ -981,7 +981,7 @@ async function snapEl(el, name, btn) {
     const page = el.id === 'view', pad0 = el.style.padding, bg0 = el.style.background; let stamp = null;
     if (page) { el.style.padding = '28px'; el.style.background = '#f8f9fa'; stamp = document.createElement('div'); stamp.className = 'cap-stamp'; stamp.textContent = '논산 신학부 운영센터 · ' + todayStr() + ' 기준'; el.appendChild(stamp); }
     const w = Math.max(el.scrollWidth, el.offsetWidth);
-    const cv = await html2canvas(el, { scale: Math.min(3, Math.max(2, 2400 / Math.max(1, w))), backgroundColor: page ? '#f8f9fa' : '#ffffff', useCORS: true, width: w, windowWidth: Math.max(1280, w + 80), ignoreElements: n => n.classList && (n.classList.contains('cap-tools') || n.classList.contains('no-cap')) });
+    const cv = await html2canvas(el, { scale: Math.min(3, Math.max(2, 2400 / Math.max(1, w))), backgroundColor: page ? '#f8f9fa' : '#ffffff', useCORS: true, width: w, windowWidth: Math.max(document.documentElement.clientWidth, w), ignoreElements: n => n.classList && (n.classList.contains('cap-tools') || n.classList.contains('no-cap')) });
     saved.forEach(([x, o]) => x.style.overflow = o); el.style.width = st0[0]; el.style.maxWidth = st0[1]; if (page) { el.style.padding = pad0; el.style.background = bg0; stamp.remove(); }
     const file = fileSafe(name) + ' ' + todayStr() + '.png', bl = await new Promise(ok => cv.toBlob(ok, 'image/png'));
     if (canShareFile() && matchMedia('(hover:none)').matches) { try { await navigator.share({ files: [new File([bl], file, { type: 'image/png' })], title: file }); return; } catch (e) { if (e.name === 'AbortError') return; } }
@@ -2232,7 +2232,7 @@ async function rpPng(btn, share) {
   try {
     if (!window.html2canvas) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'; sc.onload = ok; sc.onerror = () => no(new Error('이미지 도구를 불러오지 못했어요. 인터넷 연결을 확인하세요.')); document.head.appendChild(sc); });
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    const cv = await html2canvas(el, { scale: 3, backgroundColor: '#ffffff', useCORS: true, windowWidth: Math.max(1100, el.scrollWidth + 40) });
+    const cv = await html2canvas(el, { scale: 3, backgroundColor: '#ffffff', useCORS: true, windowWidth: Math.max(document.documentElement.clientWidth, el.scrollWidth) });
     const name = (el.querySelector('h2').innerText.trim() || '출석 보고서').replace(/[\\/:*?"<>|]/g, '') + '.png';
     if (share) {   // 휴대폰: 카카오톡·문자 등으로 바로 보내기
       const bl = await new Promise(ok => cv.toBlob(ok, 'image/png'));
@@ -4841,7 +4841,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-08i';
+const BUILD = '2026-12-09a';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
