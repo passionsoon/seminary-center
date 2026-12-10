@@ -74,6 +74,7 @@ async function load() {
   if (!K) return fail('링크가 잘못됐어요. 출석방에서 「✍ 결석보고서 쓰기」를 다시 눌러 주세요.');
   try { D = await call({}); } catch (e) { return fail('인터넷 연결을 확인하고 다시 열어 주세요.'); }
   if (!D.ok) return fail(D.error);
+  if (D.status === '탈락') return fail(D.name + ' 님은 탈락 처리되어 결석보고서를 쓰지 않아도 돼요.', '🚫');
   if (!D.absent) return fail(D.name + ' 님은 지금 「' + (D.att || '출석') + '」(으)로 체크되어 있어 결석보고서가 필요 없어요.', '✅');
   V = Object.assign({}, D.v, { by: D.by || D.ev || '' }); if (V.when) V.mk = 'date'; else if (V.plan) V.mk = 'none';
   draw();
