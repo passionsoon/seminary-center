@@ -949,7 +949,7 @@ html.dark body{background:var(--bg)}html.dark .card,html.dark .tw{border-color:#
 
 <script>
 /* ═════════ 설정 ═════════ */
-const DEFAULT_API = 'https://script.google.com/macros/s/AKfycbwqvK_bKcaVfHq5AkIBIro7u3l-a7nDrdZqF1h8dXUg8ezL0UNXPCxDEJD-arbsv_Qu/exec';
+const DEFAULT_API = 'https://seminary-center.promisingchoi.workers.dev/';   // 2026-12-10 Cloudflare로 이전 (예전: Apps Script)
 const IC = {
   bld: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8.5 7h2M13.5 7h2M8.5 11h2M13.5 11h2M8.5 15h2M13.5 15h2M10 21v-3h4v3"/>',
   home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
@@ -1126,7 +1126,7 @@ function busy(btn, on) {
 }
 
 /* ═════════ API ═════════ */
-const cfg = () => ({ url: localStorage.getItem('dc_url') || DEFAULT_API, tok: sessionStorage.getItem(TKK) || '' });   // 로그인은 이 브라우저 창이 열려 있는 동안만
+const cfg = () => ({ url: (u => (!u || u.indexOf('AKfycbwqvK') >= 0) ? DEFAULT_API : u)(localStorage.getItem('dc_url')), tok: sessionStorage.getItem(TKK) || '' });   // 로그인은 이 브라우저 창이 열려 있는 동안만
 const authed = () => !!cfg().tok;
 const kept = () => authed();
 const VIEW_OK = { login: 1, logout: 1, all: 1, stats: 1, read: 1, dataDue: 1, report44: 1, getSettings: 1, jobStatus: 1, me: 1, changePw: 1, tgLinkCode: 1, otpSet: 1 };
@@ -4932,7 +4932,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-10d';
+const BUILD = '2026-12-10e';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
