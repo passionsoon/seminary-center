@@ -103,7 +103,7 @@ textarea{width:100%;min-height:80px;resize:vertical}
 
 /* ── 배지/바 ── */
 .b{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--line2);color:var(--ink2);white-space:nowrap}
-.b.ok{background:var(--ok-l);color:var(--ok)}.b.warn{background:var(--warn-l);color:var(--warn-d)}.b.bad{background:var(--bad-l);color:var(--bad)}.b.blue{background:var(--pri-l);color:var(--pri)}
+.b.ok{background:var(--ok-l);color:var(--ok)}.b.warn{background:var(--warn-l);color:var(--warn-d)}.b.bad{background:var(--bad-l);color:var(--bad)}.b.vio{background:var(--vio-l);color:var(--vio)}.b.blue{background:var(--pri-l);color:var(--pri)}
 .bar{height:8px;background:var(--line2);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--pri);border-radius:99px;transition:width .4s}
 .hbar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
@@ -244,7 +244,7 @@ td input.inl:focus,td select.inl:focus{border-color:var(--pri);background:#fff}
 .org .node .av,.av-row .av{color:#fff!important}
 .av-row{display:inline-flex;align-items:center;gap:10px}
 .ph-pick{display:flex;gap:16px;align-items:center;padding:4px 2px 14px;border-bottom:1px solid var(--line2);margin-bottom:12px}
-.sf-k .v{font-size:26px;white-space:nowrap}@media(max-width:700px){.sf-k .v{font-size:19px!important}}
+.sf-k .v{font-size:clamp(19px,2.1vw,28px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sf-kg{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))!important}@media(max-width:700px){.sf-k .v{font-size:19px!important}.sf-kg{grid-template-columns:1fr 1fr!important}}
 .sf-chart{display:flex;align-items:flex-end;gap:6px;height:190px;padding-top:6px}
 .sf-m{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
 .sf-b{height:140px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px}.sf-b i{width:40%;max-width:16px;border-radius:4px 4px 0 0;min-height:2px}
@@ -324,7 +324,7 @@ th .bt{font-weight:500;font-size:10px;color:var(--ink2);max-width:72px;margin:2p
 .cal .ci.pre{background:#fff4e0;color:#8a5a00;border-left-color:#f0a020}
 /* 시각화 */
 .vz-bars{display:flex;flex-direction:column;gap:10px}
-.vz-r{display:grid;grid-template-columns:minmax(70px,140px) 1fr 66px;align-items:center;gap:12px}
+.vz-r{display:grid;grid-template-columns:minmax(70px,140px) 1fr 112px;align-items:center;gap:12px}
 .vz-k{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vz-k small{color:var(--sub);font-weight:500;margin-left:6px;font-size:12px}
 .vz-t{position:relative;display:flex;height:22px;background:#eef2f7;border-radius:8px;overflow:hidden}
 .vz-t i{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:12px;font-weight:700;transition:width .4s;flex:none}
@@ -342,7 +342,7 @@ th .bt{font-weight:500;font-size:10px;color:var(--ink2);max-width:72px;margin:2p
 .vz-ar{display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:center;min-width:46px;color:#64748b;margin-bottom:56px}.vz-ar b{font-size:13px}.vz-ar span{font-size:18px;line-height:1}.vz-ar.bad{color:#dc2626}.vz-ar small{font-size:10.5px;font-weight:700;white-space:nowrap}
 .vzo .vzk{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:14px 0 18px}.vzk>div{background:var(--line2);border-radius:12px;padding:10px 12px}.vzk span{display:block;font-size:12px;color:var(--sub)}.vzk b{font-size:21px;font-weight:800}
 .vzg{display:grid;grid-template-columns:1fr 1fr;gap:26px}.vzg h4{margin:0 0 12px;font-size:14px}.vzm{font-size:13px;margin:10px 0 0;color:var(--ink2);font-weight:600}
-@media(max-width:760px){.vzo .vzk{grid-template-columns:repeat(3,1fr)}.vzg{grid-template-columns:1fr}.vz-r{grid-template-columns:64px 1fr 50px;gap:8px}.vz-k{font-size:13px}.vz-v{font-size:13px}.vz-t i{font-size:10.5px}
+@media(max-width:760px){.vzo .vzk{grid-template-columns:repeat(3,1fr)}.vzg{grid-template-columns:1fr}.vz-r{grid-template-columns:64px 1fr 92px;gap:8px}.vz-k{font-size:13px}.vz-v{font-size:13px}.vz-t i{font-size:10.5px}
   .vz-flow{gap:0}.vz-st b{font-size:15px}.vz-st span{font-size:10.5px}.vz-st em{font-size:10px}.vz-ar{min-width:24px;margin-bottom:46px}.vz-ar b{font-size:10.5px}.vz-ar span{font-size:13px}.vz-ar small{display:none}.vz-sb{height:100px;width:82%}
   .vz-cols{gap:2px;height:200px}.vz-c b{font-size:10.5px}.vz-c span{font-size:10px}.vz-c small{display:none}}
 /* 슬라이드 1280×720 */
@@ -594,11 +594,11 @@ details.fold[open]>summary::after{transform:rotate(180deg)}
 .acct.none{background:var(--card);border:2px dashed var(--line);color:inherit}.acct.none .muted{color:var(--sub)}
 .vz-io{display:flex;align-items:stretch;gap:8px;height:210px}.io-m{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}.io-b{flex:1;width:100%;max-width:56px;display:flex;align-items:flex-end;gap:3px;background:#f3f6fa;border-radius:8px;padding:0 3px}.io-b i{flex:1;border-radius:6px 6px 0 0}
 .io-m span{font-size:12px;font-weight:700;margin-top:6px}.io-m small{font-size:11px;color:var(--ok);font-weight:700}.io-m small.neg{color:var(--bad)}
-.fin-t td.r,.fin-t th.r{text-align:right}.fin-t .nw{white-space:nowrap}.fin-t td .muted{font-size:12px}
+.fin-t td.r,.fin-t th.r{text-align:right}.fin-t .fcin,.fin-t .fbin{display:none}.fin-t td:nth-child(2){white-space:normal;min-width:120px}.fin-t td b{word-break:keep-all;overflow-wrap:anywhere}@media (max-width:1100px){.fin-t .fc,.fin-t .fbal{display:none}.fin-t .fcin{display:inline-flex;margin-left:6px;vertical-align:1px;font-size:11px}.fin-t .fbin{display:block;font-size:11.5px;font-weight:500;margin-top:2px}}.fin-t .nw{white-space:nowrap}.fin-t td .muted{font-size:12px}
 .drop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;text-align:center}.drop.on,.drop:hover{border-color:var(--pri);background:var(--pri-l)}.drop input{display:none}
 .steps-h{background:var(--line2);border-radius:12px;padding:12px 14px;font-size:13.5px}.steps-h ol{margin:6px 0 4px 18px;padding:0}.steps-h p{margin:4px 0 0}
-@media (max-width:1100px){.fin-top{grid-template-columns:1fr 1fr}.fin-top .acct,.fin-top .bal{grid-column:span 1}}
-@media (max-width:760px){.fin-top{grid-template-columns:1fr 1fr}.fin-top .acct{grid-column:1/-1}.fin-top .bal{grid-column:1/-1}.fin-top .kpi .v{font-size:17px}.vz-io{height:170px;gap:3px}.fin-t td{font-size:13px}}
+@media (max-width:1100px){.fin-top{grid-template-columns:repeat(6,1fr)}.fin-top>*{grid-column:span 2}.fin-top .acct,.fin-top .bal{grid-column:span 3}.fin-top .bal:first-child{grid-column:span 6}}
+@media (max-width:760px){.fin-top{grid-template-columns:1fr 1fr}.fin-top>*{grid-column:span 1}.fin-top>:last-child{grid-column:1/-1}.fin-top .acct{grid-column:1/-1}.fin-top .bal{grid-column:1/-1}.fin-top .kpi .v{font-size:17px}.vz-io{height:170px;gap:3px}.fin-t td{font-size:13px}}
 .vz-tr text{font-family:inherit}
 .vz-mc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}.vz-mc>div{border:1px solid var(--line);border-left:5px solid;border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:2px;background:#fff}.vz-mc b{font-size:14px}.vz-mc b em{font-style:normal;margin-left:4px}.vz-mc span{font-size:12.5px}.vz-mc i{font-style:normal;font-weight:800}.vz-mc small{font-size:11.5px;color:var(--sub)}
 .vz-cmp{display:flex;flex-direction:column;gap:9px}.cm-r{display:grid;grid-template-columns:minmax(70px,120px) 62px minmax(90px,1fr) 104px;align-items:center;gap:10px;font-size:13px}.cm-k{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -714,7 +714,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#93c5fd!import
 .cap-tools button{border:1px solid var(--line);background:#fff;border-radius:7px;height:28px;padding:0 8px;font-size:12px;font-weight:700;color:var(--ink2);cursor:pointer;display:flex;align-items:center;gap:4px}
 .cap-tools button:hover{background:#f3f4f6;color:var(--ink)}
 .card.has-cap,.tw.has-cap{position:relative}
-@media (hover:none){.cap-tools{opacity:.9}}
+@media (hover:none){.cap-tools{opacity:1;position:static;justify-content:flex-end;margin-top:10px}.tw>.cap-tools{position:sticky;left:0;padding:6px 8px;margin:0}}
 .capturing .cap-tools,.capturing .no-cap{display:none!important}
 .capturing .fx,.capturing .tabs,.capturing .chips{-webkit-mask-image:none!important;mask-image:none!important;overflow:visible!important}
 .ad-r span{white-space:nowrap}
@@ -725,7 +725,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#93c5fd!import
 .ad-g5>.card,.g-kpi>.card,.grid>.card,.g-2>.card,.r4-g>.card{margin-top:0!important}
 #side nav{flex:1;min-height:0;overflow-y:auto;margin:0 -4px;padding:0 4px;scrollbar-width:thin}
 .sidefoot{flex:none}
-.cap-tools{top:-13px;right:14px;background:#fff;border-radius:9px;padding:2px;box-shadow:0 2px 8px rgba(17,24,39,.08)}
+.cap-tools{top:-12px;right:14px;background:#fff;border-radius:8px;padding:2px;box-shadow:0 2px 8px rgba(17,24,39,.08)}.cap-tools button{height:22px;font-size:11px;padding:0 7px;border-radius:6px}
 
 .bot-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}.bot-g>div{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:8px 10px}.bot-g code{background:#eef2ff;color:#4338ca;font-weight:800;border-radius:6px;padding:2px 7px;font-family:inherit;font-size:13px}.bot-g span{font-size:12.5px;color:#4b5563}
 .r4-g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -867,7 +867,14 @@ html.dark body{background:var(--bg)}html.dark .card,html.dark .tw{border-color:#
 @media (max-width:760px){.pr-g{grid-template-columns:1fr}.pr-cols{grid-template-columns:1fr}.pr-s{grid-template-columns:1fr auto auto}.pr-s code{grid-column:1/-1;order:3}}
 .ab-risk{border-left:4px solid var(--warn)}.ab-risk.ok{border-left-color:var(--ok)}.ab-rl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:12px}.ab-rl>div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.ab-rl>div:hover{border-color:var(--pri)}.ab-rl small{grid-column:1/-1;color:var(--sub);font-size:12px}
 .ab-day{display:flex;align-items:baseline;gap:10px;margin:22px 2px 10px;flex-wrap:wrap}.ab-day b{font-size:16px}.ab-set>summary{cursor:pointer;font-weight:700;color:var(--ink2);padding:10px 2px}
-.ab-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;align-items:start}.ab-list>.card{margin-top:0;cursor:pointer}.ab-c.pend{border-left:4px solid var(--bad)}.ab-c.drop{opacity:.7;cursor:default;border-left:4px solid var(--line)}.ab-c:hover{border-color:var(--pri)}
+.ab-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;align-items:start}.ab-list>.card{margin-top:0;cursor:pointer}.ab-c.pend{border-left:4px solid var(--bad)}.ab-kpi{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:12px;margin-top:4px}.ab-kpi>.card{margin:0}
+.ab-hero{padding:18px 20px;border:1px solid var(--line)}.ab-hero .l{font-size:13px;font-weight:600;color:var(--sub)}.ab-hero .v{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:4px}.ab-hero .v small{font-size:16px;color:var(--sub);margin-left:3px;font-weight:600}
+.ab-hero.on{background:linear-gradient(135deg,var(--bad-l),var(--surface));border-color:rgba(229,72,77,.35)}.ab-hero.on .v{color:var(--bad)}.ab-hero.ok{background:linear-gradient(135deg,var(--ok-l),var(--surface))}.ab-hero.ok .v{color:var(--ok)}
+.ab-hs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ab-hs span{font-size:12.5px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink2)}.ab-hs b{color:var(--bad);margin-left:2px}.ab-hero.ok .ab-hs span{color:var(--ok);border-color:transparent}
+.ab-sub{display:grid;grid-template-columns:repeat(4,1fr);padding:0;overflow:hidden}.ab-sub>div{padding:18px 18px;display:flex;flex-direction:column;gap:6px;border-left:1px solid var(--line2)}.ab-sub>div:first-child{border-left:0}.ab-sub span{font-size:12.5px;color:var(--sub);font-weight:500}.ab-sub b{font-size:24px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+@media (max-width:760px){.ab-kpi{grid-template-columns:1fr}.ab-sub{grid-template-columns:1fr 1fr}.ab-sub>div:nth-child(3){border-left:0}.ab-sub>div:nth-child(n+3){border-top:1px solid var(--line2)}.ab-hero .v{font-size:34px}}
+.b.drop{background:var(--line2);color:var(--sub)}.drop-tag.mv,.drop-tag.in{background:var(--vio-l);color:var(--vio)}.tf-note{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--vio-l);color:var(--ink);font-size:13.5px;margin-bottom:8px}.tf-note.in{background:var(--pri-l)}
+.mcard.is-drop{opacity:.75;background:repeating-linear-gradient(135deg,var(--surface) 0 8px,rgba(120,130,150,.06) 8px 16px)}tr.is-drop td{color:var(--sub);background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(120,130,150,.06) 8px 16px)}tr.is-drop td b{color:var(--sub);text-decoration:line-through;text-decoration-color:rgba(120,130,150,.5)}.drop-tag{display:inline-block;font-size:11px;font-weight:700;color:var(--sub);background:var(--line2);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}.ab-c.drop{opacity:.7;cursor:default;border-left:4px solid var(--line)}.ab-c:hover{border-color:var(--pri)}
 .ab-g{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:12px}.ab-g span{display:block;font-size:12px;color:var(--sub);font-weight:700}.ab-g b{font-size:14px}
 .ab-care{margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--pri-l);font-size:13.5px;font-weight:600}.chip.sm{padding:3px 9px;font-size:12.5px}
 @media (max-width:760px){.ab-list{grid-template-columns:1fr}}
@@ -1035,7 +1042,7 @@ const NAV = [
 ];
 const CO_NAV = [['담당 기수', [['attend', 'check', '출석 체크'], ['students', 'users', '수강생'], ['weekly', 'week', '주간 현황'], ['book', 'cal', '출석부'], ['followup', 'phone', '결석·보강'], ['progress', 'book', '수업 일정'], ['register', 'badge', '등록 판정'], ['wreport', 'print', '출석 보고서'], ['finance', 'won', '기수 재정'], ['present', 'slides', '발표 자료']]]];
 const MOBILE_NAV = [['home', 'home', '홈'], ['book', 'cal', '출석부'], ['students', 'users', '수강생'], ['cohorts', 'layers', '기수'], ['more', 'menu', '더보기']];
-const STAGES = ['센터(등록전)', '초등(등록)', '중등', '고등', '입교', '탈락'];
+const STAGES = ['센터(등록전)', '초등(등록)', '중등', '고등', '입교', '탈락', '유급'];
 const ATT = ['실시간', '보강', '결석'];
 const KEYS = { staff: ['고유번호'], cohort: ['기수명'], student: ['수강생ID'], session: ['기수명', '회차'], attend: ['기록ID'], summary: ['기수명', '회차'], survey: ['수강생ID'], fin: ['거래ID'], sfin: ['구분', '월'], prop: ['시설ID'], absrep: ['보고ID'], prechk: ['확인ID'] };
 let DB = null, ROUTE = { page: 'home' }, DIRTY = false, MEMO = {};
@@ -1561,13 +1568,13 @@ function riskMap(c) {
   const k = 'risk|' + c; if (MEMO[k]) return MEMO[k];
   const R = SET().risk, nos = summaryOf(c).map(s => num(s['회차'])), am = attendMap(c), out = {};
   studentsOf(c).forEach(s => {
-    if (s['탈락일'] || s['입교일']) return;
+    if (s['탈락일'] || s['입교일'] || s['유급일']) return;
     const rec = am[s['수강생ID']] || {}, seq = nos.filter(n => rec[n]).map(n => rec[n]['출석']);
     if (!seq.length) return;
     let st = 0; for (let i = seq.length - 1; i >= 0 && seq[i] === '결석'; i--) st++;
-    const rc = seq.slice(-num(R.recent)), rate = rc.filter(x => x !== '결석').length / rc.length;
+    const rc = seq.slice(-num(((SET().tg || {}).att || {}).win || R.recent || 4)), rate = rc.filter(x => x !== '결석').length / rc.length;
     if (st >= num(R.streak)) out[s['수강생ID']] = { lv: 'bad', why: `연속 결석 ${st}회` };
-    else if (rc.length >= Math.min(3, num(R.recent)) && rate < num(R.rate)) out[s['수강생ID']] = { lv: 'bad', why: `최근 ${rc.length}회 출석률 ${pct(rate)}` };
+    else if (rc.filter(x => x === '결석').length >= num(((SET().tg || {}).att || {}).risk || 2)) out[s['수강생ID']] = { lv: 'bad', why: `최근 ${rc.length}회 중 결석 ${rc.filter(x => x === '결석').length}회` };
     else if (seq.slice(-3).includes('결석')) out[s['수강생ID']] = { lv: 'warn', why: '최근 3회 안에 결석' };
   });
   return (MEMO[k] = out);
@@ -1596,11 +1603,14 @@ function splitPre() {
 function eventsOf(c) { return DB.session.filter(s => String(s['기수명']) === String(c) && isEvent(s)).sort((a, b) => String(a['날짜']).localeCompare(String(b['날짜']))); }
 function summaryOf(c, withPre) { return (withPre ? DB.summary.concat(DB.pre_summary || []) : DB.summary).filter(s => String(s['기수명']) === String(c)).sort((a, b) => num(a['회차']) - num(b['회차'])); }
 function attendMap(c, withPre) { const m = {}; (withPre ? DB.attend.concat(DB.pre_attend || []) : DB.attend).forEach(a => { if (String(a['기수명']) !== String(c)) return; (m[a['수강생ID']] = m[a['수강생ID']] || {})[num(a['회차'])] = a; }); return m; }
-function stageOf(s) { if (s['탈락일']) return '탈락'; if (s['입교일']) return '입교'; if (s['고등진급일']) return '고등'; if (s['중등진급일']) return '중등'; if (s['센터등록일']) return '초등(등록)'; return '센터(등록전)'; }
-function stageBadge(st) { const cls = { '탈락': 'bad', '입교': 'ok', '센터(등록전)': 'warn' }[st] || 'blue'; return `<span class="b ${cls}">${esc(st)}</span>`; }
+function stageOf(s) { if (s['유급일']) return '유급'; if (s['탈락일']) return '탈락'; if (s['입교일']) return '입교'; if (s['고등진급일']) return '고등'; if (s['중등진급일']) return '중등'; if (s['센터등록일']) return '초등(등록)'; return '센터(등록전)'; }
+function stageBadge(st) { if (st === '탈락') return '<span class="b drop">🚫 탈락</span>'; if (st === '유급') return '<span class="b vio">🔀 유급</span>'; const cls = { '입교': 'ok', '센터(등록전)': 'warn' }[st] || 'blue'; return `<span class="b ${cls}">${esc(st)}</span>`; }
+/** 탈락자 표시는 어디서나 같게: 회색 줄 + 🚫 탈락 날짜 (분모에는 그대로 남음) */
+const dropTag = s => !s ? '' : (s['유급일'] ? `<span class="drop-tag mv" title="다른 기수로 유급 · 이 기수 분모에서 빠져요">🔀 ${esc(s['유급기수'] || '')} 유급 ${md(s['유급일'])}</span>` : '') + (s['탈락일'] ? `<span class="drop-tag" title="탈락 처리됨 · 출석 분모에는 그대로 남아요">🚫 탈락 ${md(s['탈락일'])}</span>` : '') + (s['이전기수'] ? `<span class="drop-tag in" title="다른 기수에서 유급해 옴 · 이 기수 분모에 들어가요">🔀 ${esc(s['이전기수'])}에서</span>` : '');
+const dropCls = s => s && (s['탈락일'] || s['유급일']) ? ' is-drop' : '';
 function courseAt(c, date) { const co = cohortOf(c); if (!co || !date) return '센터'; if (co['고등진급일'] && date >= co['고등진급일']) return '고등'; if (co['중등진급일'] && date >= co['중등진급일']) return '중등'; if (co['센터등록일'] && date >= co['센터등록일']) return '초등'; return '센터'; }
 function byEvName(a, b) { return String(a['담당전도사'] || '').localeCompare(String(b['담당전도사'] || '')) || String(a['이름']).localeCompare(String(b['이름'])); }
-function rosterAt(c, date) { return studentsOf(c).filter(s => !(s['탈락일'] && s['탈락일'] < date) && !(s['입교일'] && s['입교일'] < date)).sort(byEvName); }
+function rosterAt(c, date) { return studentsOf(c).filter(s => !(s['탈락일'] && s['탈락일'] < date) && !(s['입교일'] && s['입교일'] < date) && !(s['유급일'] && s['유급일'] <= date) && !(s['이전기수'] && s['입고일'] && s['입고일'] > date)).sort(byEvName); }
 function progressOf(c) { const ss = sessionsOf(c).filter(s => s['상태'] !== '휴강'); const done = ss.filter(s => s['상태'] === '완료'); return { plan: ss.length, done: done.length, rate: ss.length ? done.length / ss.length : 0, last: done.slice(-1)[0], next: ss.find(s => s['상태'] !== '완료') }; }
 function attRate(c) { let r = 0, n = 0; summaryOf(c).forEach(s => { r += num(s['실시간출석']) + num(s['보강출석']); n += num(s['재적인원']); }); return n ? r / n : ''; }
 function staffNames() { return DB.staff.filter(s => s['상태'] !== '종료').map(s => s['이름']); }
@@ -1638,10 +1648,12 @@ function lineChart(points) {
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3182f6" stop-opacity=".18"/><stop offset="1" stop-color="#3182f6" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#ga)"/><path d="${path}" fill="none" stroke="#3182f6" stroke-width="2.5" stroke-linejoin="round"/>${dots}</svg>`;
 }
 /** 단계별 흐름(깔때기): 입고 → 센터 등록 → 중등 → 고등 → 입교 */
+/** 수카 입고 인원: 명단에 다 넣지 않은 기수도 있어 「(수동)입고수」가 더 크면 그 숫자 (예: 입고 17명 · 명단은 등록자 9명만) */
+function inCount(n) { const c = cohortOf(n) || {}; return Math.max(studentsOf(n).filter(x => !x['이전기수']).length, num(c['(수동)입고수']) || 0); }   // 다른 기수에서 유급해 온 사람은 입고에 안 셈
 function funnelSteps(n) {
   const stu = studentsOf(n), s = statOf(n), has = k => stu.filter(x => x[k]).length;
   const use = stu.length > 0;
-  return [['수카 입고', use ? stu.length : num(s['수카 입고'])], ['센터 등록', use ? has('센터등록일') : num(s['센터 등록(초등)'])], ['중등 진급', use ? has('중등진급일') : num(s['중등 진급'])], ['고등 진급', use ? has('고등진급일') : num(s['고등 진급'])], ['입교', use ? has('입교일') : num(s['입교(종강)'])]];
+  return [['수카 입고', use ? inCount(n) : (num((cohortOf(n) || {})['(수동)입고수']) || num(s['수카 입고']))], ['센터 등록', use ? has('센터등록일') : num(s['센터 등록(초등)'])], ['중등 진급', use ? has('중등진급일') : num(s['중등 진급'])], ['고등 진급', use ? has('고등진급일') : num(s['고등 진급'])], ['입교', use ? has('입교일') : num(s['입교(종강)'])]];
 }
 function funnelHTML(n) {
   const st = funnelSteps(n), top = Math.max(1, st[0][1]);
@@ -1856,7 +1868,7 @@ function cohortCard(c) {
     <div class="muted" style="margin:4px 0 14px">강사 ${esc(c['강사'] || '-')} · 전도사 ${esc([c['전도사1'], c['전도사2']].filter(Boolean).join(', ') || '-')}</div>
     <div class="row muted" style="font-size:13px;margin-bottom:6px"><span>평균 출석률</span><span class="sp"></span><b style="color:var(--ink)">${pct(ar)}</b></div>
     <div class="bar"><i style="width:${ar === '' ? 0 : ar * 100}%"></i></div>
-    <div class="mini"><div><span>입고</span><b>${stu.length || num(s['수카 입고'])}</b></div><div><span>재적</span><b>${rosterAt(n, todayStr()).length}</b></div><div><span>등록</span><b>${reg}</b></div><div><span>출석률</span><b>${pct(ar)}</b></div></div>
+    <div class="mini"><div><span>입고</span><b>${inCount(n) || num(s['수카 입고'])}</b></div><div><span>재적</span><b>${rosterAt(n, todayStr()).length}</b></div><div><span>등록</span><b>${reg}</b></div><div><span>출석률</span><b>${pct(ar)}</b></div></div>
   </div>`;
 }
 
@@ -1926,7 +1938,7 @@ PAGES.cohort = () => {
   if (tab === 'overview') {
     const stu = studentsOf(n), cnt = st => stu.filter(x => stageOf(x) === st).length;
     const rates = [['입고→등록', s['입고→등록률']], ['등록→중등', s['등록→중등 진급률']], ['중등→고등', s['중등→고등 진급률']], ['고등→입교', s['고등→입교율']], ['종강률', s['종강률(등록→입교)']]];
-    body = `<div class="grid g-kpi">${[['입고', stu.length || num(s['수카 입고'])], ['재적', rosterAt(n, todayStr()).length], ['센터 등록', stu.filter(x => x['센터등록일']).length || num(s['센터 등록(초등)'])], ['입교', cnt('입교') || num(s['입교(종강)'])], ['탈락', cnt('탈락') || num(s['탈락'])], ['출석률', pct(attRate(n))]].map(k => `<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div></div>`).join('')}</div>
+    body = `<div class="grid g-kpi">${[['입고', inCount(n) || num(s['수카 입고'])], ['재적', rosterAt(n, todayStr()).length], ['센터 등록', stu.filter(x => x['센터등록일']).length || num(s['센터 등록(초등)'])], ['입교', cnt('입교') || num(s['입교(종강)'])], ['탈락', cnt('탈락') || num(s['탈락'])], ['출석률', pct(attRate(n))]].map(k => `<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div></div>`).join('')}</div>
     <div class="mt">${nowCard(c).replace(/onclick="go\('cohort\/[^']*'\)"/, '')}</div>${endCard(n)}
     <div class="grid g-2 mt">
       <div class="card"><h3>단계별 흐름 <small>어디서 빠지는지</small></h3>${funnelHTML(n)}
@@ -2040,7 +2052,7 @@ PAGES.attend = () => {
   </div></div>
   <div class="row mt2" style="margin-bottom:10px"><b style="font-size:16px">재적 ${roster.length}명</b><span class="sp"></span><button class="btn soft sm" onclick="atAll('실시간')">모두 실시간</button><button class="btn ghost sm" onclick="atAll('')">초기화</button></div>
   ${roster.length ? `<div class="card" style="padding:0"><div class="alist">${roster.map(s => { const id = s['수강생ID']; return `<div class="aitem" data-id="${esc(id)}">
-    <div class="who"><b>${esc(s['이름'])}${riskBadge(riskOf(s))}</b><span>${esc(s['담당전도사'] || '담당 없음')} · ${esc(stageOf(s))}</span>
+    <div class="who"><b>${esc(s['이름'])}${dropTag(s)}${riskBadge(riskOf(s))}</b><span>${esc(s['담당전도사'] || '담당 없음')} · ${esc(stageOf(s))}</span>
       <div class="extra"><select class="rs" onchange="AT.list[${attr(id)}].reason=this.value;saveDraft()">${opts(absReasons(), '', '결석 사유')}</select><input type="date" class="mk" title="보강한 날짜" onchange="AT.list[${attr(id)}].makeupDate=this.value;saveDraft()"><input class="nt" placeholder="메모" onchange="AT.list[${attr(id)}].note=this.value;DIRTY=true;saveDraft()"></div></div>
     <div class="seg">${ATT.map(a => `<button class="${a}" onclick="atSet(${attr(id)},'${a}')">${a}</button>`).join('')}</div></div>`; }).join('')}</div></div>
   <div class="dock"><div class="cnt" id="atCount"></div><button class="btn p" id="atSave" onclick="saveAtt(this)">출석 저장</button></div>`
@@ -2192,6 +2204,7 @@ PAGES.wreport = () => {
   }
   const [a, b] = rpRange(), D = rpData(a, b), lbl = rpLabel(a, b);
   const showCs = RP.grp === 'evban';
+  if (RP.grp === 'ban' || RP.grp === 'evban') RP.grp = 'ev';   // 분반 = 담당 전도사
   const gl = { ev: ['기수', '담당전도사', '전도사 ', '명'], ban: ['기수', '분반', '', '개 반'], evban: ['담당전도사', '분반', '', '개 반'], cohort: ['', '기수', '', '개 기수'] }[RP.grp];
   const title = RP.title || `${lbl} 출석 현황`;
   let all = { reg: 0, att: 0, real: 0, exp: 0, avgN: 0, avgR: 0, all: 0, allR: 0, cs: new Set(), rows: [] }, rows = '', no = 0;
@@ -2211,7 +2224,7 @@ PAGES.wreport = () => {
     <div class="acts"><button class="btn" onclick="window.print()">${icon('print', 16)}인쇄 · PDF</button>${canShareFile() ? `<button class="btn" onclick="rpPng(this,true)">${icon('link', 16)}카톡 등으로 공유</button>` : ''}<button class="btn p" onclick="rpPng(this)">${icon('upload', 16)}고화질 이미지 저장</button></div></div>
     <div class="card noprint rpctl"><div class="row"><span class="muted">기간</span><div class="chips">${RP.per === 'wk' ? `<button class="chip" onclick="RP.from=addDays(RP.from,-7);RP.title='';render()" title="한 주 앞">‹</button><button class="chip on">${md(a)}~${md(b)} 주</button><button class="chip" onclick="RP.from=addDays(RP.from,7);if(RP.from>=monOf(todayStr()))RP.per='week';RP.title='';render()" title="한 주 뒤">›</button>` : ''}${[['week', '이번 주'], ['last', '지난주'], ['month', '이번 달'], ['all', '기수 전체'], ['custom', '직접']].map(x => `<button class="chip ${RP.per === x[0] ? 'on' : ''}" onclick="RP.per='${x[0]}';RP.title='';render()">${x[1]}</button>`).join('')}</div>
       ${RP.per === 'custom' ? `<input type="date" value="${a}" onchange="RP.from=this.value;RP.title='';render()"><span>~</span><input type="date" value="${b}" onchange="RP.to=this.value;RP.title='';render()">` : ''}</div>
-      <div class="row mt"><span class="muted">묶기</span><div class="chips">${(isCo() ? [['ev', '전도사별'], ['ban', '분반별']] : [['ev', '기수 › 전도사'], ['ban', '기수 › 분반'], ['evban', '전도사 › 분반'], ['cohort', '기수별']]).map(x => `<button class="chip ${RP.grp === x[0] ? 'on' : ''}" onclick="RP.grp='${x[0]}';render()">${x[1]}</button>`).join('')}</div>
+      <div class="row mt"><span class="muted">묶기</span><div class="chips">${(isCo() ? [['ev', '전도사별']] : [['ev', '기수 › 전도사'], ['cohort', '기수별']]).map(x => `<button class="chip ${RP.grp === x[0] ? 'on' : ''}" onclick="RP.grp='${x[0]}';render()">${x[1]}</button>`).join('')}</div>
       <span class="muted" style="margin-left:8px">막대·색 기준</span><div class="chips">${[['real', 'ALL 실시간(대면)'], ['any', 'ALL 보강 포함']].map(x => `<button class="chip ${RP.all === x[0] ? 'on' : ''}" onclick="RP.all='${x[0]}';render()">${x[1]}</button>`).join('')}</div></div>
       <p class="muted" style="margin:8px 0 0;font-size:12.5px">실시간(대면) 출석률 = 대면으로 나온 횟수 ÷ 수업 수 · 보강 포함 출석률 = (대면 + 보강) ÷ 수업 수 · ALL = 이 기간 수업에 한 번도 빠지지 않은 사람 (대면만으로 / 보강을 섞어서)</p></div>`;
   if (!no) { const lm = lastDataMon(); return ctrl + empty('이 기간에 올라온 출석이 없어요', lm ? '가장 최근에 출석이 올라온 주를 볼 수 있어요.' : '기간을 바꿔 보세요.', lm ? `<button class="btn p" onclick="RP.per='wk';RP.from='${lm}';RP.title='';render()">${md(lm)} 주 보기</button>` : ''); }
@@ -2297,7 +2310,7 @@ PAGES.weekly = () => {
   if (!WK.start) { const t = todayStr(), ds = wkCohorts().flatMap(c => summaryOf(c['기수명']).map(x => x['날짜'])).filter(d => d && d <= addDays(monOf(t), 6)).sort(); WK.start = monOf(ds.length && ds[ds.length - 1] < monOf(t) ? ds[ds.length - 1] : t); }
   const from = WK.start, to = addDays(from, 6), pf = addDays(from, -7), pt = addDays(from, -1), tab = ROUTE.arg || 'week';
   const cs = wkCohorts(); if (!cs.length) return needCohort();
-  const tabs = [['week', '주간 출석'], ['group', '전도사·분반별'], ['trend', '최근 8주']];
+  const tabs = [['week', '주간 출석'], ['group', '전도사별'], ['trend', '최근 8주']];
   const head = `<div class="ph"><div><h1>주간 현황</h1><p>${md(from)}(월) ~ ${md(to)}(일) · 수업마다 실시간·보강·결석을 한 주로 묶어 봐요</p></div>
     <div class="acts"><button class="btn" onclick="WK.start=addDays(WK.start,-7);render()">‹ 지난주</button><button class="btn ${from === monOf(todayStr()) ? 'soft' : ''}" onclick="WK.start=monOf(todayStr());render()">이번 주</button><button class="btn" onclick="WK.start=addDays(WK.start,7);render()">다음주 ›</button></div></div>
     <div class="row" style="margin-bottom:14px;gap:10px"><div class="tabs" style="margin:0">${tabs.map(t => `<a href="#weekly/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div><span class="sp"></span>${isCo() ? '' : `<div class="chips">${[['cur', esc(curCohort() || '현재 기수')], ['all', '진행중 전체']].map(x => `<button class="chip ${WK.scope === x[0] ? 'on' : ''}" onclick="WK.scope='${x[0]}';render()">${x[1]}</button>`).join('')}</div>`}</div>`;
@@ -2314,8 +2327,8 @@ PAGES.weekly = () => {
       ${twoRates(o, pd.nos.length ? po : null)}
       ${patternBar(o)}
       <div class="sec" style="margin:16px 0 8px">출석 분포 <span class="muted" style="font-weight:500">수업 ${d.nos.length}번을 어떻게 나왔는지 · 막대에 마우스를 올리면 이름</span></div>${distHTML(d.rows)}
-      <div class="tw mt" style="box-shadow:none"><table><tr><th>이름</th><th class="hm">담당전도사</th><th class="hm">분반</th>${d.nos.map(no => `<th class="c">${no}회<div style="font-weight:500;font-size:10px">${md(d.ses.find(x => num(x['회차']) === no)['날짜'])}</div></th>`).join('')}<th>한 주 결과</th></tr>
-      ${rows.map(r => `<tr><td><b>${esc(r.st['이름'])}</b></td><td class="hm">${esc(r.st['담당전도사'] || '-')}</td><td class="hm">${esc(r.st['분반'] || '-')}</td>${r.list.map(v => `<td class="c" style="padding:6px"><span class="cell ${v || 'none'}" style="cursor:default">${v ? SYM[v] : '·'}</span></td>`).join('')}<td><span class="b ${CAT[r.cat] ? CAT[r.cat][1] : ''}">${esc(resTxt(r))}</span></td></tr>`).join('')}</table></div>
+      <div class="tw mt" style="box-shadow:none"><table><tr><th>이름</th><th class="hm">담당전도사</th>${d.nos.map(no => `<th class="c">${no}회<div style="font-weight:500;font-size:10px">${md(d.ses.find(x => num(x['회차']) === no)['날짜'])}</div></th>`).join('')}<th>한 주 결과</th></tr>
+      ${rows.map(r => `<tr class="${dropCls(r.st)}"><td><b>${esc(r.st['이름'])}</b>${dropTag(r.st)}</td><td class="hm">${esc(r.st['담당전도사'] || '-')}</td>${r.list.map(v => `<td class="c" style="padding:6px"><span class="cell ${v || 'none'}" style="cursor:default">${v ? SYM[v] : '·'}</span></td>`).join('')}<td><span class="b ${CAT[r.cat] ? CAT[r.cat][1] : ''}">${esc(resTxt(r))}</span></td></tr>`).join('')}</table></div>
     </div>`;
   }).join('');
 };
@@ -2343,10 +2356,9 @@ function wkGroup(cs, from, to) {
   };
   return `<div class="chips" style="margin-bottom:4px">${[['week', '이번 주'], ['4w', '최근 4주'], ['all', '기수 전체']].map(x => `<button class="chip ${per === x[0] ? 'on' : ''}" onclick="WK.per='${x[0]}';render()">${x[1]}</button>`).join('')}<span class="muted" style="align-self:center;margin-left:6px">${per === 'all' ? '기수 시작부터 지금까지' : md(a) + ' ~ ' + md(b < today ? b : b)}</span></div>
     ${table('전도사별', r => r.st['담당전도사'] || '(담당 미지정)')}
-    ${table('분반별', r => (multi ? r.co + ' · ' : '') + (r.st['분반'] || '(분반 미지정)'))}
     ${multi ? table('기수별', r => r.co) : ''}
     ${per === 'week' && cur.length ? `<div class="card mt"><h3>출석 분포 <small>이 주 수업을 어떻게 나왔는지 · 전체 ${cur.length}명</small></h3>${distHTML(cur)}</div>` : ''}
-    <p class="muted" style="margin-top:12px">분반은 수강생 정보에서 정해요. 전도사·분반이 비어 있으면 「미지정」으로 묶여요.</p>`;
+    <p class="muted" style="margin-top:12px">분반은 담당 전도사별로 나뉘어요. 담당 전도사가 비어 있으면 「미지정」으로 묶여요.</p>`;
 }
 /** 최근 8주: 기수별 주간 출석률 · 전부 실시간 비율 */
 function wkTrend(cs, from) {
@@ -2391,7 +2403,7 @@ function bookBody(n) {
     allSess.forEach(s => { const r = rec[s]; if (r) c[r['출석']]++; });
     const cells = sess.map(s => { const r = rec[s]; return `<td class="c" style="padding:6px"><span class="cell ${r ? r['출석'] : 'none'}" title="${r ? esc(r['출석'] + (r['보강일'] ? ' ' + r['보강일'] : '') + (r['결석사유'] ? ' · ' + r['결석사유'] : '') + (r['비고'] ? ' · ' + r['비고'] : '')) : '기록 없음'}" onclick="cellPop(event,${attr(n)},${s},${attr(id)})">${r ? SYM[r['출석']] : '·'}</span></td>`; }).join('');
     const tot = c['실시간'] + c['보강'] + c['결석'], rate = tot ? (c['실시간'] + c['보강']) / tot : '';
-    return `<tr><td class="stick"><b>${esc(st['이름'])}</b>${riskBadge(riskOf(st))}<div class="muted" style="font-size:12px">${esc(st['담당전도사'] || '')}${st['탈락일'] ? ' · <span style="color:var(--bad)">탈락</span>' : ''}</div></td>${cells}<td class="c"><b style="color:${rate !== '' && rate < .7 ? 'var(--bad)' : 'inherit'}">${pct(rate)}</b></td><td class="c hm">${c['실시간']}</td><td class="c hm">${c['보강']}</td><td class="c hm">${c['결석']}</td></tr>`; }).join('')}
+    return `<tr class="${dropCls(st)}"><td class="stick"><b>${esc(st['이름'])}</b>${dropTag(st)}${riskBadge(riskOf(st))}<div class="muted" style="font-size:12px">${esc(st['담당전도사'] || '')}</div></td>${cells}<td class="c"><b style="color:${rate !== '' && rate < .7 ? 'var(--bad)' : 'inherit'}">${pct(rate)}</b></td><td class="c hm">${c['실시간']}</td><td class="c hm">${c['보강']}</td><td class="c hm">${c['결석']}</td></tr>`; }).join('')}
   <tr><td class="stick muted">회차 출석률</td>${col.map((v, i) => `<td class="c muted" style="font-size:12px">${pct(v)}${i && v !== '' && col[i - 1] !== '' ? `<div>${dlt(v, col[i - 1], 'p')}</div>` : ''}</td>`).join('')}<td></td><td class="hm"></td><td class="hm"></td><td class="hm"></td></tr></table></div>`;
 }
 /** 사전 수업(행정 개강 전) 출석: 정규 출석부와 따로, 출석률 계산 없이 */
@@ -2402,7 +2414,7 @@ function preBook(n) {
   const studs = studentsOf(n).filter(s => nos.some(no => (am[s['수강생ID']] || {})[no])).sort(byEvName);
   return `<details class="card fold" ${start && todayStr() < start ? 'open' : ''} style="margin-bottom:14px"><summary><h3 style="display:inline;margin:0">사전 수업 ${sums.length}회</h3> <span class="muted">행정 개강일 ${md(start)} 전 · 출석률·등록 판정에는 들어가지 않아요</span></summary>
     <div class="tw mt"><table><tr><th class="stick">이름</th>${sums.map(x => `<th class="c">사전${num(x['회차']) - PRE}<div style="font-weight:500;font-size:10px">${md(x['날짜'])}</div></th>`).join('')}</tr>
-    ${studs.map(st => { const id = st['수강생ID'], rec = am[id] || {}; return `<tr><td class="stick"><b>${esc(st['이름'])}</b></td>${nos.map(no => { const r = rec[no]; return `<td class="c" style="padding:6px"><span class="cell ${r ? r['출석'] : 'none'}" onclick="cellPop(event,${attr(n)},${no},${attr(id)})">${r ? SYM[r['출석']] : '·'}</span></td>`; }).join('')}</tr>`; }).join('')}
+    ${studs.map(st => { const id = st['수강생ID'], rec = am[id] || {}; return `<tr class="${dropCls(st)}"><td class="stick"><b>${esc(st['이름'])}</b>${dropTag(st)}</td>${nos.map(no => { const r = rec[no]; return `<td class="c" style="padding:6px"><span class="cell ${r ? r['출석'] : 'none'}" onclick="cellPop(event,${attr(n)},${no},${attr(id)})">${r ? SYM[r['출석']] : '·'}</span></td>`; }).join('')}</tr>`; }).join('')}
     <tr><td class="stick muted">출석</td>${sums.map(x => `<td class="c muted" style="font-size:12px">${num(x['실시간출석']) + num(x['보강출석'])}/${num(x['재적인원'])}</td>`).join('')}</tr></table></div></details>`;
 }
 function cellPop(ev, n, s, id) {
@@ -2646,10 +2658,10 @@ function studentTable(list, inCohort) {
   const ord = {}; cohorts().forEach((c, i) => ord[String(c['기수명'])] = i);
   list = list.slice().sort((a, b) => ((ord[String(a['기수명'])] ?? 999) - (ord[String(b['기수명'])] ?? 999)) || byEvName(a, b));
   SEL = new Set([...SEL].filter(id => list.some(s => s['수강생ID'] === id)));
-  const cards = `<div class="mlist">${list.map(s => `<div class="mcard" onclick="editStudent(${attr(s['수강생ID'])})"><div class="who"><b>${esc(s['이름'])}</b>${riskBadge(riskOf(s))}${reBadge(s)}<div>${inCohort ? '' : esc(s['기수명']) + ' · '}${esc(s['담당전도사'] || '담당 없음')} · 출석 ${pct(s['출석률'])}</div></div>${stageBadge(stageOf(s))}${s['연락처'] ? `<a class="btn sm" href="tel:${esc(s['연락처'])}" onclick="event.stopPropagation()">${icon('phone', 15)}</a>` : ''}</div>`).join('')}</div>`;
-  return cards + `<div class="tw stu"><table><tr><th style="width:40px"><input type="checkbox" onclick="selAll(this.checked)"></th><th>이름</th>${inCohort ? '' : '<th>기수</th>'}<th>단계</th><th>담당전도사</th><th class="hm">분반</th><th class="hm">연락처</th><th class="c">출석률</th><th class="hm">소속</th><th class="hm">메모</th></tr>
-  ${list.map(s => { const id = s['수강생ID']; return `<tr class="click" onclick="if(!event.target.closest('input,a'))editStudent(${attr(id)})"><td><input type="checkbox" class="pick" value="${esc(id)}" ${SEL.has(id) ? 'checked' : ''} onchange="selOne(this)"></td>
-    <td><b>${esc(s['이름'])}</b>${riskBadge(riskOf(s))}${reBadge(s)}</td>${inCohort ? '' : `<td>${esc(s['기수명'])}</td>`}<td>${stageBadge(stageOf(s))}</td><td>${esc(s['담당전도사'] || '-')}</td><td class="hm">${esc(s['분반'] || '-')}</td>
+  const cards = `<div class="mlist">${list.map(s => `<div class="mcard${dropCls(s)}" onclick="editStudent(${attr(s['수강생ID'])})"><div class="who"><b>${esc(s['이름'])}</b>${dropTag(s)}${riskBadge(riskOf(s))}${reBadge(s)}<div>${inCohort ? '' : esc(s['기수명']) + ' · '}${esc(s['담당전도사'] || '담당 없음')} · 출석 ${pct(s['출석률'])}</div></div>${stageBadge(stageOf(s))}${s['연락처'] ? `<a class="btn sm" href="tel:${esc(s['연락처'])}" onclick="event.stopPropagation()">${icon('phone', 15)}</a>` : ''}</div>`).join('')}</div>`;
+  return cards + `<div class="tw stu"><table><tr><th style="width:40px"><input type="checkbox" onclick="selAll(this.checked)"></th><th>이름</th>${inCohort ? '' : '<th>기수</th>'}<th>단계</th><th>담당전도사</th><th class="hm">연락처</th><th class="c">출석률</th><th class="hm">소속</th><th class="hm">메모</th></tr>
+  ${list.map(s => { const id = s['수강생ID']; return `<tr class="click${dropCls(s)}" onclick="if(!event.target.closest('input,a'))editStudent(${attr(id)})"><td><input type="checkbox" class="pick" value="${esc(id)}" ${SEL.has(id) ? 'checked' : ''} onchange="selOne(this)"></td>
+    <td><b>${esc(s['이름'])}</b>${riskBadge(riskOf(s))}${reBadge(s)}</td>${inCohort ? '' : `<td>${esc(s['기수명'])}</td>`}<td>${stageBadge(stageOf(s))}</td><td>${esc(s['담당전도사'] || '-')}</td>
     <td class="hm">${s['연락처'] ? `<a href="tel:${esc(s['연락처'])}">${esc(s['연락처'])}</a>` : '<span class="muted">-</span>'}</td><td class="c">${pct(s['출석률'])}</td><td class="hm">${esc(s['소속부서'] || '')}</td><td class="hm muted" style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${esc(s['탈락사유'] || s['비고'] || '')}</td></tr>`; }).join('')}</table></div>
   <div id="selbar"></div>`;
 }
@@ -2666,7 +2678,7 @@ function stageRow(k, label, v) { return `<div class="stage"><b>${label}</b><inpu
 function coStudents() {
   const n = ROLE.cohort, list = studentsOf(n).slice().sort((a, b) => String(a['담당전도사'] || '').localeCompare(String(b['담당전도사'] || '')) || String(a['이름']).localeCompare(String(b['이름'])));
   return `<div class="ph"><div><h1>수강생</h1><p>${esc(n)} · ${list.filter(x => !x['탈락일']).length}명 · 여기서 등록하면 출석부에 바로 나와요</p></div><div class="acts"><button class="btn" onclick="bulkAdd()">명단 붙여넣기</button><button class="btn p" onclick="editStudent()">+ 새 수강생</button></div></div>
-  ${list.length ? `<div class="tw"><table><tr><th>이름</th><th>담당전도사</th><th>분반</th><th class="hm">입고일</th><th>단계</th><th class="c">출석률</th></tr>${list.map(s => `<tr class="click" onclick="editStudent(${attr(s['수강생ID'])})"><td><b>${esc(s['이름'])}</b></td><td>${esc(s['담당전도사'] || '-')}</td><td>${esc(s['분반'] || '-')}</td><td class="hm">${md(s['입고일'])}</td><td>${stageBadge(stageOf(s))}</td><td class="c">${pct(s['출석률'])}</td></tr>`).join('')}</table></div>`
+  ${list.length ? `<div class="tw"><table><tr><th>이름</th><th>담당전도사</th><th class="hm">입고일</th><th>단계</th><th class="c">출석률</th></tr>${list.map(s => `<tr class="click" onclick="editStudent(${attr(s['수강생ID'])})"><td><b>${esc(s['이름'])}</b></td><td>${esc(s['담당전도사'] || '-')}</td><td class="hm">${md(s['입고일'])}</td><td>${stageBadge(stageOf(s))}</td><td class="c">${pct(s['출석률'])}</td></tr>`).join('')}</table></div>`
     : empty('아직 등록된 수강생이 없어요', '「+ 새 수강생」으로 한 명씩, 또는 「명단 붙여넣기」로 한꺼번에 넣으세요.', `<button class="btn p" onclick="editStudent()">+ 새 수강생</button>`)}`;
 }
 function coEditStudent(id) {
@@ -2674,7 +2686,7 @@ function coEditStudent(id) {
   const bans = [...new Set(DB.student.map(x => x['분반']).filter(Boolean))], evs = [...new Set(DB.student.map(x => x['담당전도사']).concat([(cohortOf(ROLE.cohort) || {})['전도사1'], (cohortOf(ROLE.cohort) || {})['전도사2']]).filter(Boolean))];
   openDrawer(id ? `${esc(s['이름'])}<small>${esc(ROLE.cohort)}</small>` : '새 수강생<small>' + esc(ROLE.cohort) + '</small>', `${id ? `<input type="hidden" data-k="수강생ID" value="${esc(id)}">` : ''}
     <div class="form">${id ? `<label class="fld"><span>이름</span><input value="${esc(s['이름'])}" disabled></label>` : F('이름', '이름', '')}${F('성별', '성별', s['성별'], 'select', L('성별').length ? L('성별') : ['남', '여'])}
-      ${F('담당전도사', '담당전도사', s['담당전도사'], 'text', 'dlEv')}${F('분반', '분반', s['분반'], 'text', 'dlBan', { ph: '예: 1반' })}
+      ${F('담당전도사', '담당전도사', s['담당전도사'], 'text', 'dlEv')}
       ${id ? `<label class="fld"><span>입고일</span><input value="${esc(s['입고일'] || '')}" disabled></label>` : F('연락처', '연락처', '', 'tel', null, { ph: '010-0000-0000' }) + F('입고일', '입고일', s['입고일'], 'date')}</div>
     <datalist id="dlEv">${evs.map(x => `<option value="${esc(x)}">`).join('')}</datalist><datalist id="dlBan">${bans.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
     ${id ? '<p class="muted">이름·입고일·연락처 수정과 탈락 처리는 신학부(관리자)에서 할 수 있어요.</p>' : '<p class="muted">연락처는 신학부로만 전달되고 이 화면에는 보이지 않아요.</p>'}`,
@@ -2691,7 +2703,7 @@ function editStudent(id) {
   const dropped = !!s['탈락일'];
   openDrawer(id ? `${esc(s['이름'])} ${stageBadge(stageOf(s))}<small>${esc(s['기수명'])}</small>` : '새 수강생', staffList() + `${id ? `<input type="hidden" data-k="수강생ID" value="${esc(id)}">` : ''}
     <div class="form">${F('이름', '이름', s['이름'])}${F('기수명', '기수', s['기수명'], 'select', cohorts().map(c => c['기수명']))}
-      ${F('담당전도사', '담당전도사', s['담당전도사'], 'text', 'dlStaff')}${F('분반', '분반', s['분반'], 'text', 'dlBan', { ph: '예: 1반, 임희순반' })}<datalist id="dlBan">${[...new Set(DB.student.map(x => x['분반']).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+      ${F('담당전도사', '담당전도사', s['담당전도사'], 'text', 'dlStaff')}
       ${F('연락처', '연락처', s['연락처'], 'tel', null, { ph: '010-0000-0000' })}<div></div>
       ${F('성별', '성별', s['성별'], 'select', L('성별'))}${F('소속부서', '소속(편입)부서', s['소속부서'], 'select', L('소속부서'))}
       ${F('주소', '주소', s['주소'], 'text', null, { full: true })}</div>
@@ -2710,6 +2722,7 @@ function editStudent(id) {
       <div class="form">${F('탈락일', '탈락일', s['탈락일'], 'date')}<div></div></div>
       <div class="fld mt"><span>탈락사유</span>${reasonPicker(s['탈락사유'])}</div>
       <div class="mt">${F('탈락사유 상세', '구체적인 사정', s['탈락사유 상세'], 'text', null, { full: true })}</div></div></details>
+    ${id ? transferSec(s) : ''}
     <div class="sec">메모</div>${F('비고', '', s['비고'], 'area')}`,
     `${id ? `<button class="btn d" onclick="delStudent(${attr(id)})">삭제</button>` : ''}<span class="sp"></span><button class="btn" onclick="closeDrawer()">취소</button><button class="btn p" onclick="saveStudent(this)">저장</button>`);
 }
@@ -2728,6 +2741,28 @@ async function saveStudent(btn) {
   const id = out[0]['수강생ID'], had = detailOf(id)['수강생ID'], chg = DKEYS.some(k => String(det[k] || '') !== String(detailOf(id)[k] || ''));
   if (chg && (had || DKEYS.some(k => det[k]))) await save('survey', [Object.assign({ '수강생ID': id, '기수명': v['기수명'], '이름': v['이름'] }, det)]);
   closeDrawer(); render();
+}
+/** 유급: 다른 기수로 옮기기 (원래 기수 분모 −1 · 새 기수 분모 +1 · 출석 기록은 원래 기수에 그대로) */
+function transferSec(s) {
+  const id = s['수강생ID'], from = s['이전기수'] ? `<div class="tf-note in">🔀 <b>${esc(s['이전기수'])}</b>에서 유급해 온 수강생이에요 · 이 기수 최종 인원(분모)에 들어가요</div>` : '';
+  if (s['유급일']) return `<div class="sec">유급</div>${from}<div class="tf-note">🔀 ${md(s['유급일'])} <b>${esc(s['유급기수'])}</b>(으)로 유급했어요 · 이 기수 분모에서 빠지고 ${esc(s['유급기수'])} 분모에 들어가요<span class="sp"></span><button class="btn sm" onclick="undoTransfer(${attr(id)},this)">유급 취소</button></div>`;
+  if (ROLE.type === 'viewer' || isCo()) return from ? `<div class="sec">유급</div>${from}` : '';
+  const cs = cohorts().filter(c => String(c['기수명']) !== String(s['기수명']) && c['상태'] !== '종강').map(c => String(c['기수명']));
+  return `<div class="sec">유급 <span class="muted" style="font-weight:500">다른 기수로 옮기기</span></div>${from}
+    <details class="tf"><summary class="btn sm" style="list-style:none">🔀 다른 기수로 유급하기</summary><div class="mt">
+      <div class="form"><label class="fld"><span>옮길 기수</span><select id="tfTo">${opts(cs, '', '기수 고르기')}</select></label><label class="fld"><span>유급일</span><input type="date" id="tfD" value="${todayStr()}"></label><label class="fld"><span>새 기수 담당전도사</span><input id="tfEv" value="${esc(s['담당전도사'] || '')}"></label></div>
+      <p class="muted" style="font-size:12.5px;margin:8px 0">이 기수 출석 기록은 그대로 남고, 새 기수에 같은 사람이 센터 등록 상태 그대로 들어가요. 종강률 분모는 이 기수 −1 · 새 기수 +1 (탈락과 달라요).</p>
+      <button class="btn p sm" onclick="doTransfer(${attr(id)},this)">유급 처리</button></div></details>`;
+}
+async function doTransfer(id, btn) {
+  const to = $('#tfTo').value, date = $('#tfD').value, ev = $('#tfEv').value.trim(); if (!to) return toast('옮길 기수를 골라 주세요', true);
+  const s = DB.student.find(x => x['수강생ID'] === id) || {};
+  if (!await ask('유급 처리', `${s['이름']} 님을 ${date} 날짜로 ${to}(으)로 옮겨요.\n${s['기수명']} 분모 −1 · ${to} 분모 +1`, '유급 처리')) return;
+  busy(btn, true); try { const j = await api('transfer', { id, to, date, ev }); applyRows('student', j.rows); MEMO = {}; closeDrawer(); render(); toast(s['이름'] + ' → ' + to + ' 유급 처리했어요'); } catch (e) { toast(e.message, true); } finally { busy(btn, false); }
+}
+async function undoTransfer(id, btn) {
+  if (!await ask('유급 취소', '새 기수에 넣은 기록은 휴지통으로 옮기고, 이 기수로 되돌려요.', '유급 취소', true)) return;
+  busy(btn, true); try { const j = await api('transferUndo', { id }); applyRows('student', j.rows); MEMO = {}; closeDrawer(); render(); toast('유급을 취소했어요'); } catch (e) { toast(e.message, true); } finally { busy(btn, false); }
 }
 async function delStudent(id) {
   if (!await ask('수강생 삭제', '목록에서 빼고 「설정 › 휴지통」으로 옮깁니다. 출석 기록은 그대로 남고, 언제든 되살릴 수 있어요.\n탈락한 분은 삭제 대신 「탈락 처리」를 권해요.', '휴지통으로', true)) return;
@@ -3106,7 +3141,7 @@ function registerMonth(n) {
 function health(n) {
   const r = sesRates(n), last4 = r.slice(-4), prev4 = r.slice(-8, -4), stu = studentsOf(n);
   let real = 0, mk = 0; r.forEach(x => { real += x.real; mk += x.mk; });
-  const inN = stu.length, reg = stu.filter(x => x['센터등록일']).length, drop = stu.filter(x => x['탈락일']).length;
+  const inN = inCount(n), reg = stu.filter(x => x['센터등록일'] && !x['이전기수']).length, drop = stu.filter(x => x['탈락일']).length;
   const c0 = cohortOf(n) || {}, regDue = regRule(n) === 'month' ? !!c0['개강일'] && todayStr() >= plusMonth(c0['개강일'], 1) : r.length >= num(SET().reg.n);
   return { n, ses: r.length, roster: rosterAt(n, todayStr()).length, all: rateOf(r), rec: rateOf(last4), trend: prev4.length ? rateOf(last4) - rateOf(prev4) : '',
     makeup: real + mk ? mk / (real + mk) : '', risk: Object.values(riskMap(n)).filter(x => x.lv === 'bad').length, unreached: absList(n).filter(x => !doneC(x.a)).length,
@@ -3388,7 +3423,7 @@ const AN_DIMS = [
   ['최종학력', s => detailOf(s['수강생ID'])['최종학력']], ['결혼·이성친구', s => detailOf(s['수강생ID'])['결혼·이성친구']], ['자녀', s => detailOf(s['수강생ID'])['자녀']],
   ['종교 거부감', s => detailOf(s['수강생ID'])['종교거부감']], ['신천지 경계심', s => detailOf(s['수강생ID'])['신천지 경계심']], ['복음방 횟수', s => detailOf(s['수강생ID'])['복음방 횟수']],
   ['재수강', s => prevOf(s).length ? '재수강' : detailOf(s['수강생ID'])['재수강 여부'] === '네' ? '재수강' : '처음 수강'], ['MBTI', s => detailOf(s['수강생ID'])['MBTI']], ['혈액형', s => detailOf(s['수강생ID'])['혈액형']],
-  ['담당전도사', s => s['담당전도사']], ['분반', s => s['분반']], ['인도자 부서', s => s['인도자부서']], ['기수', s => s['기수명']]
+  ['담당전도사', s => s['담당전도사']], ['인도자 부서', s => s['인도자부서']], ['기수', s => s['기수명']]
 ];
 const anDim = n => (AN_DIMS.find(d => d[0] === n) || AN_DIMS[0])[1];
 const anVal = (n, s) => { const v = String(anDim(n)(s) || '').trim(); return v || '(미입력)'; };
@@ -3753,7 +3788,7 @@ function deckData(cs, ph) {
   const cnt = k => studs.filter(s => s[k]).length;
   return {
     ph, P, cs, t, real: tot ? real / tot : '', any: tot ? (real + mk) / tot : '', mkShare: real + mk ? mk / (real + mk) : '', nses,
-    roster: cs.reduce((a, n) => a + rosterAt(n, t).length, 0), inN: studs.length, popN: pop.length, reg: cnt('센터등록일'), mid: cnt('중등진급일'), high: cnt('고등진급일'), fin: cnt('입교일'),
+    roster: cs.reduce((a, n) => a + rosterAt(n, t).length, 0), inN: cs.reduce((a, n) => a + inCount(n), 0), popN: pop.length, reg: cnt('센터등록일'), mid: cnt('중등진급일'), high: cnt('고등진급일'), fin: cnt('입교일'),
     drop: drops.length, dropAll: studs.filter(s => s['탈락일']).length, dropRsn: Object.entries(drops.reduce((m, s) => { const k = s['탈락사유'] || '(미입력)'; m[k] = (m[k] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]),
     steps, byC, ses, recent, ev: grp('담당전도사'), ban: grp('분반'), wk, crs, reasons: Object.entries(rsn).sort((a, b) => b[1] - a[1]).slice(0, 7), care,
     regState: ['done', 'ok', 'wait', 'no'].map(k => [k, regs.filter(r => r.state === k).length]), regNo: regs.filter(r => r.state === 'no'),
@@ -3771,7 +3806,6 @@ function deckMsgs(D) {
   if (D.recent.length) { const b = lo(D.recent); m.recent = `최근 4회 출석률이 가장 낮은 기수는 ${b.k} (${pct(b.v)}).`; }
   if (D.steps.length && D.steps[0][1]) { let wi = -1, wv = 2; D.steps.forEach((x, i) => { if (i && D.steps[i - 1][1] && (x[1] || i < 2)) { const r = x[1] / D.steps[i - 1][1]; if (r < wv) { wv = r; wi = i; } } }); m.flow = wi > 0 ? `「${D.steps[wi - 1][0]} → ${D.steps[wi][0]}」 구간에서 가장 많이 빠져요 (${pct(wv)}만 넘어감).` : ''; }
   if (D.ev.length > 1) { const all = avg(D.ev.map(x => x.v)), b = lo(D.ev); m.ev = `전도사별 평균 ${pct(all)} · ${b.k} 담당 학생이 ${pct(b.v)}로 가장 낮아요.`; }
-  if (D.ban.length > 1) { const b = lo(D.ban), a = hi(D.ban); m.ban = `${a.k} ${pct(a.v)} · ${b.k} ${pct(b.v)} — 분반 간 차이 ${pp(a.v - b.v)}.`; }
   if (D.wk.length > 1) { const b = lo(D.wk), a = hi(D.wk); m.wk = `${b.k} 수업이 ${pct(b.v)}로 가장 약해요 (${a.k} ${pct(a.v)}).`; }
   if (D.reasons.length) m.rsn = `결석 사유 1위는 「${D.reasons[0][0]}」 ${D.reasons[0][1]}건.`;
   if (D.crs.length > 1) { const b = lo(D.crs), a = hi(D.crs); m.crs = `${a.k} ${pct(a.v)} → ${b.k} ${pct(b.v)}${a.k !== b.k ? ` · ${b.k}에서 ${pp(a.v - b.v)} 낮아요` : ''}.`; }
@@ -3874,11 +3908,13 @@ const PF = { Y: 0, M: 0 };
 function cohortNums(c) {
   const n = String(c['기수명']), stu = studentsOf(n), auto = stu.length > 0, has = k => stu.filter(x => x[k]).length;
   const m = k => { const v = c['(수동)' + k]; return v === '' || v === undefined || v === null ? null : num(v); };
-  const reg = auto ? has('센터등록일') : (m('등록수') || 0);
-  const moved = auto ? stu.filter(x => x['센터등록일'] && x['탈락일'] && /이동|유급|전출|이관/.test((x['탈락사유'] || '') + ' ' + (x['탈락사유 상세'] || ''))).length : 0;
+  const own = stu.filter(x => !x['이전기수']), reg = auto ? own.filter(x => x['센터등록일']).length : (m('등록수') || 0);
+  // 최종 인원(종강률 분모) = 센터 등록 − 다른 기수로 유급 + 다른 기수에서 유급해 옴 (탈락은 분모에서 빼지 않음)
+  const moved = auto ? own.filter(x => x['센터등록일'] && (x['유급일'] || (x['탈락일'] && /이동|유급|전출|이관/.test((x['탈락사유'] || '') + ' ' + (x['탈락사유 상세'] || ''))))).length : 0;
+  const came = auto ? stu.filter(x => x['이전기수'] && x['센터등록일']).length : 0;
   return { n, open: String(c['개강일'] || '').slice(0, 10), end: String(c['종강일(입교)'] || '').slice(0, 10), st: c['상태'] || '', auto,
-    inN: auto ? Math.max(stu.length, m('입고수') || 0) : (m('입고수') || 0), reg, mid: auto ? has('중등진급일') : (m('중등수') || 0), high: auto ? has('고등진급일') : (m('고등수') || 0),
-    fin: auto ? has('입교일') : (m('입교수') || 0), final: m('최종인원') !== null ? m('최종인원') : reg - moved, ins: c['강사'] || '', ev: [c['전도사1'], c['전도사2']].filter(Boolean).join(' · ') };
+    inN: auto ? Math.max(own.length, m('입고수') || 0) : (m('입고수') || 0), reg, mid: auto ? has('중등진급일') : (m('중등수') || 0), high: auto ? has('고등진급일') : (m('고등수') || 0),
+    fin: auto ? has('입교일') : (m('입교수') || 0), final: m('최종인원') !== null ? m('최종인원') : reg - moved + came, ins: c['강사'] || '', ev: [c['전도사1'], c['전도사2']].filter(Boolean).join(' · ') };
 }
 /** 신 Y년 1월 ~ M월 집계 */
 function kpiYear(Y, M) {
@@ -4027,7 +4063,7 @@ function monthBody() {
   const act = cohorts().filter(c => c['상태'] !== '종강').map(c => String(c['기수명'])), all = cohorts().map(c => String(c['기수명']));
   const cs = MT.scope === 'all' ? act : MT.scope === 'every' ? all : [MT.scope].filter(n => cohortOf(n));
   if (!cs.length) return empty('진행 중인 기수가 없어요', '');
-  const bys = (cs.length > 1 ? ['기수'] : []).concat(['소속부서', '담당전도사', '분반']), by = bys.includes(MT.by) ? MT.by : bys[0];
+  const bys = (cs.length > 1 ? ['기수'] : []).concat(['소속부서', '담당전도사']), by = bys.includes(MT.by) ? MT.by : bys[0];
   const G = monthGrid(cs, MT.ph, by), M = monthMsgs(G);
   return `<div class="chips" style="margin-bottom:8px"><button class="chip ${MT.scope === 'all' ? 'on' : ''}" onclick="MT.scope='all';render()">진행 중 전체</button><button class="chip ${MT.scope === 'every' ? 'on' : ''}" onclick="MT.scope='every';render()">모든 기수</button>${act.map(n => `<button class="chip ${MT.scope === n ? 'on' : ''}" onclick="MT.scope=${attr(n)};render()">${esc(n)}</button>`).join('')}</div>
   <div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><span class="muted">줄 기준</span><div class="chips">${bys.map(b => `<button class="chip ${by === b ? 'on' : ''}" onclick="MT.by='${b}';render()">${b}</button>`).join('')}</div><span class="muted" style="margin-left:8px">과정</span><div class="chips">${[['all', '전체'], ['p1', '센터'], ['p2', '초등'], ['p3', '중·고등']].map(x => `<button class="chip ${MT.ph === x[0] ? 'on' : ''}" onclick="MT.ph='${x[0]}';render()">${x[1]}</button>`).join('')}</div></div>
@@ -4053,7 +4089,6 @@ function deckSlides(D, M, label) {
   };
   const peopleSlides = () => {
     if (D.ev.length) S.push({ t: '담당전도사별 학생 출석률', s: `${sh} · 담당 학생 평균 (탈락 제외)`, body: vizBars(D.ev.slice(0, 8), { unit: '명', showN: true }) + bandLegend(), m: M.ev });
-    if (D.ban.length > 1 || (D.ban.length === 1 && D.ban[0].k !== '(미지정)')) S.push({ t: '분반별 학생 출석률', s: `${sh} · 분반 평균 (탈락 제외)`, body: vizBars(D.ban.slice(0, 8), { unit: '명', showN: true }) + bandLegend(), m: M.ban });
   };
   const whySlide = () => { if (D.wk.length || D.reasons.length) S.push({ t: '요일 · 결석 사유', s: `${sh} · 어느 요일이 약하고, 왜 빠지는가`, body: `<div class="sl-2"><div><h4>요일별 출석률</h4>${vizBars(D.wk)}</div><div><h4>결석 사유</h4>${vizBars(D.reasons.map(x => ({ k: x[0], v: x[1] })), { max: Math.max(1, ...D.reasons.map(x => x[1])), fmt: v => v + '건', color: '#dc2626', target: 0 })}</div></div>`, m: [M.wk, M.rsn].filter(Boolean).join(' ') }); };
   const dropSlide = () => { if (D.drop) S.push({ t: '탈락 현황', s: `${sh} 중 탈락 ${D.drop}명 · 사유별`, body: vizBars(D.dropRsn.map(x => ({ k: x[0], v: x[1] })), { max: Math.max(1, ...D.dropRsn.map(x => x[1])), fmt: v => v + '명', color: '#dc2626', target: 0 }), m: M.drop }); };
@@ -4247,24 +4282,36 @@ PAGES.absrep = () => {
     <p class="muted" style="font-size:12.5px;margin-top:8px">주제방을 직접 만들었다면 그 주제방에서 <b>/기수 기수명</b> 이라고 보내면 연결돼요 (관리자 텔레그램만). 주제방 안에서 <b>/출석</b> 지금 출석표 · <b>/내일</b> 참석 확인표 · <b>/결석보고</b> 안 쓴 보고서 목록.</p></div>`;
   const chips = `<div class="row mt2" style="flex-wrap:wrap;gap:8px"><div class="chips">${[['미작성', '안 쓴 보고서 ' + pend.length], ['작성 완료', '작성 완료 ' + done.length], ['all', '전체']].map(x => `<button class="chip ${AB.f === x[0] ? 'on' : ''}" onclick="AB.f='${x[0]}';render()">${x[1]}</button>`).join('')}</div><span class="sp"></span><input type="search" placeholder="이름·담당 찾기" value="${esc(AB.q)}" onchange="AB.q=this.value.trim();render()" style="width:150px"><select onchange="AB.m=this.value;render()" style="width:auto"><option value="">모든 달</option>${[...new Set(rows.map(r => String(r['날짜']).slice(0, 7)))].map(m => `<option value="${m}" ${AB.m === m ? 'selected' : ''}>${m.slice(0, 4)}년 ${Number(m.slice(5))}월</option>`).join('')}</select><select onchange="AB.c=this.value;render()" style="width:auto"><option value="">모든 기수</option>${[...new Set(rows.map(r => String(r['기수명'])))].map(n => `<option ${AB.c === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`;
   const card = r => { const ok = r['상태'] === '작성 완료';
-    if (r['상태'] === '탈락') return `<div class="card ab-c drop"><div class="row" style="justify-content:space-between;gap:8px"><div><b style="font-size:16px">${esc(r['이름'])}</b> <span class="muted">${esc(r['기수명'])} · ${abMD(r['날짜'])} · 담당 ${esc(r['담당전도사'] || '-')}</span></div><span class="b bad">탈락 · 보고서 안 씀</span></div></div>`;
-    return `<div class="card ab-c ${ok ? '' : 'pend'}" onclick="abEdit(${attr(r['보고ID'])})"><div class="row" style="justify-content:space-between;gap:8px"><div><b style="font-size:16px">${esc(r['이름'])}</b>${absN[r['기수명'] + '|' + r['수강생ID']] > 1 ? ` <span class="b warn" title="이 기수 출석부의 결석 횟수">누적 결석 ${absN[r['기수명'] + '|' + r['수강생ID']]}회</span>` : ''} <span class="muted">${esc(r['기수명'])} · ${abMD(r['날짜'])} · 담당 ${esc(r['담당전도사'] || '-')}</span></div>${ok ? '<span class="b ok">작성 완료</span>' : r['상태'] === '미작성' ? '<span class="b bad">미작성</span>' : `<span class="b">${esc(r['상태'])}</span>`}</div>
+    if (r['상태'] === '탈락') return `<div class="card ab-c drop"><div class="row" style="justify-content:space-between;gap:8px"><div><b style="font-size:16px">${esc(r['이름'])}</b> <span class="muted"><i class="dot" style="background:${colorOf(r['기수명'])}"></i>${esc(r['기수명'])} · ${abMD(r['날짜'])} · 담당 ${esc(r['담당전도사'] || '-')}</span></div><span class="b drop">🚫 탈락 · 보고서 안 씀</span></div></div>`;
+    return `<div class="card ab-c ${ok ? '' : 'pend'}" onclick="abEdit(${attr(r['보고ID'])})"><div class="row" style="justify-content:space-between;gap:8px"><div><b style="font-size:16px">${esc(r['이름'])}</b>${absN[r['기수명'] + '|' + r['수강생ID']] > 1 ? ` <span class="b warn" title="이 기수 출석부의 결석 횟수">누적 결석 ${absN[r['기수명'] + '|' + r['수강생ID']]}회</span>` : ''} <span class="muted"><i class="dot" style="background:${colorOf(r['기수명'])}"></i>${esc(r['기수명'])} · ${abMD(r['날짜'])} · 담당 ${esc(r['담당전도사'] || '-')}</span></div>${ok ? '<span class="b ok">작성 완료</span>' : r['상태'] === '미작성' ? '<span class="b bad">미작성</span>' : `<span class="b">${esc(r['상태'])}</span>`}</div>
       ${ok ? `<div class="ab-g"><div><span>결석 사유</span><b>${esc(r['결석사유'] || '-')}</b></div><div><span>연락한 사람</span><b>${esc(r['연락한사람'] || '-')}</b></div><div><span>선보강</span><b>${esc(r['선보강'] || '-')}</b></div><div><span>보강 일정</span><b>${r['선보강'] === '진행함' ? '선보강 완료' : r['보강일시'] ? '📅 ' + esc(String(r['보강일시']).slice(5, 16).replace('-', '/')) : esc(r['미정시계획'] ? '미정 · ' + r['미정시계획'] : '-')}</b></div></div><div class="ab-care">🤝 돌봄 계획: ${esc(r['돌봄계획'] || '-')}</div><div class="muted" style="font-size:12px;margin-top:6px">${esc(r['작성자'] || '')} · ${esc(String(r['작성일시'] || '').slice(0, 16))}</div>` : '<div class="muted" style="margin-top:6px">텔레그램 출석방에서 「✍ 결석보고서 쓰기」를 누르거나, 여기를 눌러 바로 쓸 수 있어요.</div>'}</div>`; };
   return `<div class="ph"><div><h1>결석 보고서</h1><p>지금까지의 결석보고서가 날짜별로 모두 쌓여요 · 카드를 누르면 내용을 보고 고칠 수 있어요</p></div></div>
-  <div class="grid g-kpi">${[['안 쓴 보고서', pend.length + '<small>건</small>', pend.length ? 'var(--bad)' : 'var(--ok)'], ['작성 완료', done.length + '<small>건</small>', 'var(--ink)'], ['보강 일정 잡힘', done.filter(r => r['보강일시']).length + '<small>건</small>', 'var(--pri)'], ['선보강 완료', done.filter(r => r['선보강'] === '진행함').length + '<small>건</small>', 'var(--ok)']].map(k => `<div class="card kpi"><div class="l">${k[0]}</div><div class="v" style="color:${k[2]}">${k[1]}</div></div>`).join('')}</div>
+  ${(() => { const ev = {}; pend.forEach(r => { const e = r['담당전도사'] || '담당 미정'; ev[e] = (ev[e] || 0) + 1; }); const dropN = rows.filter(r => r['상태'] === '탈락').length;
+    return `<div class="ab-kpi"><div class="card ab-hero ${pend.length ? 'on' : 'ok'}"><div class="l">안 쓴 결석보고서</div><div class="v">${pend.length}<small>건</small></div><div class="ab-hs">${pend.length ? Object.keys(ev).map(e => `<span>${esc(e)} <b>${ev[e]}</b></span>`).join('') : '<span>모두 제출했어요 ✓</span>'}</div></div>
+    <div class="card ab-sub">${[['작성 완료', done.length], ['보강 일정 잡힘', done.filter(r => r['보강일시']).length], ['선보강 완료', done.filter(r => r['선보강'] === '진행함').length], ['탈락 · 보고서 안 씀', dropN]].map(k => `<div><span>${k[0]}</span><b>${k[1]}</b></div>`).join('')}</div></div>`; })()}
   ${abRiskCard(att)}${chips}${(() => { const ds = [...new Set(list.map(r => String(r['날짜']).slice(0, 10)))]; return ds.map(d => { const xs = list.filter(r => String(r['날짜']).slice(0, 10) === d), p = xs.filter(r => r['상태'] === '미작성').length;
       return `<div class="ab-day"><b>${abMD(d)}</b><span class="muted">${[...new Set(xs.map(r => r['기수명']))].map(esc).join(' · ')} · 결석 ${xs.length}명${p ? ` · <span style="color:var(--bad)">미작성 ${p}</span>` : ' · 모두 작성'}</span></div><div class="ab-list">${xs.map(card).join('')}</div>`; }).join('') || '<div class="card empty mt">해당하는 결석보고서가 없어요</div>'; })()}
   <details class="ab-set mt2"><summary>⚙ 텔레그램 출석방 설정 · 수업 요일 · 주제방</summary>${panel}</details>`;
 };
-/** 결석 위험 — 진행 중인 기수에서 누적 결석이 기준(기본 2회) 이상인 수강생 (출석부 기준) */
+/** 결석 위험 — 진행 중인 기수 · 최근 N회(기본 4) 수업 중 결석이 기준(기본 2회) 이상 (텔레그램 알림·요약과 같은 기준) */
+function absRiskOf(recs, att) {
+  const win = num(att.win || 4), th = num(att.risk || 2), rc = recs.slice(-win), n = rc.filter(r => r['출석'] === '결석').length;
+  let st = 0; for (let i = recs.length - 1; i >= 0 && recs[i]['출석'] === '결석'; i--) st++;
+  return n < th ? null : { n, st, why: st >= 2 ? `연속 결석 ${st}회` : `최근 ${rc.length}회 중 결석 ${n}회`, last: String((rc.filter(r => r['출석'] === '결석').pop() || {})['날짜'] || '').slice(0, 10) };
+}
+function abRiskList(att) {
+  const live = new Set(cohorts().filter(c => c['상태'] !== '종강').map(c => String(c['기수명']))), by = {}, stu = {};
+  (DB.attend || []).forEach(r => { if (!live.has(String(r['기수명']))) return; const k = r['기수명'] + '|' + r['수강생ID']; (by[k] = by[k] || []).push(r); });
+  (DB.student || []).forEach(s => stu[String(s['수강생ID'])] = s);
+  return Object.keys(by).map(k => { const [c, sid] = k.split('|'), s = stu[sid]; if (!s || s['탈락일'] || s['입교일'] || s['보관일'] || s['유급일']) return null;
+    const r = absRiskOf(by[k].slice().sort((a, b) => String(a['날짜']).localeCompare(String(b['날짜']))), att); return r && Object.assign({ c, sid, name: s['이름'], ev: s['담당전도사'] || '' }, r); }).filter(Boolean)
+    .sort((a, b) => b.st - a.st || b.n - a.n || String(b.last).localeCompare(String(a.last)));
+}
 function abRiskCard(att) {
-  const th = Number(att.risk || 2), live = new Set(cohorts().filter(c => c['상태'] !== '종강').map(c => String(c['기수명']))), cnt = {}, last = {};
-  (DB.attend || []).forEach(r => { if (r['출석'] !== '결석' || !live.has(String(r['기수명']))) return; const k = r['기수명'] + '|' + r['수강생ID'], d = String(r['날짜']).slice(0, 10); cnt[k] = (cnt[k] || 0) + 1; if (!last[k] || last[k] < d) last[k] = d; });
-  const stu = {}; (DB.student || []).forEach(s => stu[String(s['수강생ID'])] = s);
-  const L = Object.keys(cnt).filter(k => cnt[k] >= th && !(stu[k.split('|')[1]] || {})['탈락일']).map(k => { const [c, sid] = k.split('|'), s = stu[sid] || {}; return { c, sid, name: s['이름'] || sid, ev: s['담당전도사'] || '', n: cnt[k], last: last[k] }; }).sort((a, b) => b.n - a.n || String(b.last).localeCompare(String(a.last)));
-  if (!L.length) return `<div class="card mt ab-risk ok"><b>⚠ 결석 위험</b> <span class="muted">누적 결석 ${th}회 이상인 수강생이 없어요</span></div>`;
-  return `<div class="card mt ab-risk"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><h3 style="margin:0">⚠ 결석 위험 <small>진행 중인 기수 · 누적 결석 ${th}회 이상 · ${L.length}명</small></h3><span class="muted" style="font-size:12.5px">기준에 닿으면 담당 전도사님께 1:1 알림이 가고, 매일 밤 요약에도 들어가요</span></div>
-    <div class="ab-rl">${L.map(x => `<div onclick="AB.q=${attr(x.name)};AB.f='all';render()"><b>${esc(x.name)}</b><span class="b ${x.n >= th + 1 ? 'bad' : 'warn'}">${x.n}회</span><small>${esc(x.c)}${x.ev ? ' · ' + esc(x.ev) : ''} · 최근 ${abMD(x.last)}</small></div>`).join('')}</div></div>`;
+  const th = num(att.risk || 2), win = num(att.win || 4), L = abRiskList(att);
+  if (!L.length) return `<div class="card mt ab-risk ok"><b>⚠ 결석 위험</b> <span class="muted">최근 ${win}회 수업 중 ${th}회 이상 결석한 수강생이 없어요</span></div>`;
+  return `<div class="card mt ab-risk"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><h3 style="margin:0">⚠ 결석 위험 <small>최근 ${win}회 중 결석 ${th}회 이상 · ${L.length}명</small></h3><span class="muted" style="font-size:12.5px">새로 위험에 들면 담당 전도사님께 1:1 알림 · 밤 요약에서 바로 탈락 처리도 돼요</span></div>
+    <div class="ab-rl">${L.map(x => `<div onclick="AB.q=${attr(x.name)};AB.f='all';render()"><b>${esc(x.name)}</b><span class="b ${x.st >= 2 || x.n > th ? 'bad' : 'warn'}">${esc(x.why)}</span><small><i class="dot" style="background:${colorOf(x.c)}"></i>${esc(x.c)}${x.ev ? ' · ' + esc(x.ev) : ''} · 마지막 결석 ${abMD(x.last)}</small></div>`).join('')}</div></div>`;
 }
 async function abDay(n, w) {
   const d = abDays(n), nx = d.includes(w) ? d.filter(x => x !== w) : d.concat(w), v = WDK.filter(x => nx.includes(x)).join(',');
@@ -4276,13 +4323,13 @@ async function abSetup() {
     const [r, ch] = await Promise.all([api('attInfo', {}), api('tgChats', {})]), a = r.att || {};
     $('#dBody').innerHTML = `<p class="muted">비서봇이 들어가 있는 단체방 중에서 <b>출석방</b>으로 쓸 방을 고르세요. 그 방이 「주제(토픽)」를 쓰는 방이어야 하고, 주제방을 자동으로 만들려면 봇을 그 방의 관리자로 지정하고 「주제 관리」 권한을 켜 주세요.</p>
       <div class="list mt">${(ch.chats || []).filter(c => String(c.id).startsWith('-')).map(c => `<button class="btn ${String(c.id) === String(a.chat) ? 'p' : ''}" style="display:flex;width:100%;justify-content:space-between;margin-bottom:6px" onclick="abChat(${attr(c.id)},this)"><span>${esc(c.name || '(이름 없음)')}</span><span class="muted">${String(c.id) === String(a.chat) ? '출석방' : esc(c.id)}</span></button>`).join('') || '<div class="empty">봇이 들어간 단체방이 아직 없어요. 신학부방에 봇을 초대한 뒤 다시 열어 주세요.</div>'}</div>
-      <div class="form mt2">${F('hour', '수업 날 출석표 보내는 시각', a.hour === undefined ? 9 : a.hour, 'number', null, { hint: '0~23시 · 24 = 끄기' })}${F('sum', '매일 밤 신학부장 요약 시각 (1:1)', a.sum === undefined ? 21 : a.sum, 'number', null, { hint: '오늘 출석 · 안 낸 보고서 · 결석 위험 · 내일 수업 · 24 = 끄기' })}${F('risk', '결석 위험 기준 (누적 결석 몇 회부터)', a.risk || 2, 'number', null, { hint: '닿으면 담당 전도사님께 1:1 알림' })}${F('remind', '전날 「내일 수업 — 연락 돌려 주세요」 알림 시각', a.remind === undefined ? 18 : a.remind, 'number', null, { hint: '담당 전도사님 이름을 불러서 알려요 · 24 = 끄기' })}${F('pre', '전날 참석 확인 보내는 시각', a.pre === undefined ? 22 : a.pre, 'number', null, { hint: '0~23시 · 24 = 끄기' })}</div>
+      <div class="form mt2">${F('hour', '수업 날 출석표 보내는 시각', a.hour === undefined ? 9 : a.hour, 'number', null, { hint: '0~23시 · 24 = 끄기' })}${F('sum', '매일 밤 신학부장 요약 시각 (1:1)', a.sum === undefined ? 21 : a.sum, 'number', null, { hint: '오늘 출석 · 안 낸 보고서 · 결석 위험 · 내일 수업 · 24 = 끄기' })}${F('win', '결석 위험: 최근 몇 회 수업을 볼까요', a.win || 4, 'number', null, { hint: '기본 4회 · 오래전 결석은 세지 않아요' })}${F('risk', '결석 위험: 그중 결석 몇 회부터', a.risk || 2, 'number', null, { hint: '기본 2회 (연속 2회 결석도 여기에 들어가요) · 새로 위험에 들면 담당 전도사님께 1:1 알림' })}${F('week', '월요일 아침 주간 요약 시각 (1:1)', a.week === undefined ? 8 : a.week, 'number', null, { hint: '지난주 출석률 · 안 낸 보고서 · 이번 주 보강 · 결석 위험 · 24 = 끄기' })}${F('remind', '전날 「내일 수업 — 연락 돌려 주세요」 알림 시각', a.remind === undefined ? 18 : a.remind, 'number', null, { hint: '담당 전도사님 이름을 불러서 알려요 · 24 = 끄기' })}${F('pre', '전날 참석 확인 보내는 시각', a.pre === undefined ? 22 : a.pre, 'number', null, { hint: '0~23시 · 24 = 끄기' })}</div>
       <div class="row mt" style="justify-content:flex-end"><button class="btn p" onclick="abHours(this)">시각 저장</button></div>`;
   } catch (e) { $('#dBody').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 async function abSaveAtt(r) { if (SETS) SETS.tg = Object.assign({}, SETS.tg, { att: r.att }); DB.settings = Object.assign({}, DB.settings, { tg: Object.assign({}, (DB.settings || {}).tg, { att: r.att }) }); }
 async function abChat(id, btn) { busy(btn, true); try { abSaveAtt(await api('attConfig', { chat: id })); toast('출석방을 정했어요'); closeDrawer(); render(); } catch (e) { toast(e.message, true); } finally { busy(btn, false); } }
-async function abHours(btn) { const v = vals(); busy(btn, true); try { abSaveAtt(await api('attConfig', { hour: num(v.hour), remind: num(v.remind), pre: num(v.pre), sum: num(v.sum), risk: num(v.risk) })); toast('저장했어요'); closeDrawer(); render(); } catch (e) { toast(e.message, true); } finally { busy(btn, false); } }
+async function abHours(btn) { const v = vals(); busy(btn, true); try { abSaveAtt(await api('attConfig', { hour: num(v.hour), remind: num(v.remind), pre: num(v.pre), sum: num(v.sum), risk: num(v.risk), win: num(v.win), week: num(v.week) })); toast('저장했어요'); closeDrawer(); render(); } catch (e) { toast(e.message, true); } finally { busy(btn, false); } }
 async function abTopic(n, btn) { busy(btn, true); try { abSaveAtt(await api('attSetup', { cohort: n })); toast(n + ' 출석 주제방을 만들었어요'); render(); } catch (e) { toast(e.message, true); } finally { busy(btn, false); } }
 async function abPost(n, kind, btn) {
   let date = todayStr(); if (kind === 'pre') { const d = abDays(n); const t = new Date(todayStr() + 'T00:00:00'); for (let i = 0; i < 7; i++) { t.setDate(t.getDate() + 1); if (!d.length || d.includes('일월화수목금토'[t.getDay()])) break; } date = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
@@ -4449,7 +4496,7 @@ PAGES.sfin = () => {
   const kp = [['회계잔금', won(last['회계잔금']), 'var(--pri)', ymT(last['월']) + ' 마감 기준'], [Number(last['월'].slice(5)) + '월 입금', '+' + won(last['월입금']), 'var(--ok)', ''], [Number(last['월'].slice(5)) + '월 출금', '−' + won(last['월출금']), 'var(--bad)', ''], [Number(last['월'].slice(5)) + '월 손익', wonS(last['월잔액']) + '원', num(last['월잔액']) < 0 ? 'var(--bad)' : 'var(--ok)', '입금 − 출금']];
   const mx = Math.max(1, ...rows.slice(-12).map(r => Math.max(num(r['월입금']), num(r['월출금']))));
   const bars = rows.slice(-12).map(r => `<div class="sf-m"><div class="sf-b"><i style="height:${Math.round(num(r['월입금']) / mx * 100)}%;background:var(--ok)" title="입금 ${won(r['월입금'])}"></i><i style="height:${Math.round(num(r['월출금']) / mx * 100)}%;background:var(--bad)" title="출금 ${won(r['월출금'])}"></i></div><span>${Number(r['월'].slice(5))}월</span><b>${(Math.round(num(r['회계잔금']) / 1000) / 10).toLocaleString('ko-KR')}만</b></div>`).join('');
-  return head + `<div class="grid g-kpi mt">${kp.map(k => `<div class="card kpi sf-k"><div class="l">${k[0]}</div><div class="v" style="color:${k[2]}">${k[1]}</div>${k[3] ? `<div class="muted">${k[3]}</div>` : ''}</div>`).join('')}</div>
+  return head + `<div class="grid g-kpi sf-kg mt">${kp.map(k => `<div class="card kpi sf-k"><div class="l">${k[0]}</div><div class="v" style="color:${k[2]}">${k[1]}</div>${k[3] ? `<div class="muted">${k[3]}</div>` : ''}</div>`).join('')}</div>
   ${bad.length ? `<div class="alert warn mt">⚠ 숫자가 안 맞는 달이 ${bad.length}개 있어요: ${bad.map(r => ymT(r['월'])).join(', ')} — 이월금 + 입금 − 출금 = 회계잔금 인지 회계님께 확인해 주세요.</div>` : `<div class="alert ok mt">✅ 모든 달의 검산이 맞아요 (이월금 + 월입금 − 월출금 = 회계잔금)</div>`}
   <div class="card mt"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h3 style="margin:0">재정 추이 <small>회계잔금 · 월입금 · 월출금</small></h3><div class="chips">${[['all', '전체'], ['12', '최근 12개월'], ['y', '올해']].map(c => `<button class="chip ${SF2.r === c[0] ? 'on' : ''}" onclick="SF2.r='${c[0]}';render()">${c[1]}</button>`).join('')}</div></div>${sfTrend(rows)}</div>
   <div class="grid g-2 mt"><div class="card"><h3>월별 입금 · 출금 <small>최근 12개월 · 아래 숫자는 회계잔금</small></h3><div class="sf-chart">${bars}</div><div class="row muted" style="gap:14px;font-size:12.5px;margin-top:8px"><span><i class="dot" style="background:var(--ok)"></i>입금</span><span><i class="dot" style="background:var(--bad)"></i>출금</span></div></div>
@@ -4531,7 +4578,7 @@ PAGES.finance = () => {
   <div class="row mt2" style="margin-bottom:10px;flex-wrap:wrap;gap:8px"><div class="chips">${[['all', '전체'], ['입금', '입금'], ['출금', '출금']].map(c => `<button class="chip ${FN.f === c[0] ? 'on' : ''}" onclick="FN.f='${c[0]}';render()">${c[1]}</button>`).join('')}</div>
     <select onchange="FN.m=this.value;render()" style="width:auto"><option value="">모든 달</option>${months.map(m => `<option value="${m}" ${FN.m === m ? 'selected' : ''}>${m.slice(0, 4)}년 ${Number(m.slice(5))}월</option>`).join('')}</select>
     <input type="search" placeholder="내용·메모 검색" value="${esc(FN.q)}" oninput="FN.q=this.value;clearTimeout(window._fq);window._fq=setTimeout(()=>{render();const e=document.querySelector('.fin-q');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},300)" class="fin-q" style="width:180px"><span class="sp"></span><span class="muted">${list.length}건 · 입금 ${won(list.filter(r => r['구분'] !== '출금').reduce((s, r) => s + num(r['금액']), 0))} · 출금 ${won(list.filter(r => r['구분'] === '출금').reduce((s, r) => s + num(r['금액']), 0))}</span></div>
-  <div class="tw"><table class="htbl fin-t"><tr><th>일시</th><th>내용</th><th>분류</th><th class="r">금액</th><th class="r">잔액</th></tr>${list.slice(0, 300).map(r => `<tr class="click" onclick="finEdit(${attr(n)},${attr(r['거래ID'])})"><td class="nw">${esc(String(r['일시']).slice(5, 16).replace('-', '/'))}</td><td><b>${esc(r['내용'] || r['거래구분'] || '-')}</b>${r['메모'] ? `<div class="muted">${esc(r['메모'])}</div>` : ''}</td><td><span class="b ${r['구분'] === '출금' ? 'bad' : 'ok'}">${esc(r['분류'] || '미분류')}</span></td><td class="r nw" style="color:${r['구분'] === '출금' ? 'var(--bad)' : 'var(--ok)'};font-weight:800">${wonS(finSign(r))}</td><td class="r nw muted">${won(r._bal)}${r._gap ? ' <span class="b warn">잔액 확인</span>' : ''}</td></tr>`).join('')}</table></div>${list.length > 300 ? '<p class="muted">최근 300건만 보여요 · 달을 골라 보세요</p>' : ''}`
+  <div class="tw"><table class="htbl fin-t"><tr><th>일시</th><th>내용</th><th class="fc">분류</th><th class="r">금액</th><th class="r fbal">잔액</th></tr>${list.slice(0, 300).map(r => `<tr class="click" onclick="finEdit(${attr(n)},${attr(r['거래ID'])})"><td class="nw">${esc(String(r['일시']).slice(5, 16).replace('-', '/'))}</td><td><b>${esc(r['내용'] || r['거래구분'] || '-')}</b><span class="b fcin ${r['구분'] === '출금' ? 'bad' : 'ok'}">${esc(r['분류'] || '미분류')}</span>${r['메모'] ? `<div class="muted">${esc(r['메모'])}</div>` : ''}</td><td class="fc"><span class="b ${r['구분'] === '출금' ? 'bad' : 'ok'}">${esc(r['분류'] || '미분류')}</span></td><td class="r nw" style="color:${r['구분'] === '출금' ? 'var(--bad)' : 'var(--ok)'};font-weight:800">${wonS(finSign(r))}<div class="fbin muted">잔액 ${won(r._bal)}${r._gap ? ' <span class="b warn">확인</span>' : ''}</div></td><td class="r nw muted fbal">${won(r._bal)}${r._gap ? ' <span class="b warn">잔액 확인</span>' : ''}</td></tr>`).join('')}</table></div>${list.length > 300 ? '<p class="muted">최근 300건만 보여요 · 달을 골라 보세요</p>' : ''}`
     : `<div class="card empty mt"><b>아직 거래가 없어요</b>카카오뱅크 앱 → 통장 → 거래내역 → <b>내역 내보내기(엑셀)</b>로 받은 파일을 「은행 내역 가져오기」에 올리면 잔액·입금·출금이 한 번에 들어와요.<div class="mt"><button class="btn p" onclick="finImport(${attr(n)})">⬆ 은행 내역 가져오기</button> <button class="btn" onclick="finEdit(${attr(n)},null,'입금')">+ 직접 입력</button></div></div>`}`;
 };
 function finAcct(n) {
@@ -4866,7 +4913,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-09d';
+const BUILD = '2026-12-10b';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
