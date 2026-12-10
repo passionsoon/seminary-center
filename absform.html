@@ -57,7 +57,7 @@ function freeOn(k) { V[k + '_f'] = true; if ((D.opts[k] || []).indexOf(V[k]) >= 
 function draw() {
   const pre = V.pre, mk = V.mk || (V.when ? 'date' : V.plan ? 'none' : '');
   $('#app').innerHTML = `<div class="hd"><h1>${esc(D.name)} 결석보고서${D.status === '작성 완료' ? '<span class="tag ok">제출됨</span>' : '<span class="tag">미작성</span>'}</h1>
-      <p>${esc(D.c)} · ${md(D.d)} 수업 · ${esc(D.ban || '')}${D.ev ? ' · 담당 ' + esc(D.ev) : ''}</p></div>
+      <p>${esc(D.c)} · ${md(D.d)} 수업${D.ev ? ' · 담당 ' + esc(D.ev) + ' 전도사' : ''}</p></div>
     ${D.status === '작성 완료' ? `<div class="msg">이미 제출된 보고서예요${D.by ? ' (' + esc(D.by) + (D.at ? ' · ' + esc(String(D.at).slice(5, 16)) : '') + ')' : ''}. 고칠 게 있으면 바꾸고 다시 제출하세요.</div>` : ''}
     <div class="q"><h2>결석 사유</h2>${chips('reason', D.opts.reason, true)}</div>
     <div class="q"><h2>연락한 사람 <small>안 고르면 「담당 전도사」</small></h2>${chips('who', D.opts.who, true)}</div>
