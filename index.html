@@ -593,7 +593,7 @@ details.fold[open]>summary::after{transform:rotate(180deg)}
 .acct{border-radius:16px;padding:16px 18px;background:linear-gradient(135deg,#fee500,#ffd400);color:#3a1d1d}.acct .bk{font-weight:800;font-size:13px}.acct .no{font-size:clamp(15px,1.5vw,19px);font-weight:800;letter-spacing:.3px;margin:4px 0 2px;white-space:nowrap}.acct .muted{color:#5b4a2a}.acct .btn{background:rgba(255,255,255,.7);border-color:transparent}
 .acct.none{background:var(--card);border:2px dashed var(--line);color:inherit}.acct.none .muted{color:var(--sub)}
 .vz-io{display:flex;align-items:stretch;gap:8px;height:210px}.io-m{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}.io-b{flex:1;width:100%;max-width:56px;display:flex;align-items:flex-end;gap:3px;background:#f3f6fa;border-radius:8px;padding:0 3px}.io-b i{flex:1;border-radius:6px 6px 0 0}
-.io-m span{font-size:12px;font-weight:700;margin-top:6px}.io-m small{font-size:11px;color:var(--ok);font-weight:700}.io-m small.neg{color:var(--bad)}
+.io-m span{font-size:12px;font-weight:700;margin-top:6px}.io-m small{font-size:11px;color:var(--ok);font-weight:700;white-space:nowrap;line-height:16px;height:16px}.io-m span{white-space:nowrap}.io-m small.neg{color:var(--bad)}
 .fin-t td.r,.fin-t th.r{text-align:right}.fin-t .fcin,.fin-t .fbin{display:none}.fin-t td:nth-child(2){white-space:normal;min-width:120px}.fin-t td b{word-break:keep-all;overflow-wrap:anywhere}@media (max-width:1100px){.fin-t .fc,.fin-t .fbal{display:none}.fin-t .fcin{display:inline-flex;margin-left:6px;vertical-align:1px;font-size:11px}.fin-t .fbin{display:block;font-size:11.5px;font-weight:500;margin-top:2px}}.fin-t .nw{white-space:nowrap}.fin-t td .muted{font-size:12px}
 .drop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;text-align:center}.drop.on,.drop:hover{border-color:var(--pri);background:var(--pri-l)}.drop input{display:none}
 .steps-h{background:var(--line2);border-radius:12px;padding:12px 14px;font-size:13.5px}.steps-h ol{margin:6px 0 4px 18px;padding:0}.steps-h p{margin:4px 0 0}
@@ -4267,9 +4267,11 @@ function vizInOut(F) {
   const by = {}; F.rows.forEach(r => { const k = String(r['일시']).slice(0, 7); if (!k) return; by[k] = by[k] || { i: 0, o: 0 }; by[k][r['구분'] === '출금' ? 'o' : 'i'] += num(r['금액']); });
   const ks = Object.keys(by).sort().slice(-8); if (!ks.length) return '<div class="muted vz-empty">거래가 아직 없어요</div>';
   const mx = Math.max(1, ...ks.map(k => Math.max(by[k].i, by[k].o)));
-  return `<div class="vz-io">${ks.map(k => `<div class="io-m" data-tip="<b>${Number(k.slice(5))}월</b><br>입금 ${won(by[k].i)}<br>출금 ${won(by[k].o)}<br>순증감 ${wonS(by[k].i - by[k].o)}원"><div class="io-b"><i style="height:${Math.max(by[k].i ? 2 : 0, by[k].i / mx * 100)}%;background:#16a34a"></i><i style="height:${Math.max(by[k].o ? 2 : 0, by[k].o / mx * 100)}%;background:#dc2626"></i></div><span>${Number(k.slice(5))}월</span><small class="${by[k].i - by[k].o < 0 ? 'neg' : ''}">${wonS(Math.round((by[k].i - by[k].o) / 1000))}천</small></div>`).join('')}</div>
-    <div class="vlg"><span><i style="background:#16a34a"></i>입금</span><span><i style="background:#dc2626"></i>출금</span><span>아래 숫자 = 순증감(천 원)</span></div>`;
+  return `<div class="vz-io">${ks.map(k => `<div class="io-m" data-tip="<b>${Number(k.slice(5))}월</b><br>입금 ${won(by[k].i)}<br>출금 ${won(by[k].o)}<br>순증감 ${wonS(by[k].i - by[k].o)}원"><div class="io-b"><i style="height:${Math.max(by[k].i ? 2 : 0, by[k].i / mx * 100)}%;background:#16a34a"></i><i style="height:${Math.max(by[k].o ? 2 : 0, by[k].o / mx * 100)}%;background:#dc2626"></i></div><span>${Number(k.slice(5))}월</span><small class="${by[k].i - by[k].o < 0 ? 'neg' : ''}">${ioMan(by[k].i - by[k].o)}</small></div>`).join('')}</div>
+    <div class="vlg"><span><i style="background:#16a34a"></i>입금</span><span><i style="background:#dc2626"></i>출금</span><span>아래 숫자 = 순증감(만 원)</span></div>`;
 }
+/** 월별 순증감 라벨: 만 원 단위로 짧게 (칸이 좁아도 한 줄) */
+const ioMan = v => { const a = Math.abs(v) / 1e4, t = a >= 10 ? Math.round(a).toLocaleString('ko-KR') : (Math.round(a * 10) / 10).toString(); return (v > 0 ? '+' : v < 0 ? '−' : '') + t + '만'; };
 function finCatBars(F, kind) {
   const by = {}; F.rows.filter(r => (r['구분'] === '출금') === (kind === '출금')).forEach(r => { const k = r['분류'] || '미분류'; by[k] = (by[k] || 0) + num(r['금액']); });
   const rows = Object.keys(by).sort((a, b) => by[b] - by[a]).map(k => ({ k, v: by[k] }));
@@ -4930,7 +4932,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-10c';
+const BUILD = '2026-12-10d';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
