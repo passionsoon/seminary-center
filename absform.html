@@ -37,7 +37,7 @@ textarea{min-height:64px;resize:vertical}
 <div class="wrap" id="app"><div class="done"><div class="ic">⏳</div><p>불러오는 중…</p></div></div>
 <div class="bar hide" id="bar"><button id="go" onclick="send()">제출</button></div>
 <script>
-const API = 'https://script.google.com/macros/s/AKfycbwqvK_bKcaVfHq5AkIBIro7u3l-a7nDrdZqF1h8dXUg8ezL0UNXPCxDEJD-arbsv_Qu/exec';
+const API = 'https://seminary-center.promisingchoi.workers.dev/';   // 2026-12-10 Cloudflare로 이전
 const K = new URLSearchParams(location.search).get('k') || '';
 const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 let D = null, V = {};
