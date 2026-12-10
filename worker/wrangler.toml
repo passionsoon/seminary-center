@@ -1,0 +1,15 @@
+name = "seminary-center"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[durable_objects.bindings]]
+name = "CORE"
+class_name = "Core"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Core"]
+
+[triggers]
+crons = ["*/5 * * * *"]
