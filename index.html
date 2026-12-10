@@ -867,7 +867,7 @@ html.dark body{background:var(--bg)}html.dark .card,html.dark .tw{border-color:#
 @media (max-width:760px){.pr-g{grid-template-columns:1fr}.pr-cols{grid-template-columns:1fr}.pr-s{grid-template-columns:1fr auto auto}.pr-s code{grid-column:1/-1;order:3}}
 .ab-risk{border-left:4px solid var(--warn)}.ab-risk.ok{border-left-color:var(--ok)}.ab-rl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:12px}.ab-rl>div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.ab-rl>div:hover{border-color:var(--pri)}.ab-rl small{grid-column:1/-1;color:var(--sub);font-size:12px}
 .ab-day{display:flex;align-items:baseline;gap:10px;margin:22px 2px 10px;flex-wrap:wrap}.ab-day b{font-size:16px}.ab-set>summary{cursor:pointer;font-weight:700;color:var(--ink2);padding:10px 2px}
-.ab-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;align-items:start}.ab-list>.card{margin-top:0;cursor:pointer}.ab-c.pend{border-left:4px solid var(--bad)}.ab-c:hover{border-color:var(--pri)}
+.ab-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;align-items:start}.ab-list>.card{margin-top:0;cursor:pointer}.ab-c.pend{border-left:4px solid var(--bad)}.ab-c.drop{opacity:.7;cursor:default;border-left:4px solid var(--line)}.ab-c:hover{border-color:var(--pri)}
 .ab-g{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:12px}.ab-g span{display:block;font-size:12px;color:var(--sub);font-weight:700}.ab-g b{font-size:14px}
 .ab-care{margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--pri-l);font-size:13.5px;font-weight:600}.chip.sm{padding:3px 9px;font-size:12.5px}
 @media (max-width:760px){.ab-list{grid-template-columns:1fr}}
@@ -4228,7 +4228,8 @@ const AB = { f: 'all', c: '', q: '', m: '' }, WDK = ['월', '화', '수', '목',
 const abDays = c => String((cohortOf(c) || {})['수업요일'] || '').replace(/[^일월화수목금토]/g, '').split('').filter((x, i, a) => a.indexOf(x) === i);
 const abMD = d => { d = String(d || '').slice(0, 10); if (!d) return '-'; const t = new Date(d + 'T00:00:00'); return (t.getMonth() + 1) + '/' + t.getDate() + '(' + '일월화수목금토'[t.getDay()] + ')'; };
 PAGES.absrep = () => {
-  const rows = (DB.absrep || []).slice().sort((a, b) => String(b['날짜']).localeCompare(String(a['날짜'])));
+  const dropI = new Set((DB.student || []).filter(s => s['탈락일']).map(s => String(s['수강생ID']))), isDrop = r => dropI.has(String(r['수강생ID']));
+  const rows = (DB.absrep || []).map(r => r['상태'] === '미작성' && isDrop(r) ? Object.assign({}, r, { '상태': '탈락' }) : r).sort((a, b) => String(b['날짜']).localeCompare(String(a['날짜'])));   // 탈락 처리된 수강생의 안 쓴 보고서는 「탈락」으로 (더 쓰지 않음)
   const pend = rows.filter(r => r['상태'] === '미작성'), done = rows.filter(r => r['상태'] === '작성 완료');
   const list = rows.filter(r => (AB.f === 'all' || r['상태'] === AB.f) && (!AB.c || String(r['기수명']) === AB.c) && (!AB.m || String(r['날짜']).slice(0, 7) === AB.m) && (!AB.q || String(r['이름']).includes(AB.q) || String(r['담당전도사'] || '').includes(AB.q)));
   const absN = {}; rows.forEach(r => { const k = r['기수명'] + '|' + r['수강생ID']; absN[k] = (absN[k] || 0) + 1; });   // 학생별 누적 결석 횟수
@@ -4246,6 +4247,7 @@ PAGES.absrep = () => {
     <p class="muted" style="font-size:12.5px;margin-top:8px">주제방을 직접 만들었다면 그 주제방에서 <b>/기수 기수명</b> 이라고 보내면 연결돼요 (관리자 텔레그램만). 주제방 안에서 <b>/출석</b> 지금 출석표 · <b>/내일</b> 참석 확인표 · <b>/결석보고</b> 안 쓴 보고서 목록.</p></div>`;
   const chips = `<div class="row mt2" style="flex-wrap:wrap;gap:8px"><div class="chips">${[['미작성', '안 쓴 보고서 ' + pend.length], ['작성 완료', '작성 완료 ' + done.length], ['all', '전체']].map(x => `<button class="chip ${AB.f === x[0] ? 'on' : ''}" onclick="AB.f='${x[0]}';render()">${x[1]}</button>`).join('')}</div><span class="sp"></span><input type="search" placeholder="이름·담당 찾기" value="${esc(AB.q)}" onchange="AB.q=this.value.trim();render()" style="width:150px"><select onchange="AB.m=this.value;render()" style="width:auto"><option value="">모든 달</option>${[...new Set(rows.map(r => String(r['날짜']).slice(0, 7)))].map(m => `<option value="${m}" ${AB.m === m ? 'selected' : ''}>${m.slice(0, 4)}년 ${Number(m.slice(5))}월</option>`).join('')}</select><select onchange="AB.c=this.value;render()" style="width:auto"><option value="">모든 기수</option>${[...new Set(rows.map(r => String(r['기수명'])))].map(n => `<option ${AB.c === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`;
   const card = r => { const ok = r['상태'] === '작성 완료';
+    if (r['상태'] === '탈락') return `<div class="card ab-c drop"><div class="row" style="justify-content:space-between;gap:8px"><div><b style="font-size:16px">${esc(r['이름'])}</b> <span class="muted">${esc(r['기수명'])} · ${abMD(r['날짜'])} · 담당 ${esc(r['담당전도사'] || '-')}</span></div><span class="b bad">탈락 · 보고서 안 씀</span></div></div>`;
     return `<div class="card ab-c ${ok ? '' : 'pend'}" onclick="abEdit(${attr(r['보고ID'])})"><div class="row" style="justify-content:space-between;gap:8px"><div><b style="font-size:16px">${esc(r['이름'])}</b>${absN[r['기수명'] + '|' + r['수강생ID']] > 1 ? ` <span class="b warn" title="이 기수에서 결석보고서가 만들어진 횟수">누적 결석 ${absN[r['기수명'] + '|' + r['수강생ID']]}회</span>` : ''} <span class="muted">${esc(r['기수명'])} · ${abMD(r['날짜'])} · 담당 ${esc(r['담당전도사'] || '-')}</span></div>${ok ? '<span class="b ok">작성 완료</span>' : r['상태'] === '미작성' ? '<span class="b bad">미작성</span>' : `<span class="b">${esc(r['상태'])}</span>`}</div>
       ${ok ? `<div class="ab-g"><div><span>결석 사유</span><b>${esc(r['결석사유'] || '-')}</b></div><div><span>연락한 사람</span><b>${esc(r['연락한사람'] || '-')}</b></div><div><span>선보강</span><b>${esc(r['선보강'] || '-')}</b></div><div><span>보강 일정</span><b>${r['선보강'] === '진행함' ? '선보강 완료' : r['보강일시'] ? '📅 ' + esc(String(r['보강일시']).slice(5, 16).replace('-', '/')) : esc(r['미정시계획'] ? '미정 · ' + r['미정시계획'] : '-')}</b></div></div><div class="ab-care">🤝 돌봄 계획: ${esc(r['돌봄계획'] || '-')}</div><div class="muted" style="font-size:12px;margin-top:6px">${esc(r['작성자'] || '')} · ${esc(String(r['작성일시'] || '').slice(0, 16))}</div>` : '<div class="muted" style="margin-top:6px">텔레그램 출석방에서 「✍ 결석보고서 쓰기」를 누르거나, 여기를 눌러 바로 쓸 수 있어요.</div>'}</div>`; };
   return `<div class="ph"><div><h1>결석 보고서</h1><p>지금까지의 결석보고서가 날짜별로 모두 쌓여요 · 카드를 누르면 내용을 보고 고칠 수 있어요</p></div></div>
@@ -4259,7 +4261,7 @@ function abRiskCard(att) {
   const th = Number(att.risk || 2), live = new Set(cohorts().filter(c => c['상태'] !== '종강').map(c => String(c['기수명']))), cnt = {}, last = {};
   (DB.attend || []).forEach(r => { if (r['출석'] !== '결석' || !live.has(String(r['기수명']))) return; const k = r['기수명'] + '|' + r['수강생ID'], d = String(r['날짜']).slice(0, 10); cnt[k] = (cnt[k] || 0) + 1; if (!last[k] || last[k] < d) last[k] = d; });
   const stu = {}; (DB.student || []).forEach(s => stu[String(s['수강생ID'])] = s);
-  const L = Object.keys(cnt).filter(k => cnt[k] >= th).map(k => { const [c, sid] = k.split('|'), s = stu[sid] || {}; return { c, sid, name: s['이름'] || sid, ev: s['담당전도사'] || '', n: cnt[k], last: last[k] }; }).sort((a, b) => b.n - a.n || String(b.last).localeCompare(String(a.last)));
+  const L = Object.keys(cnt).filter(k => cnt[k] >= th && !(stu[k.split('|')[1]] || {})['탈락일']).map(k => { const [c, sid] = k.split('|'), s = stu[sid] || {}; return { c, sid, name: s['이름'] || sid, ev: s['담당전도사'] || '', n: cnt[k], last: last[k] }; }).sort((a, b) => b.n - a.n || String(b.last).localeCompare(String(a.last)));
   if (!L.length) return `<div class="card mt ab-risk ok"><b>⚠ 결석 위험</b> <span class="muted">누적 결석 ${th}회 이상인 수강생이 없어요</span></div>`;
   return `<div class="card mt ab-risk"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><h3 style="margin:0">⚠ 결석 위험 <small>진행 중인 기수 · 누적 결석 ${th}회 이상 · ${L.length}명</small></h3><span class="muted" style="font-size:12.5px">기준에 닿으면 담당 전도사님께 1:1 알림이 가고, 매일 밤 요약에도 들어가요</span></div>
     <div class="ab-rl">${L.map(x => `<div onclick="AB.q=${attr(x.name)};AB.f='all';render()"><b>${esc(x.name)}</b><span class="b ${x.n >= th + 1 ? 'bad' : 'warn'}">${x.n}회</span><small>${esc(x.c)}${x.ev ? ' · ' + esc(x.ev) : ''} · 최근 ${abMD(x.last)}</small></div>`).join('')}</div></div>`;
@@ -4864,7 +4866,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-09c';
+const BUILD = '2026-12-09d';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
