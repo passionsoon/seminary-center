@@ -903,6 +903,41 @@ html.dark body{background:var(--bg)}html.dark .card,html.dark .tw{border-color:#
 .mk-k .w{background:linear-gradient(135deg,#c0631d,#e8913f)}.mk-k .o{background:linear-gradient(135deg,#1f7a55,#35a273)}.mk-k .g{background:linear-gradient(135deg,#b03a3a,#d65b5b)}
 .mk-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 4px;border-top:1px solid var(--line,#eef1f5)}.mk-r>div{flex:1;min-width:180px}.mk-r .mk-t{font-weight:800;color:#c0631d}.mk-r.wait b{font-size:15.5px}
 
+.cap-box{position:fixed;right:18px;bottom:18px;z-index:9999;width:min(380px,calc(100vw - 24px));background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:16px;box-shadow:0 18px 50px rgba(15,23,42,.22);padding:12px 14px;animation:capIn .18s ease-out}
+@keyframes capIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.cap-hd{display:flex;align-items:center;gap:6px;font-size:15px}.cap-x{border:0;background:none;font-size:16px;cursor:pointer;color:var(--muted,#6b7280);padding:2px 6px}
+.cap-msg{font-size:12.5px;color:var(--muted,#6b7280);margin:4px 0 10px;line-height:1.5}
+.cap-img{display:block;max-height:240px;overflow:auto;border:1px solid var(--line,#e5e7eb);border-radius:10px;background:#f3f4f6}.cap-img img{width:100%;display:block}
+.cap-ft{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}.cap-ft .muted{font-size:12px}
+@media (max-width:700px){.cap-box{left:12px;right:12px;bottom:12px;width:auto}}
+
+.oc-cnt{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 14px}.oc-cnt>div{background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:8px 14px;min-width:78px;text-align:center}
+.oc-cnt span{display:block;font-size:12px;color:var(--muted,#6b7280);font-weight:700}.oc-cnt b{font-size:24px;font-weight:900;color:#1f4d2e}.oc-cnt .z b{color:#c3c9d1}
+.oc-top{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;padding:22px 16px;border-radius:18px;background:linear-gradient(135deg,#1f4d2e,#2f6b40);box-shadow:0 8px 24px rgba(31,77,46,.18)}
+.oc-stem{width:2px;height:18px;background:#9cb8a4;margin:0 auto}
+.oc-cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}
+.oc-cs>.card{margin:0!important}
+.oc-c{padding:0;overflow:hidden;border-top:3px solid #2f6b40}.oc-ch{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#f2f7f3;border-bottom:1px solid #e1ebe4}.oc-ch b{font-size:17px;color:#1f4d2e}
+.oc-ed{border:0;background:none;cursor:pointer;font-size:14px;opacity:.7}.oc-ed:hover{opacity:1}
+.oc-row{display:flex;align-items:stretch;border-bottom:1px solid var(--line,#eef1f5)}.oc-row:last-child{border-bottom:0}
+.oc-lb{width:64px;flex:none;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:#4b6b55;background:#f7faf8;border-right:1px solid #e8efe9}
+.oc-ps{display:flex;flex-wrap:wrap;gap:10px;padding:12px}
+.oc-p{display:flex;flex-direction:column;align-items:center;gap:4px;width:88px;padding:8px 6px 9px;border:1px solid #e3e8e4;border-radius:12px;background:#fff;cursor:pointer;font:inherit;transition:transform .12s,box-shadow .12s}
+.oc-p:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,23,42,.12)}.oc-p b{font-size:13.5px;margin-top:2px}.oc-p.big{width:104px;background:rgba(255,255,255,.96);border-color:transparent}.oc-p.rest{opacity:.6}
+.oc-r{font-size:11px;font-weight:700;color:#2f6b40;background:#e8f2eb;border-radius:999px;padding:1px 8px;white-space:nowrap}.oc-r.on{font-size:12px;padding:2px 10px}
+.oc-ph{display:block;border-radius:8px;object-fit:cover;object-position:center top;background:#eef1f5}.oc-ph.none{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+.oc-empty{padding:16px;text-align:center;color:var(--muted,#6b7280);font-size:13px}.oc-empty.w{color:#e6efe8}
+.oc-kn{display:flex;gap:6px;flex-wrap:wrap}.oc-kn span,.oc-k{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;background:#f1f5f9;color:#475569}
+.k-in{background:#e7f6ec!important;color:#1d7a43!important}.k-mv{background:#e8f0fe!important;color:#2456c7!important}.k-out{background:#fdecec!important;color:#b42318!important}.k-rest{background:#fff4e5!important;color:#b25e09!important}.k-back{background:#e6f6f3!important;color:#0f766e!important}
+.pv-bg{position:fixed;inset:0;z-index:900;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.pv{background:var(--card,#fff);border-radius:18px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.pv-top{display:flex;gap:20px;align-items:flex-start}.pv-i{flex:1;min-width:0}.pv-n{font-size:22px;font-weight:900}.pv-n small{font-size:14px;color:var(--muted,#6b7280);font-weight:700;margin-left:4px}
+.pv-t{margin:6px 0 10px;font-size:13px;color:var(--muted,#6b7280);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pv-tb{border-collapse:collapse;font-size:13.5px}.pv-tb th{text-align:left;color:var(--muted,#6b7280);font-weight:600;padding:3px 14px 3px 0;white-space:nowrap}.pv-tb td{padding:3px 0}
+.pv-h{margin-top:16px;background:#f3f8f4;border-radius:12px;padding:12px 16px}.pv-h b{font-size:13.5px}.pv-h ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.75}
+.pv-ft{display:flex;gap:6px;align-items:center;margin-top:16px;flex-wrap:wrap}
+@media (max-width:700px){.oc-cs{grid-template-columns:1fr}.pv-top{flex-direction:column;align-items:center;text-align:center}.pv-t{justify-content:center}.pv-tb{margin:0 auto}.oc-p{width:80px}.oc-p.big{width:92px}}
+
 </style>
 </head>
 <body>
@@ -1002,28 +1037,77 @@ const icon = (k, sz) => `<svg class="i" width="${sz || 18}" height="${sz || 18}"
 const NAV_DESC = { home: '전체 기수 한눈에', weekly: '이번 주 출결 흐름', wreport: '보고용 출석표', book: '회차별 출석부', finance: '기수 통장 · 입출금', sfin: '회계 월 마감 · 텔레그램', absrep: '텔레그램 출석방 · 보강 · 돌봄', prop: '센터 · 계약 · 비밀번호', students: '명단 · 단계 · 상담', cohorts: '개강 · 등록 · 종강', staff: '강사 · 전도사 · 조직', admin: '핵심 지표 · 입력 비서', analysis: '추이 · 비교 · 성과', present: '발표용 슬라이드', settings: '기준 · 알림 · 자동 작업', attend: '오늘 출석 체크', followup: '결석자 연락 · 보강', progress: '진도 · 수업 일정', register: '센터 등록 판정' };
 async function h2c() { await loadLib('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js', () => window.html2canvas); if (document.fonts && document.fonts.ready) await document.fonts.ready; }
 const fileSafe = s => String(s || '').replace(/[\\/:*?"<>|\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
-async function snapEl(el, name, btn) {
-  if (!el) return; if (btn) busy(btn, true);
-  document.body.classList.add('capturing');
+const capSkip = n => !!(n && n.classList && (n.classList.contains('cap-tools') || n.classList.contains('no-cap') || n.classList.contains('sec-ban') || n.classList.contains('ro-note')));
+/** 브라우저 한도(한 변 16,000px · 면적 1억 px)를 넘지 않는 가장 큰 배율 → 긴 화면도 하얗게·검게 깨지지 않음 */
+function capScale(w, h, want) { return Math.max(1, Math.min(want, 16000 / Math.max(1, w), 16000 / Math.max(1, h), Math.sqrt(1e8 / Math.max(1, w * h)))); }
+/** 화면 요소 → 캔버스. 1순위: 브라우저가 직접 그리는 방식(modern-screenshot, 최신 CSS·색·글꼴 그대로) · 실패하면 html2canvas */
+async function renderEl(el, o) {
+  o = o || {}; if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const w = o.width || Math.max(el.scrollWidth, el.offsetWidth), h = o.height || Math.max(el.scrollHeight, el.offsetHeight);
+  const scale = capScale(w, h, o.scale || 3), bg = o.bg || '#ffffff';
   try {
+    await loadLib('https://cdn.jsdelivr.net/npm/modern-screenshot@4.7.0/dist/index.js', () => window.modernScreenshot);
+    const cv = await modernScreenshot.domToCanvas(el, { scale, width: w, height: h, backgroundColor: bg, filter: n => !capSkip(n), font: { preferredFormat: 'woff2' }, timeout: 15000 });
+    if (cv && cv.width > 10 && cv.height > 10) return cv;
+    throw new Error('빈 그림');
+  } catch (e) {
+    console.warn('[캡처] modern-screenshot 실패 → html2canvas', e);
     await h2c();
-    // 옆으로 넘치는 표·히트맵도 잘리지 않게: 넘치는 만큼 잠시 넓혔다가 되돌림
-    const sc = [...el.querySelectorAll('*')].filter(x => x.scrollWidth > x.clientWidth + 2 && /auto|scroll|hidden/.test(getComputedStyle(x).overflowX) && !x.closest('.cap-tools'));
-    const extra = sc.reduce((m, x) => Math.max(m, x.scrollWidth - x.clientWidth), 0), st0 = [el.style.width, el.style.maxWidth];
-    const saved = sc.map(x => [x, x.style.overflow]); sc.forEach(x => x.style.overflow = 'visible');
-    if (extra) { el.style.maxWidth = 'none'; el.style.width = (el.offsetWidth + extra + 8) + 'px'; }
-    const page = el.id === 'view', pad0 = el.style.padding, bg0 = el.style.background; let stamp = null;
-    if (page) { el.style.padding = '28px'; el.style.background = '#f8f9fa'; stamp = document.createElement('div'); stamp.className = 'cap-stamp'; stamp.textContent = '논산 신학부 운영센터 · ' + todayStr() + ' 기준'; el.appendChild(stamp); }
-    const w = Math.max(el.scrollWidth, el.offsetWidth);
-    const cv = await html2canvas(el, { scale: Math.min(3, Math.max(2, 2400 / Math.max(1, w))), backgroundColor: page ? '#f8f9fa' : '#ffffff', useCORS: true, width: w, windowWidth: Math.max(document.documentElement.clientWidth, w), ignoreElements: n => n.classList && (n.classList.contains('cap-tools') || n.classList.contains('no-cap')) });
-    saved.forEach(([x, o]) => x.style.overflow = o); el.style.width = st0[0]; el.style.maxWidth = st0[1]; if (page) { el.style.padding = pad0; el.style.background = bg0; stamp.remove(); }
-    const file = fileSafe(name) + ' ' + todayStr() + '.png', bl = await new Promise(ok => cv.toBlob(ok, 'image/png'));
-    if (canShareFile() && matchMedia('(hover:none)').matches) { try { await navigator.share({ files: [new File([bl], file, { type: 'image/png' })], title: file }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = file; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast('고화질 이미지를 저장했어요 (' + cv.width + '×' + cv.height + ')');
-  } catch (e) { toast('이미지 저장 실패: ' + e.message, true); }
-  finally { document.body.classList.remove('capturing'); if (btn) busy(btn, false); }
+    return html2canvas(el, { scale, backgroundColor: bg, useCORS: true, width: w, height: h, windowWidth: Math.max(document.documentElement.clientWidth, w), scrollX: 0, scrollY: -window.scrollY, ignoreElements: capSkip });
+  }
 }
+const canvasBlob = cv => new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('그림을 만들지 못했어요 (화면이 너무 길어요)')), 'image/png'));
+/** 화면 이미지: 화면 전체(옆으로 넘친 표 포함)를 고화질로 그려 바로 클립보드에 복사 · 미리보기에서 저장/공유도 가능 */
+async function snapEl(el, name, btn) {
+  if (!el) return; if (CAPBUSY) return; CAPBUSY = true; if (btn) busy(btn, true);
+  const page = el.id === 'view', file = fileSafe(name) + ' ' + todayStr() + '.png';
+  let restore = () => { };
+  const make = (async () => {
+    document.body.classList.add('capturing');
+    try {
+      // 옆으로 넘치는 표·히트맵도 잘리지 않게: 넘치는 만큼 잠시 넓혔다가 되돌림
+      const sc = [...el.querySelectorAll('*')].filter(x => x.scrollWidth > x.clientWidth + 2 && /auto|scroll|hidden/.test(getComputedStyle(x).overflowX) && !x.closest('.cap-tools'));
+      const extra = sc.reduce((m, x) => Math.max(m, x.scrollWidth - x.clientWidth), 0), st0 = [el.style.width, el.style.maxWidth];
+      const saved = sc.map(x => [x, x.style.overflow]); sc.forEach(x => x.style.overflow = 'visible');
+      if (extra) { el.style.maxWidth = 'none'; el.style.width = (el.offsetWidth + extra + 8) + 'px'; }
+      const bgc = getComputedStyle(document.body).backgroundColor, cardBg = getComputedStyle(el).backgroundColor;
+      const bg = page ? (bgc && bgc !== 'rgba(0, 0, 0, 0)' ? bgc : '#f8f9fa') : (cardBg && cardBg !== 'rgba(0, 0, 0, 0)' ? cardBg : '#ffffff');
+      const pad0 = el.style.padding, bg0 = el.style.background; let stamp = null;
+      if (page) { el.style.padding = '28px'; el.style.background = bg; stamp = document.createElement('div'); stamp.className = 'cap-stamp'; stamp.textContent = '논산 신학부 운영센터 · ' + todayStr() + ' 기준'; el.appendChild(stamp); }
+      restore = () => { saved.forEach(([x, o]) => x.style.overflow = o); el.style.width = st0[0]; el.style.maxWidth = st0[1]; if (page) { el.style.padding = pad0; el.style.background = bg0; if (stamp) stamp.remove(); } document.body.classList.remove('capturing'); };
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const w = Math.max(el.scrollWidth, el.offsetWidth);
+      const cv = await renderEl(el, { scale: Math.max(2, Math.min(3, 2600 / Math.max(1, w))), bg, width: w });
+      return { cv, blob: await canvasBlob(cv) };
+    } finally { restore(); }
+  })();
+  // 클립보드 복사는 누른 순간에 시작해야 브라우저가 허락함 (그림은 다 그려지면 들어감)
+  let copied = false, copyErr = '';
+  const copy = (navigator.clipboard && window.ClipboardItem && window.isSecureContext) ? navigator.clipboard.write([new ClipboardItem({ 'image/png': make.then(r => r.blob) })]).then(() => copied = true, e => copyErr = e.message || String(e)) : Promise.resolve(copyErr = '이 브라우저는 그림 복사를 지원하지 않아요');
+  try {
+    const r = await make; await copy;
+    capShow(r.blob, file, copied, r.cv.width + '×' + r.cv.height, copyErr);
+  } catch (e) { toast('화면 이미지 실패: ' + e.message, true); }
+  finally { CAPBUSY = false; if (btn) busy(btn, false); }
+}
+let CAPBUSY = false, CAPURL = '';
+/** 캡처 결과 미리보기: 복사됨 표시 · 다시 복사 · 저장 · 공유 */
+function capShow(blob, file, copied, size, err) {
+  const old = $('#capBox'); if (old) old.remove(); if (CAPURL) URL.revokeObjectURL(CAPURL);
+  CAPURL = URL.createObjectURL(blob); window.__capBlob = blob; window.__capFile = file;
+  const box = document.createElement('div'); box.id = 'capBox'; box.className = 'cap-box no-cap';
+  box.innerHTML = `<div class="cap-hd">${copied ? '📋 <b>클립보드에 복사했어요</b>' : '🖼 <b>캡처했어요</b>'}<span class="sp"></span><button class="cap-x" onclick="capClose()" aria-label="닫기">✕</button></div>
+    <div class="cap-msg">${copied ? '카카오톡·텔레그램 대화창에 <b>붙여넣기</b>(Ctrl+V · 길게 눌러 붙여넣기) 하세요' : '복사가 안 되는 환경이에요' + (err ? ` <span class="muted">(${esc(err)})</span>` : '') + ' · 아래 그림을 <b>길게 눌러 복사</b>하거나 저장하세요'}</div>
+    <a href="${CAPURL}" target="_blank" rel="noopener" class="cap-img"><img src="${CAPURL}" alt="캡처 미리보기"></a>
+    <div class="cap-ft"><span class="muted">${esc(size)} px · 고화질</span><span class="sp"></span>${canShareFile() ? '<button class="btn sm" onclick="capShare()">공유</button>' : ''}<button class="btn sm" onclick="capCopy(this)">다시 복사</button><button class="btn sm" onclick="capSave()">파일로 저장</button></div>`;
+  document.body.appendChild(box);
+  clearTimeout(window.__capT); if (copied) window.__capT = setTimeout(capClose, 12000);
+  box.addEventListener('pointerenter', () => clearTimeout(window.__capT));
+}
+function capClose() { const b = $('#capBox'); if (b) b.remove(); }
+async function capCopy(btn) { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': window.__capBlob })]); toast('다시 복사했어요'); } catch (e) { toast('복사 실패: ' + e.message, true); } }
+function capSave() { const a = document.createElement('a'); a.href = CAPURL; a.download = window.__capFile || 'capture.png'; a.click(); toast('파일로 저장했어요'); }
+async function capShare() { try { await navigator.share({ files: [new File([window.__capBlob], window.__capFile, { type: 'image/png' })], title: window.__capFile }); } catch (e) { if (e.name !== 'AbortError') toast('공유하지 못했어요: ' + e.message, true); } }
 function tableCsv(tb, name) {
   const rows = [...tb.querySelectorAll('tr')].map(tr => [...tr.children].map(td => { const t = td.innerText.replace(/\s+/g, ' ').trim(); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }).join(','));
   const bl = new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
@@ -1046,7 +1130,7 @@ function decorate() {
     const nav = (isCo() ? CO_NAV : NAV).flatMap(g => g[1]).find(n => n[0] === ROUTE.page || (ROUTE.page === 'cohort' && n[0] === 'cohorts'));
     const head = ph.firstElementChild; if (nav && head && !head.querySelector('.ph-ic')) { const i = document.createElement('span'); i.className = 'ph-ic'; i.innerHTML = icon(nav[1], 22); head.prepend(i); const t = document.createElement('div'); while (i.nextSibling) t.appendChild(i.nextSibling); head.appendChild(t); }
     let acts = ph.querySelector('.acts'); if (!acts) { acts = document.createElement('div'); acts.className = 'acts'; ph.appendChild(acts); }
-    if (!['present', 'settings', 'attend', 'wreport'].includes(ROUTE.page) && !acts.querySelector('.cap-page')) { const b = document.createElement('button'); b.className = 'btn cap-page no-cap'; b.innerHTML = CAP_I + ' 화면 이미지'; b.title = '이 화면 전체를 고화질 이미지로 저장'; b.onclick = () => snapEl(v, pageTitle() + (() => { const t = v.querySelector('.tabs a.on'); return t ? ' - ' + t.innerText.replace(/[^\p{L}\p{N}·\s]/gu, '').trim() : (ROUTE.arg ? ' ' + decodeURIComponent(ROUTE.arg) : ''); })(), b); acts.appendChild(b); }
+    if (!['present', 'settings', 'attend', 'wreport'].includes(ROUTE.page) && !acts.querySelector('.cap-page')) { const b = document.createElement('button'); b.className = 'btn cap-page no-cap'; b.innerHTML = CAP_I + ' 화면 이미지'; b.title = '이 화면 전체를 고화질로 캡처해 클립보드에 복사'; b.onclick = () => snapEl(v, pageTitle() + (() => { const t = v.querySelector('.tabs a.on'); return t ? ' - ' + t.innerText.replace(/[^\p{L}\p{N}·\s]/gu, '').trim() : (ROUTE.arg ? ' ' + decodeURIComponent(ROUTE.arg) : ''); })(), b); acts.appendChild(b); }
   }
   if (['present', 'settings'].includes(ROUTE.page)) return;
   v.querySelectorAll('.card, .tw').forEach(c => {
@@ -1055,7 +1139,7 @@ function decorate() {
     if (!h && !tb) return; if (c.offsetHeight < 90) return;
     const name = pageTitle() + ' - ' + (h ? [...h.childNodes].filter(n => !(n.tagName === 'SMALL')).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim() : '표');
     const t = document.createElement('div'); t.className = 'cap-tools';
-    const b1 = document.createElement('button'); b1.innerHTML = CAP_I + ' 이미지'; b1.title = '이 카드만 고화질 이미지로 저장'; b1.onclick = e => { e.preventDefault(); e.stopPropagation(); snapEl(c, name, null); }; t.appendChild(b1);
+    const b1 = document.createElement('button'); b1.innerHTML = CAP_I + ' 이미지'; b1.title = '이 카드만 고화질로 캡처해 클립보드에 복사'; b1.onclick = e => { e.preventDefault(); e.stopPropagation(); snapEl(c, name, null); }; t.appendChild(b1);
     if (tb) { const b2 = document.createElement('button'); b2.textContent = 'CSV'; b2.title = '이 표를 엑셀용 CSV로 내보내기'; b2.onclick = e => { e.preventDefault(); e.stopPropagation(); tableCsv(tb, name); }; t.appendChild(b2); }
     c.classList.add('has-cap'); c.appendChild(t);
   });
@@ -1069,7 +1153,7 @@ const CO_NAV = [['담당 기수', [['attend', 'check', '출석 체크'], ['stude
 const MOBILE_NAV = [['home', 'home', '홈'], ['book', 'cal', '출석부'], ['students', 'users', '수강생'], ['cohorts', 'layers', '기수'], ['more', 'menu', '더보기']];
 const STAGES = ['센터(등록전)', '초등(등록)', '중등', '고등', '입교', '탈락', '유급'];
 const ATT = ['실시간', '보강', '결석'];
-const KEYS = { staff: ['고유번호'], cohort: ['기수명'], student: ['수강생ID'], session: ['기수명', '회차'], attend: ['기록ID'], summary: ['기수명', '회차'], survey: ['수강생ID'], fin: ['거래ID'], sfin: ['구분', '월'], prop: ['시설ID'], absrep: ['보고ID'], prechk: ['확인ID'] };
+const KEYS = { staff: ['고유번호'], cohort: ['기수명'], student: ['수강생ID'], session: ['기수명', '회차'], attend: ['기록ID'], summary: ['기수명', '회차'], survey: ['수강생ID'], fin: ['거래ID'], sfin: ['구분', '월'], prop: ['시설ID'], absrep: ['보고ID'], prechk: ['확인ID'], orgchg: ['변동ID'] };
 let DB = null, ROUTE = { page: 'home' }, DIRTY = false, MEMO = {};
 const LINK_C = new URLSearchParams(location.search).get('c') || '';   // 기수 담당자 링크(?c=기수명)
 let ROLE = { type: LINK_C ? 'cohort' : 'admin', cohort: LINK_C };
@@ -1216,7 +1300,7 @@ setInterval(async () => {
 async function manualSync() { try { await reload(); render(); toast('시트에서 새로 불러왔습니다'); } catch (e) { toast(e.message, true); } }
 function keyOf(t, o) { return KEYS[t].map(k => String(o[k] === undefined ? '' : o[k])).join('|'); }
 function applyRows(t, rows) {
-  const list = DB[t], idx = {}; list.forEach((r, i) => idx[keyOf(t, r)] = i);
+  const list = DB[t] || (DB[t] = []), idx = {}; list.forEach((r, i) => idx[keyOf(t, r)] = i);
   rows.forEach(r => { const k = keyOf(t, r); if (idx[k] !== undefined) Object.assign(list[idx[k]], r); else { list.push(Object.assign({}, r)); idx[k] = list.length - 1; } });
   if (t === 'attend' || t === 'summary') splitPre();
 }
@@ -2273,9 +2357,8 @@ async function rpPng(btn, share) {
   const el = $('#rpSheet'); if (!el) return toast('보고서가 아직 없어요', true);
   busy(btn, true);
   try {
-    if (!window.html2canvas) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'; sc.onload = ok; sc.onerror = () => no(new Error('이미지 도구를 불러오지 못했어요. 인터넷 연결을 확인하세요.')); document.head.appendChild(sc); });
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    const cv = await html2canvas(el, { scale: 3, backgroundColor: '#ffffff', useCORS: true, windowWidth: Math.max(document.documentElement.clientWidth, el.scrollWidth) });
+    const cv = await renderEl(el, { scale: 3, bg: '#ffffff' });
     const name = (el.querySelector('h2').innerText.trim() || '출석 보고서').replace(/[\\/:*?"<>|]/g, '') + '.png';
     if (share) {   // 휴대폰: 카카오톡·문자 등으로 바로 보내기
       const bl = await new Promise(ok => cv.toBlob(ok, 'image/png'));
@@ -2907,7 +2990,7 @@ function orgModel() {
 }
 /** 사명 시작일부터 오늘까지: 「3년 2개월」 */
 function careerOf(s) {
-  const d = String(s['시작일'] || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  const d = String(s['사명시작일'] || s['시작일'] || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
   const a = d.split('-').map(Number), t = todayStr().split('-').map(Number);
   let m = (t[0] - a[0]) * 12 + (t[1] - a[1]) - (t[2] < a[2] ? 1 : 0); if (m < 0) return '';
   const y = Math.floor(m / 12); m %= 12;
@@ -2941,8 +3024,6 @@ function drawOrgLines() {
   svg.setAttribute('width', org.scrollWidth); svg.setAttribute('height', org.scrollHeight);
   svg.innerHTML = `<path d="${d}" fill="none" stroke="#c9d2de" stroke-width="2" stroke-linecap="round"/>`;
 }
-AFTER.staff = () => { drawOrgLines(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawOrgLines); };
-window.addEventListener('resize', () => { if (ROUTE.page === 'staff') drawOrgLines(); });
 /** 사명자 사진 (없으면 이름 첫 글자) */
 const AV_COL = ['#2563eb', '#0891b2', '#7c3aed', '#db2777', '#ea580c', '#16a34a', '#0f766e', '#4f46e5'];
 function avatar(s, size) {
@@ -2956,145 +3037,139 @@ function staffPhotoPick(file) {
   if (!file) return; if (!/^image\//.test(file.type)) return toast('사진 파일을 골라 주세요', true);
   const img = new Image(), url = URL.createObjectURL(file);
   img.onload = () => {
-    const S2 = 160, cv = document.createElement('canvas'); cv.width = cv.height = S2; const g = cv.getContext('2d');
-    const m = Math.min(img.width, img.height), sx = (img.width - m) / 2, sy = Math.max(0, (img.height - m) * .3);   // 얼굴이 위쪽에 오도록 살짝 위를 기준
-    g.fillStyle = '#fff'; g.fillRect(0, 0, S2, S2); g.drawImage(img, sx, sy, m, m, 0, 0, S2, S2); URL.revokeObjectURL(url);
-    let q = .85, d = cv.toDataURL('image/jpeg', q); while (d.length > 40000 && q > .4) { q -= .1; d = cv.toDataURL('image/jpeg', q); }
-    $('#phVal').value = d; $('#phPrev').innerHTML = `<img class="av" src="${d}" style="width:88px;height:88px">`; $('#phDel').hidden = false;
+    const W = 240, H = 300, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');   // 세로 증명사진 4:5
+    let sw = img.width, sh = sw * H / W; if (sh > img.height) { sh = img.height; sw = sh * W / H; }
+    const sx = (img.width - sw) / 2, sy = Math.max(0, (img.height - sh) * .3);   // 얼굴이 위쪽에 오도록 살짝 위를 기준
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high'; g.drawImage(img, sx, sy, sw, sh, 0, 0, W, H); URL.revokeObjectURL(url);
+    let q = .88, d = cv.toDataURL('image/jpeg', q); while (d.length > 45000 && q > .4) { q -= .08; d = cv.toDataURL('image/jpeg', q); }
+    $('#phVal').value = d; $('#phPrev').innerHTML = pphoto({ '사진': d }, 72); $('#phDel').hidden = false;
   };
   img.onerror = () => toast('사진을 읽지 못했어요', true); img.src = url;
 }
-function staffPhotoDel() { $('#phVal').value = ''; $('#phPrev').innerHTML = avatar({ '이름': (vals()['이름'] || '?') }, 88); $('#phDel').hidden = true; }
-function under(M, k, anc) { let p = M.par[k], n = 0; while (p && n++ < 40) { if (p === anc) return true; p = M.par[p]; } return false; }
+function staffPhotoDel() { $('#phVal').value = ''; $('#phPrev').innerHTML = pphoto({ '이름': (vals()['이름'] || '?') }, 72); $('#phDel').hidden = true; }
+/* ═════════ 조직도 (맛디아지파 신학부 대시보드와 같은 구성) ═════════
+   맨 위: 신학부장·신학총무·신학서무·간사 / 아래: 센터별 카드(원장 · 강사 · 전도사 줄) / 사람 카드를 누르면 상세 · 조직 변동 이력 */
+const ORG_TOP = ['신학부장', '신학총무', '신학서무', '간사'];
+const ORG_ROWS = [['원장', ['원장', '후원원장']], ['강사', ['강사', '강사후보생', '주강사']], ['전도사', ['전도사', '전도사후보생', '주전도사']]];
+const ORG_ROLES = ['신학부장', '신학총무', '신학서무', '간사', '원장', '후원원장', '강사', '강사후보생', '전도사', '전도사후보생'];
+const OC_KINDS = [['이동(+)', 'in'], ['센터 이동', 'mv'], ['면직', 'out'], ['휴직', 'rest'], ['복직', 'back'], ['이동(-)', 'out']];
+const stfAct = () => DB.staff.filter(s => s['상태'] !== '종료');
+function orgCenters() {
+  const set = ((SET().org || {}).centers || []).slice();
+  DB.staff.forEach(s => { const c = String(s['센터'] || '').trim(); if (c && !set.includes(c)) set.push(c); });
+  return set.length ? set : ['논산'];
+}
+const ageOf = d => { d = String(d || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return ''; const a = d.split('-').map(Number), t = todayStr().split('-').map(Number); return t[0] - a[0] - ((t[1] < a[1] || (t[1] === a[1] && t[2] < a[2])) ? 1 : 0); };
+const stfOrd = (a, b) => (rankOf(a) - rankOf(b)) || ((num(a['순서']) || 9999) - (num(b['순서']) || 9999)) || String(a['이름']).localeCompare(String(b['이름']));
+/** 증명사진 (세로 4:5) · 사진이 없으면 이름 */
+function pphoto(s, w) {
+  const ph = String(s['사진'] || ''), z = w || 64, h = Math.round(z * 1.25);
+  if (/^data:image\//.test(ph)) return `<img class="oc-ph" src="${esc(ph)}" alt="" style="width:${z}px;height:${h}px">`;
+  const n = String(s['이름'] || '?'), c = AV_COL[[...n].reduce((x, ch) => x + ch.charCodeAt(0), 0) % AV_COL.length];
+  return `<span class="oc-ph none" style="width:${z}px;height:${h}px;background:${c};font-size:${Math.round(z * .32)}px">${esc(n.slice(-2))}</span>`;
+}
+const pcard = (s, big) => `<button type="button" class="oc-p ${big ? 'big' : ''} ${s['상태'] === '휴식' ? 'rest' : ''}" onclick="staffView(${attr(sid(s))})">${pphoto(s, big ? 74 : 62)}<b>${esc(s['이름'])}</b><span class="oc-r">${esc(mainRole(s))}${s['상태'] === '휴식' ? ' · 휴직' : ''}</span></button>`;
 PAGES.staff = () => {
-  const list = DB.staff.slice().sort((a, b) => (rankOf(a) - rankOf(b)) || sid(a).localeCompare(sid(b)));
-  return `<div class="ph"><div><h1>사명자 · 조직도</h1><p>사람과 그룹을 끌어서 마음대로 배치하세요. 놓은 자리는 그대로 저장돼요</p></div><div class="acts"><button class="btn" onclick="orgReset()">자동 배치로 되돌리기</button><button class="btn" onclick="editGroup()">+ 그룹</button><button class="btn p" onclick="editStaff()">+ 새 사명자</button></div></div>
-  <div class="card"><div class="orghelp"><span>🖐 상자 <b>가운데</b>에 놓으면 그 아래로</span><span>↔ <b>왼쪽·오른쪽 끝</b>에 놓으면 옆자리로</span><span>⬆ <b>맨 위 칸</b>에 놓으면 최상단으로</span><span>🏷 그룹 이름을 누르면 이름 바꾸기·삭제</span></div>
-  <div id="orgTop">여기에 놓으면 맨 위(최상단)로</div><div class="orgwrap" id="orgWrap"><div class="org">${orgTree()}</div></div></div>
-  <div class="tw mt"><table><tr><th>이름</th><th>고유번호</th><th>직책</th><th class="hm">직분</th><th class="c hm">만 나이</th><th class="c">사명 경력</th><th>상태</th></tr>
-  ${list.map(s => `<tr class="click" onclick="editStaff(${attr(sid(s))})"><td><span class="av-row">${avatar(s, 32)}<b>${esc(s['이름'])}</b></span></td><td class="muted">${esc(sid(s))}</td><td>${esc(roleText(s))}</td><td class="hm">${esc(s['직분'] || '')}</td><td class="c hm">${esc(s['만나이(자동)'] === undefined ? '' : s['만나이(자동)'])}</td><td class="c">${careerOf(s) ? `<b style="font-weight:600">${careerOf(s)}</b><div class="muted" style="font-size:11.5px">${esc(String(s['시작일']).slice(0, 10))}~</div>` : '<span class="muted">-</span>'}</td><td><span class="b ${s['상태'] === '활동' ? 'ok' : s['상태'] === '종료' ? '' : 'warn'}">${esc(s['상태'] || '')}</span></td></tr>`).join('') || `<tr><td colspan="7">${empty('사명자가 없어요')}</td></tr>`}</table></div>`;
-};
-function orgTree() {
-  const M = orgModel(), seen = new Set();
-  const cls = s => groupOf(s) === 'head' ? 'top' : groupOf(s) === 'dir' ? 'gold' : groupOf(s) === 'admin' ? 'aide' : '';
-  const box = k => {
-    if (seen.has(k)) return ''; seen.add(k);
-    const ch = M.kids(k).map(box).filter(Boolean), sub = ch.length ? '<ul>' + ch.join('') + '</ul>' : '';
-    if (k === 'g:edu?') return `<li><div class="node grp"><b>담당 강사 미정</b><span>강사 상자 위로 끌어 주세요</span></div>${sub}</li>`;
-    if (M.gById[k]) return `<li><div class="node grp g-${esc(k.slice(2))}" data-k="${esc(k)}" onclick="orgClick(this)"><b>${esc(M.gById[k].name)}</b></div>${sub}</li>`;
-    const s = M.byId[k]; return `<li><div class="node pp ${cls(s)}" data-k="${esc(k)}" data-id="${esc(k)}" onclick="orgClick(this)">${avatar(s, 56)}<b>${esc(s['이름'])}</b><span>${esc(roleText(s))}${s['직분'] ? ' · ' + esc(s['직분']) : ''}</span>${careerOf(s) ? `<i class="car">${careerOf(s)}</i>` : ''}</div>${sub}</li>`;
+  const act = stfAct(), has = r => act.filter(s => rolesOf(s).includes(r)).length;
+  const cnt = [['전체', act.length], ['원장', has('원장') + has('후원원장')], ['강사', has('강사')], ['강사후보생', has('강사후보생')], ['전도사', has('전도사')], ['전도사후보생', has('전도사후보생')]];
+  const top = act.filter(s => ORG_TOP.includes(mainRole(s))).sort(stfOrd);
+  const rest = act.filter(s => !ORG_TOP.includes(mainRole(s)));
+  const cs = orgCenters(), noC = rest.filter(s => !cs.includes(String(s['센터'] || '').trim()));
+  const center = (c, list) => {
+    const rows = ORG_ROWS.map(([lb, rs]) => [lb, list.filter(s => rs.includes(mainRole(s))).sort(stfOrd)]).concat([['기타', list.filter(s => !ORG_ROWS.some(r => r[1].includes(mainRole(s)))).sort(stfOrd)]]).filter(r => r[1].length);
+    return `<div class="card oc-c"><div class="oc-ch"><b>${esc(c)}</b><span class="muted">${list.length}명</span><span class="sp"></span>${c === '센터 미정' ? '' : `<button class="oc-ed no-cap" onclick="editCenter(${attr(c)})" title="센터 이름 바꾸기">✏️</button>`}</div>
+      ${rows.length ? rows.map(([lb, ps]) => `<div class="oc-row"><span class="oc-lb">${lb}</span><div class="oc-ps">${ps.map(x => pcard(x)).join('')}</div></div>`).join('') : '<div class="oc-empty">아직 사람이 없어요 · [＋ 인원 추가]에서 이 센터를 고르세요</div>'}</div>`;
   };
-  const roots = M.kids('').map(box).filter(Boolean);
-  return roots.length ? '<div class="orgroots">' + roots.map(r => '<ul>' + r + '</ul>').join('') + '</div>' : '<div class="empty">사명자를 등록하면 조직도가 그려져요</div>';
+  const oc = (DB.orgchg || []).slice().sort((x, y) => String(y['변동일']).localeCompare(String(x['변동일'])) || String(y['변동ID']).localeCompare(String(x['변동ID'])));
+  const ocN = k => oc.filter(r => r['구분'] === k).length;
+  return `<div class="ph"><div><h1>논산교회 신학부 조직도</h1><p>사람 카드를 누르면 상세 정보 · 정보 수정 · 조직 변동</p></div><div class="acts"><button class="btn p" onclick="editStaff()">＋ 인원 추가</button><button class="btn" onclick="editCenter()">＋ 센터 추가</button></div></div>
+  <div class="oc-cnt">${cnt.map(([k, v]) => `<div class="${v ? '' : 'z'}"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+  <div class="oc-top">${top.length ? top.map(x => pcard(x, true)).join('') : '<div class="oc-empty w">신학부장 · 신학총무 · 신학서무를 추가하면 여기에 보여요</div>'}</div>
+  <div class="oc-stem"></div>
+  <div class="oc-cs">${cs.map(c => center(c, rest.filter(s => String(s['센터'] || '').trim() === c))).join('')}${noC.length ? center('센터 미정', noC) : ''}</div>
+  <div class="card mt oc-log"><div class="row" style="gap:10px;flex-wrap:wrap"><h3 style="margin:0">조직 변동 이력 <small>들어오고 나간 기록 · 변동일 최근순</small></h3><span class="sp"></span><div class="oc-kn">${OC_KINDS.map(([k, c]) => `<span class="k-${c}">${k} ${ocN(k)}</span>`).join('')}</div><button class="btn sm" onclick="orgChange()">＋ 변동 기록</button></div>
+    <div class="tw mt"><table><tr><th>변동일</th><th>구분</th><th>센터</th><th>이름</th><th>변동직책</th><th>사유</th><th class="hm">상세 사유</th><th class="c">처리</th></tr>
+    ${oc.map(r => `<tr><td>${esc(String(r['변동일']).slice(0, 10))}</td><td><span class="oc-k k-${(OC_KINDS.find(k => k[0] === r['구분']) || [])[1] || ''}">${esc(r['구분'])}</span></td><td>${esc(r['센터'] || '')}</td><td><b>${esc(r['이름'])}</b></td><td>${esc(r['변동직책'] || '')}</td><td>${esc(r['사유'] || '')}</td><td class="hm muted">${esc(r['상세사유'] || '')}</td><td class="c"><button class="btn sm d" onclick="orgChangeDel(${attr(r['변동ID'])})">삭제</button></td></tr>`).join('') || `<tr><td colspan="8"><div class="oc-empty">아직 변동 기록이 없어요. 사람 카드의 [🔀 조직 변동] 또는 위의 [＋ 변동 기록]으로 남겨요.</div></td></tr>`}</table></div></div>`;
+};
+/** 사람 카드 → 상세 (맛디아 상세창과 같은 구성) */
+function staffView(id) {
+  const s = DB.staff.find(x => sid(x) === id); if (!s) return;
+  const ro = ROLE.type === 'viewer', a = ageOf(s['생년월일']);
+  const rows = [['성별', s['성별']], ['생년월일', s['생년월일'] ? String(s['생년월일']).slice(0, 10) + (a !== '' ? ` <b>(만 ${a}세)</b>` : '') : ''], ['입교일', String(s['입교일'] || '').slice(0, 10)], ['사명 시작일', String(s['사명시작일'] || '').slice(0, 10)], ['부서 근무 시작일', String(s['시작일'] || '').slice(0, 10)]].filter(r => r[1]);
+  const hist = String(s['기수이력'] || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
+  closePv(); const o = document.createElement('div'); o.id = 'pv'; o.className = 'pv-bg'; o.onclick = e => { if (e.target === o) closePv(); };
+  o.innerHTML = `<div class="pv"><div class="pv-top">${pphoto(s, 130)}<div class="pv-i"><div class="pv-n">${esc(s['이름'])} <small>${esc(s['직분'] || '')}</small></div>
+      <div class="pv-t"><span class="oc-r on">${esc(roleText(s))}</span> 논산교회${s['센터'] ? ' · ' + esc(s['센터']) : ''}${s['상태'] && s['상태'] !== '활동' ? ` <span class="b warn">${esc(s['상태'])}</span>` : ''}</div>
+      <table class="pv-tb">${rows.map(r => `<tr><th>${r[0]}</th><td>${r[0] === '생년월일' ? r[1] : esc(r[1])}</td></tr>`).join('') || '<tr><td class="muted">상세 정보가 아직 없어요</td></tr>'}</table></div></div>
+    ${hist.length ? `<div class="pv-h"><b>기수 이력</b><ul>${hist.map(h => `<li>${esc(h)}</li>`).join('')}</ul></div>` : ''}
+    <div class="pv-ft">${ro ? '' : `<button class="btn sm" onclick="closePv();editStaff(${attr(id)})">✏️ 정보 수정</button><button class="btn sm" onclick="closePv();orgChange(${attr(id)})">🔀 조직 변동</button><button class="btn sm d" onclick="closePv();delStaff(${attr(id)})">🗑 삭제</button>`}<span class="sp"></span><span class="muted" style="font-size:12px">${esc(id)}</span><button class="btn sm" onclick="closePv()">닫기</button></div></div>`;
+  document.body.appendChild(o);
 }
-/* 끌어다 놓기 (마우스·터치 모두) */
-let OD = null, OD_END = 0;
-function orgClick(el) { if (Date.now() - OD_END < 350) return; const k = el.dataset.k; if (k.indexOf('g:') === 0) editGroup(k.slice(2)); else editStaff(k); }
-function orgClear() { document.querySelectorAll('.org .node.drop-in,.org .node.drop-l,.org .node.drop-r').forEach(n => n.classList.remove('drop-in', 'drop-l', 'drop-r')); const t = $('#orgTop'); if (t) t.classList.remove('on'); }
-function orgTarget(x, y) {
-  const el = document.elementFromPoint(x, y); if (!el) return null;
-  if (el.closest('#orgTop')) return { top: true };
-  const n = el.closest('.org .node[data-k]'); if (!n || n.dataset.k === OD.k || under(OD.M, n.dataset.k, OD.k)) return null;
-  const r = n.getBoundingClientRect(), f = (x - r.left) / r.width;
-  return { k: n.dataset.k, el: n, mode: f < .22 ? 'before' : f > .78 ? 'after' : 'in' };
+function closePv() { const o = $('#pv'); if (o) o.remove(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePv(); });
+/** 센터 추가 · 이름 바꾸기 */
+function editCenter(name) {
+  openDrawer(name ? `센터 · ${esc(name)}` : '새 센터', `<div class="form">${F('cname', '센터 이름', name || '', 'text', null, { ph: '예: 논산, 내동', full: true })}</div>
+    <p class="muted">${name ? '이름을 바꾸면 이 센터 사람들의 센터도 함께 바뀌어요. 사람이 없는 센터는 삭제할 수 있어요.' : '센터를 만든 뒤 [＋ 인원 추가]나 정보 수정에서 센터를 고르면 그 카드에 들어가요.'}</p>`,
+    `${name ? `<button class="btn d" onclick="delCenter(${attr(name)})">삭제</button>` : ''}<span class="sp"></span><button class="btn" onclick="closeDrawer()">취소</button><button class="btn p" onclick="saveCenter(${name ? attr(name) : 'false'},this)">저장</button>`);
 }
-document.addEventListener('pointerdown', e => {
-  const n = e.target.closest && e.target.closest('.org .node[data-k]'); if (!n || e.button > 0) return;
-  OD = { k: n.dataset.k, el: n, x: e.clientX, y: e.clientY, on: false, pid: e.pointerId };
-});
-document.addEventListener('pointermove', e => {
-  if (!OD || e.pointerId !== OD.pid) return;
-  if (!OD.on) {
-    if (Math.hypot(e.clientX - OD.x, e.clientY - OD.y) < 6) return;
-    OD.on = true; OD.M = orgModel(); OD.el.classList.add('dragging'); document.body.classList.add('orgdrag');
-    const g = document.createElement('div'); g.className = 'orgghost'; g.innerHTML = OD.el.innerHTML; document.body.appendChild(g); OD.g = g;
-  }
-  e.preventDefault();
-  OD.g.style.left = e.clientX + 'px'; OD.g.style.top = e.clientY + 'px';
-  const w = $('#orgWrap'); if (w) { const r = w.getBoundingClientRect(); if (e.clientX > r.right - 40) w.scrollLeft += 12; else if (e.clientX < r.left + 40) w.scrollLeft -= 12; }
-  orgClear(); const t = orgTarget(e.clientX, e.clientY); OD.t = t;
-  if (t && t.top) $('#orgTop').classList.add('on'); else if (t) t.el.classList.add(t.mode === 'in' ? 'drop-in' : t.mode === 'before' ? 'drop-l' : 'drop-r');
-}, { passive: false });
-function orgEnd(e) {
-  if (!OD) return; const d = OD; OD = null;
-  if (!d.on) return;
-  OD_END = Date.now(); d.el.classList.remove('dragging'); document.body.classList.remove('orgdrag'); if (d.g) d.g.remove(); orgClear();
-  if (e.type === 'pointerup' && d.t) orgMove(d.k, d.t);
-}
-document.addEventListener('pointerup', orgEnd); document.addEventListener('pointercancel', orgEnd);
-async function orgMove(k, t) {
-  const M = orgModel();
-  let parent = t.top ? '' : t.mode === 'in' ? t.k : M.par[t.k];
-  if (parent === 'g:edu?') parent = 'g:edu';
-  if (parent === k || (parent && under(M, parent, k))) return toast('자기 아래로는 옮길 수 없어요', true);
-  const sibs = M.kids(parent).filter(x => x !== k && x !== 'g:edu?');
-  let at = sibs.length;
-  if (!t.top && t.mode !== 'in') { at = sibs.indexOf(t.k); if (at < 0) at = sibs.length; else if (t.mode === 'after') at++; }
-  sibs.splice(at, 0, k);
-  const store = parent === '' ? '^' : parent;
-  const rows = [], groups = M.groups; let gChanged = false;
-  sibs.forEach((x, i) => {
-    if (M.gById[x]) { const g = groups.find(y => 'g:' + y.id === x); const np = x === k ? store : g.parent; if (g.order !== i + 1 || g.parent !== np) { g.order = i + 1; g.parent = np; gChanged = true; } return; }
-    const o = M.byId[x]; if (!o) return;
-    const np = x === k ? store : supOf(o); if (num(o['순서']) !== i + 1 || supOf(o) !== np) rows.push({ '고유번호': x, '상위자(고유번호)': np, '순서': i + 1 });
-  });
-  if (!rows.length && !gChanged) return;
-  const before = DB.staff.map(x => Object.assign({}, x)), beforeSet = JSON.stringify(DB.settings || {});
-  rows.forEach(r => Object.assign(DB.staff.find(x => sid(x) === r['고유번호']), r));
-  if (gChanged) DB.settings = Object.assign({}, DB.settings, { org: { groups } });
-  render();
+async function saveCenters(list) { const org = Object.assign({}, SET().org || {}, { centers: list }); await api('saveSettings', { settings: { org } }); DB.settings = Object.assign({}, DB.settings, { org }); }
+async function saveCenter(from, btn) {
+  const nm = String(vals()['cname'] || '').trim(); if (!nm) return toast('센터 이름을 입력하세요', true);
+  const cs = orgCenters(); if (nm !== from && cs.includes(nm)) return toast('이미 있는 센터예요', true);
+  busy(btn, true);
   try {
-    if (rows.length) await api('upsert', { table: 'staff', rows });
-    if (gChanged) await api('saveSettings', { settings: { org: { groups } } });
-    toast(`${M.label(k)} → ${t.top ? '맨 위로' : t.mode === 'in' ? M.label(t.k) + ' 아래로' : '자리 변경'}`); bgSync();
-  } catch (err) { DB.staff = before; DB.settings = JSON.parse(beforeSet); render(); toast(err.message, true); }
+    if (from) { const rows = DB.staff.filter(s => String(s['센터'] || '').trim() === from).map(s => ({ '고유번호': sid(s), '센터': nm })); if (rows.length) { const j = await api('upsert', { table: 'staff', rows }); applyRows('staff', j.rows); } }
+    await saveCenters(from ? cs.map(c => c === from ? nm : c) : cs.concat(nm));
+    toast(from ? '센터 이름을 바꿨어요' : '센터를 추가했어요'); closeDrawer(); render();
+  } catch (e) { toast(e.message, true); } finally { busy(btn, false); }
 }
-async function saveGroups(groups, msg) {
-  const old = JSON.stringify(DB.settings || {});
-  DB.settings = Object.assign({}, DB.settings, { org: { groups } }); render();
-  try { await api('saveSettings', { settings: { org: { groups } } }); if (msg) toast(msg); return true; }
-  catch (e) { DB.settings = JSON.parse(old); render(); toast(e.message, true); return false; }
+async function delCenter(name) {
+  if (DB.staff.some(s => s['상태'] !== '종료' && String(s['센터'] || '').trim() === name)) return toast('이 센터에 사람이 있어요. 먼저 다른 센터로 옮겨 주세요', true);
+  if (!(await ask('센터 삭제', `「${name}」 센터를 목록에서 지웁니다.`, '삭제', true))) return;
+  try { await saveCenters(orgCenters().filter(c => c !== name)); closeDrawer(); render(); toast('센터를 삭제했어요'); } catch (e) { toast(e.message, true); }
 }
-function editGroup(id) {
-  const g = id ? orgGroups().find(x => x.id === id) : { name: '' };
-  openDrawer(id ? `그룹 · ${esc(g.name)}` : '새 그룹', `<div class="form">${F('name', '그룹 이름', g.name, 'text', null, { ph: '예: 행정, 교육, 특별팀', full: true })}</div>
-    <p class="muted">${id ? '삭제하면 이 그룹에 있던 사람은 직책에 따라 자동 자리로 돌아가요.' : '만든 그룹은 신학부장 아래에 생겨요. 끌어서 원하는 곳에 놓고, 사람도 그룹 안으로 끌어 넣으세요.'}</p>`,
-    `${id ? `<button class="btn d" onclick="delGroup(${attr(id)})">삭제</button>` : ''}<span class="sp"></span><button class="btn" onclick="closeDrawer()">취소</button><button class="btn p" onclick="saveGroup(${id ? attr(id) : 'false'})">저장</button>`);
+/** 조직 변동 기록: 들어옴 · 센터 이동 · 면직 · 휴직 · 복직 · 나감 → 사람 정보(상태·센터)도 함께 바꿈 */
+function orgChange(id) {
+  const s = id ? DB.staff.find(x => sid(x) === id) : null;
+  openDrawer('조직 변동 기록' + (s ? `<small>${esc(s['이름'])}</small>` : ''), `<div class="form">
+    ${F('변동일', '변동일', todayStr(), 'date')}${F('구분', '구분', '', 'select', OC_KINDS.map(k => k[0]))}
+    <label class="fld"><span>사람</span><select data-k="고유번호"><option value="">선택</option>${DB.staff.slice().sort(stfOrd).map(x => `<option value="${esc(sid(x))}" ${sid(x) === id ? 'selected' : ''}>${esc(x['이름'] + ' · ' + mainRole(x) + (x['센터'] ? ' · ' + x['센터'] : '') + (x['상태'] && x['상태'] !== '활동' ? ' (' + x['상태'] + ')' : ''))}</option>`).join('')}</select></label>
+    ${F('센터', '센터 (센터 이동이면 옮겨 갈 센터)', s ? s['센터'] || '' : '', 'select', [''].concat(orgCenters()))}
+    ${F('변동직책', '변동 직책', s ? mainRole(s) : '', 'text', null, { ph: '예: 전도사 → 강사' })}${F('사유', '사유', '', 'text', null, { ph: '예: 개인 사정, 사명 이동' })}
+    ${F('상세사유', '상세 사유', '', 'area')}</div>
+    <p class="muted">면직·이동(-) → 상태 「종료」 · 휴직 → 「휴식」 · 복직·이동(+) → 「활동」 · 센터 이동 → 센터를 바꿔요. 새로 들어온 사람은 먼저 [＋ 인원 추가]로 등록하세요.</p>`,
+    `<span class="sp"></span><button class="btn" onclick="closeDrawer()">취소</button><button class="btn p" onclick="orgChangeSave(this)">기록</button>`);
 }
-async function saveGroup(id) {
-  const name = String(vals()['name'] || '').trim(); if (!name) return toast('그룹 이름을 입력하세요', true);
-  const gs = orgGroups();
-  if (id) gs.find(x => x.id === id).name = name;
-  else gs.push({ id: 'x' + Date.now().toString(36), name, parent: '', order: gs.length + 1 });
-  if (await saveGroups(gs, id ? '그룹 이름을 바꿨어요' : '그룹을 만들었어요')) closeDrawer();
+async function orgChangeSave(btn) {
+  const v = vals(), s = DB.staff.find(x => sid(x) === String(v['고유번호'] || ''));
+  if (!v['구분']) return toast('구분을 골라 주세요', true); if (!s) return toast('사람을 골라 주세요', true);
+  const k = (OC_KINDS.find(x => x[0] === v['구분']) || [])[1];
+  const up = { '고유번호': sid(s) };
+  if (k === 'out') up['상태'] = '종료'; else if (k === 'rest') up['상태'] = '휴식'; else if (k === 'back' || k === 'in') up['상태'] = '활동';
+  if (k === 'mv') { if (!v['센터'] || v['센터'] === s['센터']) return toast('옮겨 갈 센터를 골라 주세요', true); up['센터'] = v['센터']; }
+  const row = { '변동일': v['변동일'], '구분': v['구분'], '센터': v['센터'] || s['센터'] || '', '고유번호': sid(s), '이름': s['이름'], '변동직책': v['변동직책'] || mainRole(s), '사유': v['사유'] || '', '상세사유': v['상세사유'] || '', '기록자': (ME && ME.user && ME.user.name) || ROLE.name || '', '기록일시': todayStr() };
+  busy(btn, true);
+  try { const j = await api('upsert', { table: 'orgchg', rows: [row] }); applyRows('orgchg', j.rows); if (Object.keys(up).length > 1) { const j2 = await api('upsert', { table: 'staff', rows: [up] }); applyRows('staff', j2.rows); } toast(`${s['이름']} · ${v['구분']} 기록했어요`); bgSync(); closeDrawer(); render(); }
+  catch (e) { toast(e.message, true); } finally { busy(btn, false); }
 }
-async function delGroup(id) {
-  if (!(await ask('그룹 삭제', '그룹 안에 있던 사람·그룹은 자동 자리로 돌아갑니다.', '삭제', true))) return;
-  const gs = orgGroups().filter(x => x.id !== id).map(x => x.parent === 'g:' + id ? Object.assign(x, { parent: '' }) : x);
-  const rows = DB.staff.filter(s => supOf(s) === 'g:' + id).map(s => ({ '고유번호': sid(s), '상위자(고유번호)': '' }));
-  try { if (rows.length) { await api('upsert', { table: 'staff', rows }); rows.forEach(r => Object.assign(DB.staff.find(x => sid(x) === r['고유번호']), r)); } } catch (e) { return toast(e.message, true); }
-  if (await saveGroups(gs, '그룹을 삭제했어요')) closeDrawer();
-}
-async function orgReset() {
-  if (!(await ask('자동 배치로 되돌리기', '직접 옮긴 자리와 만든 그룹을 모두 지우고 직책대로 다시 배치합니다. 전도사의 담당 강사 팀도 초기화돼요.', '되돌리기', true))) return;
-  const rows = DB.staff.filter(s => supOf(s) || s['순서'] !== '').map(s => ({ '고유번호': sid(s), '상위자(고유번호)': '', '순서': '' }));
-  try { if (rows.length) await api('upsert', { table: 'staff', rows }); rows.forEach(r => Object.assign(DB.staff.find(x => sid(x) === r['고유번호']), r)); }
-  catch (e) { return toast(e.message, true); }
-  await saveGroups(GROUPS.map((x, i) => ({ id: x[0], name: x[1], parent: '', order: i + 1 })), '자동 배치로 되돌렸어요');
-}
+async function orgChangeDel(id) { if (await removeRec('orgchg', { '변동ID': id })) render(); }
 function editStaff(id) {
   const s = id ? DB.staff.find(x => sid(x) === id) : { '상태': '활동' };
-  openDrawer(id ? `${esc(s['이름'])}<small>${esc(id)}</small>` : '새 사명자', `<div class="ph-pick"><div id="phPrev">${avatar(s, 88)}</div><div><b>사진</b><div class="muted" style="font-size:12.5px">얼굴이 잘 보이는 사진 · 자동으로 작게 줄여서 저장돼요</div>
+  openDrawer(id ? `${esc(s['이름'])}<small>${esc(id)}</small>` : '인원 추가', `<div class="ph-pick"><div id="phPrev">${pphoto(s, 72)}</div><div><b>사진</b><div class="muted" style="font-size:12.5px">얼굴이 잘 보이는 사진 · 자동으로 작게 줄여서 저장돼요</div>
       <div class="row" style="gap:6px;margin-top:8px"><label class="btn sm">📷 사진 고르기<input type="file" accept="image/*" hidden onchange="staffPhotoPick(this.files[0])"></label><button type="button" class="btn sm" id="phDel" ${s['사진'] ? '' : 'hidden'} onclick="staffPhotoDel()">사진 빼기</button></div>
       <input type="hidden" data-k="사진" id="phVal" value="${esc(s['사진'] || '')}"></div></div><div class="form">
     ${F('이름', '이름', s['이름'])}${F('고유번호', '고유번호', id || '', 'text', null, { ph: '부서 자체 고유번호', hint: id ? '바꾸면 조직도 연결도 함께 바뀌어요' : '필수' })}
     <div class="fld full"><span>직책<em>여러 개 고르면 겸직 · 처음 고른 것이 주 직책</em></span><input type="hidden" data-k="직책" id="roleVal" value="${esc(rolesOf(s).join(', '))}">
-      <div class="chips" id="roleChips">${L('직책').concat(rolesOf(s).filter(r => !L('직책').includes(r))).map(r => `<button type="button" class="chip ${rolesOf(s).includes(r) ? 'on' : ''}" data-r="${esc(r)}" onclick="roleToggle(this)">${esc(r)}</button>`).join('')}</div>
+      <div class="chips" id="roleChips">${[...new Set(ORG_ROLES.concat(L('직책'), rolesOf(s)))].map(r => `<button type="button" class="chip ${rolesOf(s).includes(r) ? 'on' : ''}" data-r="${esc(r)}" onclick="roleToggle(this)">${esc(r)}</button>`).join('')}</div>
       <div class="muted" id="roleNow" style="margin-top:6px;font-size:12.5px"></div></div>
-    ${F('직분', '직분', s['직분'], 'select', L('직분'))}<div></div>
-    ${F('연락처', '연락처', s['연락처'], 'tel')}<div></div></div>${birthFields(s)}<div class="form">
-    ${F('소속팀', '소속팀', s['소속팀'])}${F('상태', '상태', s['상태'], 'select', L('사명자상태').length ? L('사명자상태') : ['활동', '휴식', '종료'])}${F('시작일', '사명 시작일', s['시작일'], 'date', null, { hint: careerOf(s) ? '경력 ' + careerOf(s) : '' })}<div></div>${F('비고', '메모', s['비고'], 'area')}</div>
-    ${id ? '' : '<p class="muted">저장하면 직책에 맞는 그룹에 자동으로 들어가요. 그 뒤 끌어서 원하는 자리에 놓으세요.</p>'}`,
+    ${F('직분', '직분', s['직분'], 'select', [...new Set(L('직분').concat(s['직분'] ? [s['직분']] : []))])}${F('성별', '성별', s['성별'], 'select', ['', '남', '여'])}
+    ${F('센터', '센터', s['센터'] || (id ? '' : orgCenters()[0]), 'select', [''].concat(orgCenters()))}${F('연락처', '연락처', s['연락처'], 'tel')}</div>${birthFields(s)}<div class="form">
+    ${F('입교일', '입교일', s['입교일'], 'date')}${F('사명시작일', '사명 시작일', s['사명시작일'], 'date', null, { hint: careerOf(s) ? '경력 ' + careerOf(s) : '' })}
+    ${F('시작일', '부서 근무 시작일', s['시작일'], 'date')}${F('상태', '상태', s['상태'], 'select', L('사명자상태').length ? L('사명자상태') : ['활동', '휴식', '종료'])}
+    ${F('기수이력', '기수 이력', s['기수이력'], 'area', null, { ph: '한 줄에 하나씩\n2025.06.29~2026.02.19 내동선교센터 강사\n2026.03.23~ 현재 논산선교센터 전도사', full: true })}
+    ${F('소속팀', '소속팀', s['소속팀'])}<div></div>${F('비고', '메모', s['비고'], 'area')}</div>
+    ${id ? '' : '<p class="muted">저장하면 직책과 센터에 맞는 자리(부장단 또는 센터 카드)에 자동으로 들어가요.</p>'}`,
     `${id ? `<button class="btn d" onclick="delStaff(${attr(id)})">삭제</button>` : ''}<span class="sp"></span><button class="btn" onclick="closeDrawer()">취소</button><button class="btn p" onclick="saveStaff(${id ? attr(id) : 'false'},this)">저장</button>`);
   roleNow();
 }
@@ -4277,14 +4352,13 @@ window.addEventListener('resize', () => { if (SHOW) SHOW.draw(); });
 /** 슬라이드를 원래 크기(1280×720)로 떼어 내 그림으로 만들기 */
 async function loadLib(src, test) { if (test()) return; await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error('도구를 불러오지 못했어요. 인터넷 연결을 확인하세요.')); document.head.appendChild(sc); }); }
 async function slideImages(scale) {
-  await loadLib('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js', () => window.html2canvas);
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
   const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-20000px;top:0;width:1280px'; document.body.appendChild(box);
   const out = [];
   try {
     for (const s of document.querySelectorAll('#deck .sld')) {
       const c = s.cloneNode(true); c.style.transform = 'none'; box.innerHTML = ''; box.appendChild(c);
-      const cv = await html2canvas(c, { scale: scale || 2, backgroundColor: '#ffffff', width: 1280, height: 720, windowWidth: 1400 });
+      const cv = await renderEl(c, { scale: scale || 2, bg: '#ffffff', width: 1280, height: 720 });
       out.push({ url: cv.toDataURL('image/png'), title: (s.querySelector('h2') || {}).innerText || '', msg: ((s.querySelector('.sl-m') || {}).innerText || '').replace(/^💡\s*/, '') });
     }
   } finally { box.remove(); }
@@ -5064,7 +5138,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-11e';
+const BUILD = '2026-12-11f';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
