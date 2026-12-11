@@ -2747,7 +2747,7 @@ async function saveStudent(btn) {
 }
 /** 유급: 다른 기수로 옮기기 (원래 기수 분모 −1 · 새 기수 분모 +1 · 출석 기록은 원래 기수에 그대로) */
 function transferSec(s) {
-  const id = s['수강생ID'], from = s['이전기수'] ? `<div class="tf-note in">🔀 <b>${esc(s['이전기수'])}</b>에서 유급해 온 수강생이에요 · 이 기수 최종 인원(분모)에 들어가요</div>` : '';
+  const id = s['수강생ID'], adm = !(ROLE.type === 'viewer' || isCo()), from = s['이전기수'] ? `<div class="tf-note in">🔀 <b>${esc(s['이전기수'])}</b>에서 유급해 온 수강생이에요 · 이 기수 최종 인원(분모)에 들어가요${adm && !String(s['비고'] || '').includes('에서 유급 (') ? `<span class="sp"></span><button class="btn sm" onclick="markCame(${attr(id)},'',this)">표시 지우기</button>` : ''}</div>` : '';
   if (s['유급일']) return `<div class="sec">유급</div>${from}<div class="tf-note">🔀 ${md(s['유급일'])} <b>${esc(s['유급기수'])}</b>(으)로 유급했어요 · 이 기수 분모에서 빠지고 ${esc(s['유급기수'])} 분모에 들어가요<span class="sp"></span><button class="btn sm" onclick="undoTransfer(${attr(id)},this)">유급 취소</button></div>`;
   if (ROLE.type === 'viewer' || isCo()) return from ? `<div class="sec">유급</div>${from}` : '';
   const cs = cohorts().filter(c => String(c['기수명']) !== String(s['기수명']) && c['상태'] !== '종강').map(c => String(c['기수명']));
@@ -2755,7 +2755,15 @@ function transferSec(s) {
     <details class="tf"><summary class="btn sm" style="list-style:none">🔀 다른 기수로 유급하기</summary><div class="mt">
       <div class="form"><label class="fld"><span>옮길 기수</span><select id="tfTo">${opts(cs, '', '기수 고르기')}</select></label><label class="fld"><span>유급일</span><input type="date" id="tfD" value="${todayStr()}"></label><label class="fld"><span>새 기수 담당전도사</span><input id="tfEv" value="${esc(s['담당전도사'] || '')}"></label></div>
       <p class="muted" style="font-size:12.5px;margin:8px 0">이 기수 출석 기록은 그대로 남고, 새 기수에 같은 사람이 센터 등록 상태 그대로 들어가요. 종강률 분모는 이 기수 −1 · 새 기수 +1 (탈락과 달라요).</p>
-      <button class="btn p sm" onclick="doTransfer(${attr(id)},this)">유급 처리</button></div></details>`;
+      <button class="btn p sm" onclick="doTransfer(${attr(id)},this)">유급 처리</button></div></details>${s['이전기수'] ? '' : `
+    <details class="tf mt"><summary class="btn sm" style="list-style:none">↩ 다른 기수에서 유급해 온 분이에요</summary><div class="mt">
+      <div class="form"><label class="fld"><span>원래 기수</span><select id="tfFrom">${opts(cohorts().map(c => String(c['기수명'])).filter(c => c !== String(s['기수명'])), '', '기수 고르기')}</select></label><label class="fld"><span>목록에 없으면 직접 입력</span><input id="tfFromT" placeholder="예: 논산 165기"></label></div>
+      <p class="muted" style="font-size:12.5px;margin:8px 0">센터 등록을 다른 기수에서 마치고 이 기수로 온 분이에요. 이 기수 종강률 분모 +1 (입고 인원에는 안 셈).</p>
+      <button class="btn p sm" onclick="markCame(${attr(id)},null,this)">유급해 온 분으로 표시</button></div></details>`}`;
+}
+async function markCame(id, val, btn) {
+  const from = val !== null ? val : ($('#tfFromT').value.trim() || $('#tfFrom').value); if (val === null && !from) return toast('원래 기수를 골라 주세요', true);
+  if (await save('student', [{ '수강생ID': id, '이전기수': from }], from ? from + '에서 유급해 온 분으로 표시했어요 · 분모 +1' : '표시를 지웠어요', btn)) { MEMO = {}; closeDrawer(); render(); }
 }
 async function doTransfer(id, btn) {
   const to = $('#tfTo').value, date = $('#tfD').value, ev = $('#tfEv').value.trim(); if (!to) return toast('옮길 기수를 골라 주세요', true);
@@ -3928,7 +3936,7 @@ function cohortNums(c) {
   const own = stu.filter(x => !x['이전기수']), reg = auto ? own.filter(x => x['센터등록일']).length : (m('등록수') || 0);
   // 최종 인원(종강률 분모) = 센터 등록 − 다른 기수로 유급 + 다른 기수에서 유급해 옴 (탈락은 분모에서 빼지 않음)
   const moved = auto ? own.filter(x => x['센터등록일'] && (x['유급일'] || (x['탈락일'] && /이동|유급|전출|이관/.test((x['탈락사유'] || '') + ' ' + (x['탈락사유 상세'] || ''))))).length : 0;
-  const came = auto ? stu.filter(x => x['이전기수'] && x['센터등록일']).length : 0;
+  const came = auto ? stu.filter(x => x['이전기수']).length : 0;   // 유급해 온 분은 이미 센터 등록한 분 (새 기수에 등록일이 비어 있어도 분모에 넣음)
   return { n, open: String(c['개강일'] || '').slice(0, 10), end: String(c['종강일(입교)'] || '').slice(0, 10), st: c['상태'] || '', auto,
     inN: auto ? Math.max(own.length, m('입고수') || 0) : (m('입고수') || 0), reg, mid: auto ? has('중등진급일') : (m('중등수') || 0), high: auto ? has('고등진급일') : (m('고등수') || 0),
     fin: auto ? has('입교일') : (m('입교수') || 0), final: m('최종인원') !== null ? m('최종인원') : reg - moved + came, ins: c['강사'] || '', ev: [c['전도사1'], c['전도사2']].filter(Boolean).join(' · ') };
@@ -4932,7 +4940,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-10e';
+const BUILD = '2026-12-11a';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
