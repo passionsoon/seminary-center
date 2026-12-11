@@ -716,6 +716,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#93c5fd!import
 .card.has-cap,.tw.has-cap{position:relative}
 @media (hover:none){.cap-tools{opacity:1;position:static;justify-content:flex-end;margin-top:10px}.tw>.cap-tools{position:sticky;left:0;padding:6px 8px;margin:0}}
 .capturing .cap-tools,.capturing .no-cap{display:none!important}
+.capturing .ph{flex-wrap:nowrap!important}.capturing .ph>.acts{flex-shrink:0!important}.capturing .ph>:first-child{min-width:0}
 .capturing .fx,.capturing .tabs,.capturing .chips{-webkit-mask-image:none!important;mask-image:none!important;overflow:visible!important}
 .ad-r span{white-space:nowrap}
 @media (max-width:760px){.ad-r{flex-wrap:wrap;gap:2px 8px;font-size:12.5px}.ad-r b{font-size:16px}.ad-kh b{font-size:13px}}
@@ -1068,18 +1069,20 @@ async function snapEl(el, name, btn) {
   const make = (async () => {
     document.body.classList.add('capturing');
     try {
-      // 옆으로 넘치는 표·히트맵도 잘리지 않게: 넘치는 만큼 잠시 넓혔다가 되돌림
-      const sc = [...el.querySelectorAll('*')].filter(x => x.scrollWidth > x.clientWidth + 2 && /auto|scroll|hidden/.test(getComputedStyle(x).overflowX) && !x.closest('.cap-tools'));
-      const extra = sc.reduce((m, x) => Math.max(m, x.scrollWidth - x.clientWidth), 0), st0 = [el.style.width, el.style.maxWidth];
-      const saved = sc.map(x => [x, x.style.overflow]); sc.forEach(x => x.style.overflow = 'visible');
-      if (extra) { el.style.maxWidth = 'none'; el.style.width = (el.offsetWidth + extra + 8) + 'px'; }
-      const bgc = getComputedStyle(document.body).backgroundColor, cardBg = getComputedStyle(el).backgroundColor;
+      const st0 = [el.style.width, el.style.maxWidth], bgc = getComputedStyle(document.body).backgroundColor, cardBg = getComputedStyle(el).backgroundColor;
       const bg = page ? (bgc && bgc !== 'rgba(0, 0, 0, 0)' ? bgc : '#f8f9fa') : (cardBg && cardBg !== 'rgba(0, 0, 0, 0)' ? cardBg : '#ffffff');
-      const pad0 = el.style.padding, bg0 = el.style.background; let stamp = null;
+      const pad0 = el.style.padding, bg0 = el.style.background; let stamp = null, saved = [];
       if (page) { el.style.padding = '28px'; el.style.background = bg; stamp = document.createElement('div'); stamp.className = 'cap-stamp'; stamp.textContent = '논산 신학부 운영센터 · ' + todayStr() + ' 기준'; el.appendChild(stamp); }
       restore = () => { saved.forEach(([x, o]) => x.style.overflow = o); el.style.width = st0[0]; el.style.maxWidth = st0[1]; if (page) { el.style.padding = pad0; el.style.background = bg0; if (stamp) stamp.remove(); } document.body.classList.remove('capturing'); };
-      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const w = Math.max(el.scrollWidth, el.offsetWidth), H = Math.max(el.scrollHeight, el.offsetHeight), r0 = el.getBoundingClientRect();
+      const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await frame();
+      // 옆으로 넘치는 표·히트맵도 잘리지 않게: 스크롤 칸은 펼치고, 화면 밖으로 삐져나간 만큼 전체 폭을 넓혀서 모든 내용이 같은 폭으로 다시 배치되게 (오른쪽이 비거나 버튼이 겹치지 않음)
+      const sc = [...el.querySelectorAll('*')].filter(x => x.scrollWidth > x.clientWidth + 2 && /auto|scroll|hidden/.test(getComputedStyle(x).overflowX) && !x.closest('.cap-tools'));
+      const extra = sc.reduce((m, x) => Math.max(m, x.scrollWidth - x.clientWidth), 0);
+      saved = sc.map(x => [x, x.style.overflow]); sc.forEach(x => x.style.overflow = 'visible');
+      if (extra) { el.style.maxWidth = 'none'; el.style.width = (el.offsetWidth + extra + 8) + 'px'; await frame(); }
+      for (let i = 0; i < 3 && el.scrollWidth > el.offsetWidth + 2; i++) { el.style.maxWidth = 'none'; el.style.width = (el.scrollWidth + 4) + 'px'; await frame(); }
+      const w = el.offsetWidth, H = Math.max(el.scrollHeight, el.offsetHeight), r0 = el.getBoundingClientRect();
       // 나눠 보내기용: 카드가 잘리지 않는 자리(맨 위 블록들 사이)
       const cuts = [...el.children].filter(c => !capSkip(c) && c.offsetHeight).map(c => Math.round(c.getBoundingClientRect().bottom - r0.top + (parseFloat(getComputedStyle(c).marginBottom) || 0) / 2));
       const cv = await renderEl(el, { scale: Math.max(2, Math.min(3, 2600 / Math.max(1, w))), bg, width: w });
@@ -5169,7 +5172,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-11g';
+const BUILD = '2026-12-11h';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
