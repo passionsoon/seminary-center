@@ -137,6 +137,7 @@ function doGet() { return out_({ ok: true, service: '신학부 데이터센터 A
 async function doPost(e) {
   SS_ = null; TZ_ = null; SH_ = {}; forget_(); LAYOUT_ = {}; T0_ = Date.now(); TM_ = [];   // 요청마다 새로
   if (e && e.parameter && e.parameter.tg) return (await tgHook_(e));   // 텔레그램 웹훅 (버튼을 누르면 바로 처리)
+  if (PropertiesService.getScriptProperties().getProperty('CF_LIVE')) return out_({ ok: false, error: '서버를 새 곳(Cloudflare)으로 옮겼어요. 페이지를 새로고침해 주세요.' });   // 옛 주소로 저장되는 것 막기 (되돌리려면 CF_LIVE 삭제)
   let req = {};
   try { req = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
   catch (err) { return out_({ ok: false, error: '잘못된 요청 형식' }); }
@@ -336,6 +337,16 @@ const ACTIONS = {
     const old = upsertMany_('student', [{ '수강생ID': s['수강생ID'], '기수명': s['기수명'], '유급일': d, '유급기수': to }])[0];
     try { (await attReportsRefresh_(String(s['기수명']))); } catch (e) { }
     return { rows: [old, nw] };
+  })),
+  /** 결석보고서 면제: 결석은 맞지만 보고서를 쓰지 않아도 되는 경우 (사유만 남김) · on:false 면 다시 「미작성」 */
+  absExempt: async req => (await withLock_(async () => {
+    const id = String(req.id || ''), cur = readTable_('absrep').find(r => String(r['보고ID']) === id); if (!cur) throw new Error('결석보고서를 찾지 못했어요.');
+    const on = req.on !== false, why = String(req.reason || '').trim(); if (on && !why) throw new Error('면제 사유를 골라 주세요.');
+    const row = on ? { '보고ID': id, '상태': '면제', '결석사유': why, '작성자': String(req._editor || '사이트'), '작성일시': fmt_(new Date(), 'yyyy-MM-dd HH:mm') } : { '보고ID': id, '상태': '미작성', '결석사유': '', '작성자': '', '작성일시': '' };
+    const out = upsertMany_('absrep', [row]);
+    if (on) { try { const P = PropertiesService.getScriptProperties(), m = JSON.parse(P.getProperty('ABSMSG_' + id) || 'null'); if (m) { (await tgEdit_(m.chat, m.mid, '🆗 <b>' + cur['이름'] + '</b> 결석보고서 면제 · ' + md_(String(cur['날짜']).slice(0, 10)) + '\n사유 ' + why, [])); P.deleteProperty('ABSMSG_' + id); } } catch (e) { } }
+    try { (await attReport_(String(cur['기수명']), String(cur['날짜']).slice(0, 10), '', '', true)); } catch (e) { }
+    bumpCache_(); return { rows: out };
   })),
   /** 유급 취소: 새 기수에 넣은 기록은 휴지통으로, 원래 기록의 유급 표시는 지움 */
   transferUndo: async req => (await withLock_(async () => {
@@ -927,9 +938,10 @@ function removeRow_(t, keyValues) {
 /** 출석 저장: 출석부(개인) + 출석(회차 집계) + 진도(완료 표시) + 개인 출석률 */
 function saveAttendance_(req) {
   const r = saveSessions_(String(req.cohort), [{ session: req.session, date: req.date, course: req.course, content: req.content, records: req.records }], req._editor);
-  return { summary: r.summaries[0], rates: r.rates, renumbered: r.renumbered, moved: r.moved };
+  return { summary: r.summaries[0], rates: r.rates, renumbered: r.renumbered, moved: r.moved, late: r.late };
 }
 
+const MK48_FROM_ = '2026-12-11';   // 보강 48시간 규칙을 적용하는 첫 수업일
 /** 여러 회차를 한 번에 저장 (과거 자료 가져오기에도 사용) */
 function saveSessions_(c, sessions, editor) {
   if (!c) throw new Error('기수를 선택하세요.');
@@ -947,6 +959,14 @@ function saveSessions_(c, sessions, editor) {
   });
   // 쓰기 전에 필요한 표를 모두 읽어 둠 (쓴 뒤에 읽으면 시트 재계산을 기다리느라 느림)
   const before = readTable_('attend').filter(r => String(r['기수명']) === c);
+  // 보강은 결석한 수업 뒤 48시간(수업일 +2일) 안에 해야 인정 · 그 뒤에 보강하면 결석 그대로 (2026-12-11 수업부터)
+  const late = [], prevBy = {}; before.forEach(r => prevBy[String(r['기록ID'])] = r);
+  recs.forEach(o => {
+    const d = String(o['날짜']).slice(0, 10); if (o['출석'] !== '보강' || !d || d < MK48_FROM_) return;
+    const p = prevBy[o['기록ID']] || {}, mk = String(o['보강일'] || '').slice(0, 10) || (p['출석'] === '보강' ? String(p['보강일'] || '').slice(0, 10) : '') || now.slice(0, 10);
+    o['보강일'] = mk;
+    if (mk > addDays_(d, 2)) { late.push({ id: String(o['수강생ID']), name: o['이름'], mk: mk }); o['출석'] = '결석'; o['보강일'] = ''; o['비고'] = (String(o['비고'] !== undefined ? o['비고'] : p['비고'] || '').replace(/ ?· ?보강 \S+ \(48시간 지남 → 결석\)/g, '') + ' · 보강 ' + mk + ' (48시간 지남 → 결석)').replace(/^ · /, ''); }
+  });
   const existingSess = {}; readTable_('session').filter(r => String(r['기수명']) === c).forEach(r => existingSess[Number(r['회차'])] = r);
   ['summary', 'student'].forEach(raw_);
   if (recs.length) upsertMany_('attend', recs);
@@ -968,7 +988,7 @@ function saveSessions_(c, sessions, editor) {
   const rates = recomputeRates_(c, all);
   const isNew = sessions.some(ss => !existingSess[Number(ss.session)]);
   const renumbered = isNew ? renumberSessions_(c) : 0;   // 새 수업이 생기면 날짜 순(개강 전이면 사전 수업)으로 다시 매김
-  return { renumbered: renumbered, moved: renumbered ? RENUM_[c] : null, summaries: sums.map(x => ({ roster: x['재적인원'], real: x['실시간출석'], makeup: x['보강출석'], absent: x['재적인원'] - x['실시간출석'] - x['보강출석'] })), rates: rates };
+  return { late: late, renumbered: renumbered, moved: renumbered ? RENUM_[c] : null, summaries: sums.map(x => ({ roster: x['재적인원'], real: x['실시간출석'], makeup: x['보강출석'], absent: x['재적인원'] - x['실시간출석'] - x['보강출석'] })), rates: rates };
 }
 
 /** 개인 누적 출석률 (실시간+보강) / 기록된 회차 */
@@ -1463,7 +1483,8 @@ async function shPersist_(o, k, ids, by, from, chat, thread) {
     if (o.t === 'att') {
       const recs = ids.map(id => { const s = stu(id); return s && S.m[id] ? { studentId: id, name: s['이름'], status: S.m[id] } : null; }).filter(Boolean);
       if (recs.length) {
-        saveSessions_(o.c, [{ session: sessionFor_(o.c, o.d), date: o.d, course: '', content: '', records: recs }], by + ' (텔레그램)');
+        const sv = saveSessions_(o.c, [{ session: sessionFor_(o.c, o.d), date: o.d, course: '', content: '', records: recs }], by + ' (텔레그램)');
+        if (sv.late && sv.late.length) { sv.late.forEach(x => { S.m[x.id] = '결석'; const rc = recs.find(q => q.studentId === x.id); if (rc) rc.status = '결석'; }); shSave_(k, S); try { (await tgSayT_(chat, thread, '⏰ ' + sv.late.map(x => '<b>' + x.name + '</b>').join(' · ') + ' — 결석한 ' + md_(o.d) + ' 수업 뒤 48시간이 지나 보강으로 인정되지 않아요 (결석 유지)')); } catch (e) { } }
         (await __forEach(recs, async rc => { const s0 = stu(rc.studentId), p = (await absMark_(o.c, o.d, s0, rc.status)); if (p) { (await absPrompt_(chat, thread, o.c, o.d, s0, p)); try { (await absRiskDM_(o.c, s0)); } catch (e) { } } }));
       }
       done = !S.ros.some(r => !S.m[r[0]]);
@@ -1494,13 +1515,14 @@ async function attReport_(c, d, chat, thread, editOnly) {
     const den = xs.length + drp.filter(s => banOf_(s) === b).length, ok = xs.filter(r => S.m[r[0]] === '실시간' || S.m[r[0]] === '보강').length;
     return '<b>' + b + '</b> · 출석 ' + ok + '/' + den + '명' + (den ? ' <b>' + Math.round(ok / den * 100) + '%</b>' : '') + '\n' + ORD.map(st => { const ys = xs.filter(r => (S.m[r[0]] || '') === st); return ys.length ? IC[st] + ' ' + ys.map(r => r[1]).join(' · ') : ''; }).filter(Boolean).join('\n'); }).join('\n┈┈┈┈┈┈┈┈┈┈┈┈\n');
   const dropTxt = drp.length ? '\n\n<b>🚫 탈락</b> (' + drp.length + ') — 결석보고서 없이 누적\n' + drp.map(s => s['이름'] + ' ' + md_(String(s['탈락일']).slice(0, 10))).join(' · ') : '';
-  const absR = S.ros.filter(r => S.m[r[0]] === '결석' && !dropAll[r[0]]), okN = absR.filter(r => (ab[r[0]] || {})['상태'] === '작성 완료').length;
-  const absTxt = absR.map(r => { const a = ab[r[0]] || {}, ok = a['상태'] === '작성 완료', why = a['결석사유'] || (pc[r[0]] || {})['사유'] || '';
+  const abDone = a => a && (a['상태'] === '작성 완료' || a['상태'] === '면제');   // 면제 = 결석보고서를 쓰지 않아도 되는 결석 (사유만 남김)
+  const absR = S.ros.filter(r => S.m[r[0]] === '결석' && !dropAll[r[0]]), okN = absR.filter(r => abDone(ab[r[0]])).length;
+  const absTxt = absR.map(r => { const a = ab[r[0]] || {}; if (a['상태'] === '면제') return '🆗 ' + r[1] + ' — 보고서 면제' + (a['결석사유'] ? ' (' + a['결석사유'] + ')' : ''); const ok = a['상태'] === '작성 완료', why = a['결석사유'] || (pc[r[0]] || {})['사유'] || '';
     return (ok ? '✅ ' : '✍ ') + r[1] + ' — ' + (ok ? (why || '사유 없음') + (a['선보강'] === '진행함' ? ' · 선보강 완료' : a['보강일시'] ? ' · 보강 ' + String(a['보강일시']).slice(5, 16).replace('-', '/') : ' · 보강 미정') : '미제출' + (why ? ' (' + why + ')' : '') + ' · 담당 ' + (r[3] || '미정')); }).join('\n');
   const bar = attBar_([[live + mk, '🟩'], [ab0, '🟥'], [none, '⬜'], [drp.length, '⬛']], n);
   const text = '📊 <b>' + c + ' · ' + md_(d) + ' 출석 보고</b>\n' + bar + '\n재적 ' + n + '명' + (drp.length ? '(탈락 ' + drp.length + ' 포함)' : '') + ' · 출석 ' + (live + mk) + '명 (' + Math.round((live + mk) / n * 100) + '%)\n' + sum +
     '\n\n' + banTxt + dropTxt + (absR.length ? '\n\n<b>결석보고서</b> ' + okN + '/' + absR.length + ' 제출\n' + absTxt : '') + '\n\n🕘 ' + fmt_(new Date(), 'HH:mm') + ' 기준';
-  const kb = absR.filter(r => (ab[r[0]] || {})['상태'] !== '작성 완료').map(r => [{ text: '✍ ' + r[1] + ' 결석보고서 쓰기 · ' + (r[3] || '담당 미정'), url: absFormUrl_(c, d, r[0]) }]);
+  const kb = absR.filter(r => !abDone(ab[r[0]])).map(r => [{ text: '✍ ' + r[1] + ' 결석보고서 쓰기 · ' + (r[3] || '담당 미정'), url: absFormUrl_(c, d, r[0]) }]);
   kb.push([{ text: '✏ 출석 수정', callback_data: 'e:' + k }, { text: '📂 결석보고서 전체', url: SITE_ + '#absrep' }]);
   if (old) { const r = (await tgEdit_(old.chat, old.mid, text, kb)); if (r && (r.ok || /not modified/.test(r.description || ''))) return r; }
   if (editOnly) return null;
@@ -1706,7 +1728,7 @@ async function absMark_(c, d, s, status) {
     if (p['사유']) { row['결석사유'] = p['사유']; row['연락한사람'] = p['확인자'] || ''; }
     upsertMany_('absrep', [row]); return p;
   }
-  if (cur && cur['상태'] === '미작성') removeRow_('absrep', { '보고ID': id });
+  if (cur && (cur['상태'] === '미작성' || cur['상태'] === '면제')) removeRow_('absrep', { '보고ID': id });
   else if (cur && cur['상태'] === '작성 완료') upsertMany_('absrep', [{ '보고ID': id, '상태': '출석으로 바뀜' }]);
   (await absPromptDrop_(id));
   return null;
@@ -2207,6 +2229,68 @@ function cached_(name, fresh, build) {
 
 function out_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ═════════ Cloudflare 이전 (1회용) ═════════ */
+const CF_URL_ = 'https://seminary-center.promisingchoi.workers.dev/';
+function cfDump_(extraProps) {
+  const ss = ss_(), sheets = ss.getSheets().map(sh => {
+    const r = sh.getLastRow(), c = sh.getLastColumn();
+    const values = r && c ? sh.getRange(1, 1, r, c).getValues().map(row => row.map(v => (v instanceof Date ? { $d: v.getTime() } : v))) : [];
+    return { name: sh.getName(), nrows: sh.getMaxRows(), ncols: sh.getMaxColumns(), values: values };
+  });
+  const props = Object.assign(PropertiesService.getScriptProperties().getProperties(), extraProps || {});
+  const ids = {}; try { readTable_('sfin').forEach(r => { const id = String(r['증빙'] || ''); if (id) ids[id] = 1; }); } catch (e) { }
+  const files = Object.keys(ids).map(id => { try { const f = DriveApp.getFileById(id), b = f.getBlob(); return { id: id, name: f.getName(), type: b.getContentType(), folder: '신학부 재정 증빙', created: f.getDateCreated().getTime(), data: Utilities.base64Encode(b.getBytes()) }; } catch (e) { return null; } }).filter(Boolean);
+  return { sheets: sheets, props: props, files: files };
+}
+async function cfMigrate() {
+  const P = PropertiesService.getScriptProperties();
+  const sec = Utilities.getUuid().replace(/-/g, ''), key = P.getProperty('CF_BACKUP_KEY') || Utilities.getUuid().replace(/-/g, '');
+  P.setProperty('CF_BACKUP_KEY', key);
+  const today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  const dump = cfDump_({ TG_HOOK: sec, CF_BACKUP_KEY: key, CF_DAILY: today, LAST_DAILY: P.getProperty('LAST_DAILY') || today });
+  const res = (await UrlFetchApp.fetch(CF_URL_ + '__import', { method: 'post', contentType: 'application/json', payload: JSON.stringify(dump), muteHttpExceptions: true }));
+  const out = res.getContentText(); Logger.log('import: ' + res.getResponseCode() + ' ' + out + ' sheets=' + dump.sheets.length + ' files=' + dump.files.length);
+  if (out.indexOf('"ok":true') < 0) throw new Error('import 실패: ' + out);
+  ScriptApp.getProjectTriggers().filter(t => ['dailyJob', 'tgPoll'].indexOf(t.getHandlerFunction()) >= 0).forEach(t => ScriptApp.deleteTrigger(t));
+  const w = (await tgApi_('setWebhook', { url: CF_URL_ + '?tg=' + sec, allowed_updates: ['message', 'edited_message', 'callback_query'], max_connections: 8 }));
+  Logger.log('webhook: ' + JSON.stringify(w));
+  P.setProperty('CF_LIVE', '1');
+  return 'done';
+}
+/** 매일 새벽: Cloudflare 데이터를 구글 시트에 백업 (수식 있는 시트는 건드리지 않음) */
+async function cfBackupPull() {
+  const key = PropertiesService.getScriptProperties().getProperty('CF_BACKUP_KEY'); if (!key) return;
+  const res = (await UrlFetchApp.fetch(CF_URL_ + '__export?key=' + key, { muteHttpExceptions: true }));
+  if (res.getResponseCode() !== 200) throw new Error('백업 실패 ' + res.getResponseCode());
+  const dump = JSON.parse(res.getContentText()), ss = ss_(); let n = 0;
+  dump.sheets.forEach(s => {
+    if (!s.values.length) return;
+    let sh = ss.getSheetByName(s.name); if (!sh) sh = ss.insertSheet(s.name);
+    const r = sh.getLastRow(), c = sh.getLastColumn();
+    if (r && c && sh.getRange(1, 1, r, c).getFormulas().some(row => row.some(f => f))) return;   // 수식 시트는 그대로
+    const w = s.values.reduce((m, row) => Math.max(m, row.length), 1);
+    const vals = s.values.map(row => { const o = row.map(v => (v && typeof v === 'object' && '$d' in v ? new Date(v.$d) : v)); while (o.length < w) o.push(''); return o; });
+    if (sh.getMaxRows() < vals.length) sh.insertRowsAfter(sh.getMaxRows(), vals.length - sh.getMaxRows());
+    if (sh.getMaxColumns() < w) sh.insertColumnsAfter(sh.getMaxColumns(), w - sh.getMaxColumns());
+    sh.getRange(1, 1, Math.max(r, vals.length), Math.max(c, w)).clearContent();
+    sh.getRange(1, 1, vals.length, w).setValues(vals); n++;
+  });
+  PropertiesService.getScriptProperties().setProperty('CF_LAST_BACKUP', new Date().toISOString() + ' ' + n);
+  return n;
+}
+function cfBackupInstall() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'cfBackupPull').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('cfBackupPull').timeBased().everyDays(1).atHour(3).nearMinute(17).create();
+  return 'ok';
+}
+/** 미리 시험: 같은 데이터를 시험용(staging)에 넣어 봄 (실제 운영엔 영향 없음) */
+async function cfStage() {
+  const dump = cfDump_({ CF_DAILY: '9999-12-31' });
+  delete dump.props.TG_HOOK;
+  const res = (await UrlFetchApp.fetch(CF_URL_ + '__import?db=staging&force=1', { method: 'post', contentType: 'application/json', payload: JSON.stringify(dump), muteHttpExceptions: true }));
+  Logger.log('stage: ' + res.getResponseCode() + ' ' + res.getContentText() + ' bytes=' + JSON.stringify(dump).length);
 }
 
 return { doPost, doGet, dailyJob, tgPoll, setup, settings_, bumpCache_, cacheGen_, healthCheck_ };
