@@ -3349,8 +3349,9 @@ const regSes = c => regRule(String(c['기수명'])) === 'month' ? 12 : 6;   // �
 function sesFlow(c) {
   const n = String(c['기수명']), x = cohortNums(c), den = x.inN || num(c['(수동)수강접수']), h = HIST()[n];
   const ss = summaryOf(n).filter(s => num(s['회차']) >= 1 && num(s['회차']) <= 1000);
-  if (ss.length && den) return ss.map(s => { const a = num(s['실시간출석']) + num(s['보강출석']); return { v: a / den, a, b: den }; });
-  return h && h.s ? h.s.map(v => v === null || v === '' ? null : { v: num(v) / 100 }) : [];
+  const own = ss.length && den ? ss.map(s => { const a = num(s['실시간출석']) + num(s['보강출석']); return { v: a / den, a, b: den }; }) : [];
+  const hs = h && h.s ? h.s.map(v => v === null || v === '' ? null : den ? { v: num(v) / 100, a: Math.round(num(v) / 100 * den), b: den } : { v: num(v) / 100 }) : [];
+  return Array.from({ length: Math.max(own.length, hs.length) }, (_, i) => hs[i] || own[i] || null);   // 지파 대시보드 기록이 있으면 그 값(등록 전 수강신청 인원까지 센 원본 출석부) · 없으면 운영센터 기록
 }
 /** 등록 후 주차별: 그 주 수업에 모두 실시간 출석한 사람 ÷ 그 주 수강생 (탈락해도 분모에 남음 · 늦게 들어온 사람은 들어온 주부터) */
 function weekFlow(c) {
@@ -5017,7 +5018,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-11c';
+const BUILD = '2026-12-11d';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
