@@ -886,15 +886,15 @@ html.dark body{background:var(--bg)}html.dark .card,html.dark .tw{border-color:#
 .fl-hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:6px 0 16px}
 .fl-h{border-radius:16px;padding:14px 16px;color:#fff;box-shadow:0 6px 16px -10px rgba(20,40,80,.5)}
 .fl-h span{display:block;font-size:13px;font-weight:700;opacity:.92}.fl-h b{display:block;font-size:38px;font-weight:900;letter-spacing:-.03em;line-height:1.15;margin:2px 0}.fl-h small{font-size:12.5px;opacity:.9}
-.fl-h.a{background:linear-gradient(135deg,#2b6cb8,#3f8ee0)}.fl-h.b{background:linear-gradient(135deg,#1f7a55,#35a273)}.fl-h.c{background:linear-gradient(135deg,#c0631d,#e8913f)}
-.fl-g{display:grid;grid-template-columns:1fr 1fr;gap:18px}.fl-g h4{margin:0 0 8px;font-size:15.5px;color:#1e293b}.fl-g h4 small{display:block;font-size:12px;font-weight:500;color:var(--sub);margin-top:2px}
+.fl-h{display:block;text-align:left}.fl-h.t1{background:linear-gradient(135deg,#2b6cb8,#3f8ee0)}.fl-h.t2{background:linear-gradient(135deg,#1f7a55,#35a273)}.fl-h.t3{background:linear-gradient(135deg,#c0631d,#e8913f)}
+.fl-g{display:grid;grid-template-columns:1fr;gap:20px}.fl-g>div:last-child .tw{max-width:720px}.fl-g h4{margin:0 0 8px;font-size:15.5px;color:#1e293b}.fl-g h4 small{display:block;font-size:12px;font-weight:500;color:var(--sub);margin-top:2px}
 .fl-t{width:100%;border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums}
 .fl-t th{font-size:12.5px;color:#475569;font-weight:700;padding:4px 6px;text-align:center;white-space:nowrap}.fl-t th em{display:block;font-style:normal;font-size:10.5px;color:#c0631d}
 .fl-t th.fl-n{text-align:left;font-size:13.5px;color:#0f172a}.fl-t th.fl-n a{color:inherit}.fl-t th.fl-n .b{font-size:10.5px;padding:1px 6px}
 .fl-t td{text-align:center;border-radius:8px;padding:7px 4px;min-width:58px}.fl-t td b{display:block;font-size:15.5px;font-weight:800}.fl-t td small{display:block;font-size:11px;opacity:.85}
 .fl-t td.fl-na{background:#f1f5f9;color:#b6c2d1}.fl-t .fl-star{outline:2.5px solid #e0782e;outline-offset:-2px}
 .fl-t td.fl-d{font-weight:800;font-size:13px;background:none;min-width:64px}.fl-t td.fl-d.up{color:#1f7a55}.fl-t td.fl-d.dn{color:#d14b4b}
-.fl-t tr.fl-avg th{color:#173a6b}.fl-t tr.fl-avg td{box-shadow:inset 0 0 0 2px rgba(23,58,107,.25)}
+.fl-t tr.fl-avg th{color:#173a6b}.fl-t tr.fl-avg td:not(.fl-d){box-shadow:inset 0 0 0 2px rgba(23,58,107,.25)}.fl-t th.fl-sh{color:#c0631d}.fl-t td{min-width:52px}
 @media (max-width:900px){.fl-g{grid-template-columns:1fr}.fl-h b{font-size:30px}.fl-t td{min-width:46px}.fl-t td b{font-size:13.5px}}
 </style>
 </head>
@@ -3344,11 +3344,12 @@ function endMonthCard() {
 
 /* ═════════ 핵심 출석 흐름: 개강 후 1~6회 · 등록 후 1~4주차 (지파 대시보드와 같은 기준 · 지난 기수는 지파 기록) ═════════ */
 const HIST = () => KPI().hist || {};
-/** 개강 후 회차별: 당일(실시간) 출석 ÷ 수강신청 */
+/** 개강 후 회차별: 그 회차 출석(실시간+보강) ÷ 수강신청 — 지파 대시보드와 같은 기준 */
+const regSes = c => regRule(String(c['기수명'])) === 'month' ? 12 : 6;   // 센터 등록 판정 회차: 12/28 개강(논산 167기)부터 6회 · 그 전 기수는 12회(개강 1개월)
 function sesFlow(c) {
   const n = String(c['기수명']), x = cohortNums(c), den = x.inN || num(c['(수동)수강접수']), h = HIST()[n];
   const ss = summaryOf(n).filter(s => num(s['회차']) >= 1 && num(s['회차']) <= 1000);
-  if (ss.length && den) return ss.map(s => ({ v: num(s['실시간출석']) / den, a: num(s['실시간출석']), b: den }));
+  if (ss.length && den) return ss.map(s => { const a = num(s['실시간출석']) + num(s['보강출석']); return { v: a / den, a, b: den }; });
   return h && h.s ? h.s.map(v => v === null || v === '' ? null : { v: num(v) / 100 }) : [];
 }
 /** 등록 후 주차별: 그 주 수업에 모두 실시간 출석한 사람 ÷ 그 주 수강생 (탈락해도 분모에 남음 · 늦게 들어온 사람은 들어온 주부터) */
@@ -3375,7 +3376,7 @@ const flowAvg = (rows, i) => { const xs = rows.map(r => r[i]).filter(Boolean); r
 /** 두 지표 카드 (list = 보여 줄 기수 · one = 기수 한 개 화면) */
 function flowSection(list, one) {
   const cs = (list || cohorts()).slice().sort((a, b) => String(b['개강일'] || '').localeCompare(String(a['개강일'] || '')));
-  const S = cs.map(c => ({ c, s: sesFlow(c).slice(0, 6), w: weekFlow(c).slice(0, 4) }));
+  const S = cs.map(c => ({ c, rs: regSes(c), s: sesFlow(c).slice(0, 12), w: weekFlow(c).slice(0, 4) }));
   const sr = S.filter(o => o.s.some(Boolean)), wr = S.filter(o => o.w.some(Boolean));
   if (!sr.length && !wr.length) return one ? '' : `<div class="card mt fl-card"><h3>📈 핵심 출석 흐름</h3><p class="muted">출석이 올라오면 개강 후 1~6회 · 등록 후 1~4주차 출석률이 여기에 쌓여요.</p></div>`;
   const lab = o => `<th class="fl-n"><a href="#cohort/${encodeURIComponent(o.c['기수명'])}">${esc(o.c['기수명'])}</a>${o.c['상태'] === '진행중' ? ' <span class="b blue">진행</span>' : ''}${(o.c['과정구분'] || '') === '비정규' ? ' <span class="b">비정규</span>' : ''}</th>`;
@@ -3384,20 +3385,20 @@ function flowSection(list, one) {
   const pad = (a, n) => Array.from({ length: n }, (_, i) => a[i] || null);
   let hero;
   if (one) {
-    const o = S[0], s6 = o.s[5], sl = lastOf(o.s), w4 = o.w[3], wl = lastOf(o.w);
-    hero = `<div class="fl-hero"><div class="fl-h a"><span>개강 후 6회 출석률</span><b>${s6 ? pct(s6.v) : sl ? pct(sl.v) : '–'}</b><small>${s6 ? (s6.b ? s6.a + ' / ' + s6.b + '명 · ' : '') + '등록 판정 회차' : sl ? o.s.filter(Boolean).length + '회까지 진행' : '출석 기록 없음'}</small></div>
-      <div class="fl-h b"><span>등록 후 4주차 출석률</span><b>${w4 ? pct(w4.v) : wl ? pct(wl.v) : '–'}</b><small>${w4 ? (w4.b ? w4.a + ' / ' + w4.b + '명 · ' : '') + '그 주 수업 모두 실시간' : wl ? o.w.filter(Boolean).length + '주차까지' : String(o.c['센터등록일'] || '') ? '등록 후 출석 기록 없음' : '센터 등록 전'}</small></div></div>`;
+    const o = S[0], s6 = o.s[o.rs - 1], sl = lastOf(o.s), w4 = o.w[3], wl = lastOf(o.w);
+    hero = `<div class="fl-hero"><div class="fl-h t1"><span>개강 후 ${o.rs}회 출석률 (센터 등록 판정)</span><b>${s6 ? pct(s6.v) : sl ? pct(sl.v) : '–'}</b><small>${s6 ? (s6.b ? s6.a + ' / ' + s6.b + '명 · ' : '') + (o.rs === 12 ? '개강 1개월 기준' : '6회 기준') : sl ? o.s.filter(Boolean).length + '회까지 진행 · 판정 ' + o.rs + '회' : '출석 기록 없음'}</small></div>
+      <div class="fl-h t2"><span>등록 후 4주차 출석률</span><b>${w4 ? pct(w4.v) : wl ? pct(wl.v) : '–'}</b><small>${w4 ? (w4.b ? w4.a + ' / ' + w4.b + '명 · ' : '') + '그 주 수업 모두 실시간' : wl ? o.w.filter(Boolean).length + '주차까지' : String(o.c['센터등록일'] || '') ? '등록 후 출석 기록 없음' : '센터 등록 전'}</small></div></div>`;
   } else {
-    const a6 = flowAvg(sr.filter(o => (o.c['과정구분'] || '정규') !== '비정규').map(o => pad(o.s, 6)), 5), a4 = flowAvg(wr.map(o => pad(o.w, 4)), 3), lv = live.map(o => lastOf(o.s)).filter(Boolean);
-    hero = `<div class="fl-hero"><div class="fl-h a"><span>정규 기수 평균 · 개강 후 6회</span><b>${a6 ? pct(a6.v) : '–'}</b><small>등록 판정 회차 · 당일 출석 ÷ 수강신청</small></div>
-      <div class="fl-h b"><span>평균 · 등록 후 4주차</span><b>${a4 ? pct(a4.v) : '–'}</b><small>그 주 수업 모두 실시간 출석 ÷ 수강생</small></div>
-      <div class="fl-h c"><span>진행 중 기수 · 최근 회차</span><b>${lv.length ? pct(lv.reduce((s, o) => s + o.v, 0) / lv.length) : '–'}</b><small>${live.length}개 기수 평균 · 당일 출석 ÷ 수강신청</small></div></div>`;
+    const rg = sr.filter(o => (o.c['과정구분'] || '정규') !== '비정규').map(o => o.s[o.rs - 1]).filter(Boolean), a6 = rg.length ? { v: rg.reduce((t, x) => t + x.v, 0) / rg.length } : null, a4 = flowAvg(wr.map(o => pad(o.w, 4)), 3), lv = live.map(o => lastOf(o.s)).filter(Boolean);
+    hero = `<div class="fl-hero"><div class="fl-h t1"><span>정규 기수 평균 · 센터 등록 판정 회차</span><b>${a6 ? pct(a6.v) : '–'}</b><small>167기부터 6회 · 그 전 기수 12회(개강 1개월) · 출석 ÷ 수강신청</small></div>
+      <div class="fl-h t2"><span>평균 · 등록 후 4주차</span><b>${a4 ? pct(a4.v) : '–'}</b><small>그 주 수업 모두 실시간 출석 ÷ 수강생</small></div>
+      <div class="fl-h t3"><span>진행 중 기수 · 최근 회차</span><b>${lv.length ? pct(lv.reduce((s, o) => s + o.v, 0) / lv.length) : '–'}</b><small>${live.length}개 기수 평균 · 출석 ÷ 수강신청</small></div></div>`;
   }
-  const head = (lbl, n, star) => `<tr><th>기수</th>${Array.from({ length: n }, (_, i) => `<th class="${star && i === n - 1 ? 'fl-star' : ''}">${i + 1}${lbl}${star && i === n - 1 ? '<em>등록 판정</em>' : ''}</th>`).join('')}<th>변화</th></tr>`;
+  const head = (lbl, n, star) => `<tr><th>기수</th>${Array.from({ length: n }, (_, i) => `<th class="${star && (i === 5 || i === 11) ? 'fl-sh' : ''}">${i + 1}${lbl}${star && i === 5 ? '<em>167기~ 판정</em>' : star && i === 11 ? '<em>~166기 판정</em>' : ''}</th>`).join('')}<th>변화</th></tr>`;
   const avgRow = (rows, n) => rows.length > 1 ? `<tr class="fl-avg"><th>평균</th>${Array.from({ length: n }, (_, i) => flowCell(flowAvg(rows, i), false)).join('')}<td class="fl-d"></td></tr>` : '';
   return `<div class="card mt fl-card"><h3>📈 핵심 출석 흐름 <small>${one ? '지파 보고 기준' : '지파 보고 기준 · 최신 기수부터 · 지난 기수는 지파 대시보드 기록'}</small></h3>${hero}
     <div class="fl-g">
-      <div><h4>🌱 개강 후 회차별 출석률 <small>당일 출석 ÷ 수강신청 · 6회 = 등록 판정</small></h4>${sr.length ? `<div class="tw" style="box-shadow:none"><table class="fl-t">${head('회', 6, true)}${sr.map(o => { const r = pad(o.s, 6); return `<tr>${lab(o)}${r.map((x, i) => flowCell(x, i === 5)).join('')}${flowDelta(r.find(Boolean), lastOf(r))}</tr>`; }).join('')}${avgRow(sr.map(o => pad(o.s, 6)), 6)}</table></div>` : '<p class="muted">아직 기록 없음</p>'}</div>
+      <div><h4>🌱 개강 후 회차별 출석률 <small>그 회차 출석(실시간+보강) ÷ 수강신청 · 주황 테두리 = 그 기수의 센터 등록 판정 회차 (167기부터 6회 · 그 전 12회)</small></h4>${sr.length ? `<div class="tw" style="box-shadow:none"><table class="fl-t">${head('회', 12, true)}${sr.map(o => { const r = pad(o.s, 12); return `<tr>${lab(o)}${r.map((x, i) => flowCell(x, i === o.rs - 1)).join('')}${flowDelta(r.find(Boolean), lastOf(r))}</tr>`; }).join('')}${avgRow(sr.map(o => pad(o.s, 12)), 12)}</table></div>` : '<p class="muted">아직 기록 없음</p>'}</div>
       <div><h4>🙋 등록 후 주차별 출석률 <small>그 주 수업에 모두 실시간 출석 ÷ 수강생 · 탈락해도 분모 유지</small></h4>${wr.length ? `<div class="tw" style="box-shadow:none"><table class="fl-t">${head('주차', 4, false)}${wr.map(o => { const r = pad(o.w, 4); return `<tr>${lab(o)}${r.map(x => flowCell(x, false)).join('')}${flowDelta(r.find(Boolean), lastOf(r))}</tr>`; }).join('')}${avgRow(wr.map(o => pad(o.w, 4)), 4)}</table></div>` : '<p class="muted">센터 등록 후 출석 기록이 쌓이면 보여요</p>'}</div>
     </div><div class="vlg">${HEAT.map(h => `<span><i style="background:${h[1]}"></i>${h[3]}</span>`).join('')}<span>▲▼ = 첫 회(주) → 마지막 회(주)</span></div></div>`;
 }
@@ -5016,7 +5017,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-11b';
+const BUILD = '2026-12-11c';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
