@@ -909,6 +909,9 @@ html.dark body{background:var(--bg)}html.dark .card,html.dark .tw{border-color:#
 .cap-msg{font-size:12.5px;color:var(--muted,#6b7280);margin:4px 0 10px;line-height:1.5}
 .cap-img{display:block;max-height:240px;overflow:auto;border:1px solid var(--line,#e5e7eb);border-radius:10px;background:#f3f4f6}.cap-img img{width:100%;display:block}
 .cap-ft{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}.cap-ft .muted{font-size:12px}
+.cap-tg{margin-top:10px;padding:9px 11px;border-radius:10px;background:#eef6ff;font-size:12.5px;line-height:1.6}.cap-tg.muted{background:none;padding:6px 0 0}.cap-tg .muted{font-size:11.5px}
+.cap-box.wide{width:min(560px,calc(100vw - 24px))}.cap-parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:55vh;overflow:auto}
+.cap-pt{border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:6px;background:#f8fafc}.cap-pt img{width:100%;max-height:180px;object-fit:cover;object-position:top;border-radius:6px;display:block}
 @media (max-width:700px){.cap-box{left:12px;right:12px;bottom:12px;width:auto}}
 
 .oc-cnt{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 14px}.oc-cnt>div{background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:8px 14px;min-width:78px;text-align:center}
@@ -1076,9 +1079,11 @@ async function snapEl(el, name, btn) {
       if (page) { el.style.padding = '28px'; el.style.background = bg; stamp = document.createElement('div'); stamp.className = 'cap-stamp'; stamp.textContent = '논산 신학부 운영센터 · ' + todayStr() + ' 기준'; el.appendChild(stamp); }
       restore = () => { saved.forEach(([x, o]) => x.style.overflow = o); el.style.width = st0[0]; el.style.maxWidth = st0[1]; if (page) { el.style.padding = pad0; el.style.background = bg0; if (stamp) stamp.remove(); } document.body.classList.remove('capturing'); };
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const w = Math.max(el.scrollWidth, el.offsetWidth);
+      const w = Math.max(el.scrollWidth, el.offsetWidth), H = Math.max(el.scrollHeight, el.offsetHeight), r0 = el.getBoundingClientRect();
+      // 나눠 보내기용: 카드가 잘리지 않는 자리(맨 위 블록들 사이)
+      const cuts = [...el.children].filter(c => !capSkip(c) && c.offsetHeight).map(c => Math.round(c.getBoundingClientRect().bottom - r0.top + (parseFloat(getComputedStyle(c).marginBottom) || 0) / 2));
       const cv = await renderEl(el, { scale: Math.max(2, Math.min(3, 2600 / Math.max(1, w))), bg, width: w });
-      return { cv, blob: await canvasBlob(cv) };
+      return { cv, blob: await canvasBlob(cv), cuts, H, bg };
     } finally { restore(); }
   })();
   // 클립보드 복사는 누른 순간에 시작해야 브라우저가 허락함 (그림은 다 그려지면 들어감)
@@ -1086,11 +1091,11 @@ async function snapEl(el, name, btn) {
   const copy = (navigator.clipboard && window.ClipboardItem && window.isSecureContext) ? navigator.clipboard.write([new ClipboardItem({ 'image/png': make.then(r => r.blob) })]).then(() => copied = true, e => copyErr = e.message || String(e)) : Promise.resolve(copyErr = '이 브라우저는 그림 복사를 지원하지 않아요');
   try {
     const r = await make; await copy;
-    capShow(r.blob, file, copied, r.cv.width + '×' + r.cv.height, copyErr);
+    CAPR = r; capShow(r.blob, file, copied, r.cv.width + '×' + r.cv.height, copyErr);
   } catch (e) { toast('화면 이미지 실패: ' + e.message, true); }
   finally { CAPBUSY = false; if (btn) busy(btn, false); }
 }
-let CAPBUSY = false, CAPURL = '';
+let CAPBUSY = false, CAPURL = '', CAPR = null, CAPPARTS = [];
 /** 캡처 결과 미리보기: 복사됨 표시 · 다시 복사 · 저장 · 공유 */
 function capShow(blob, file, copied, size, err) {
   const old = $('#capBox'); if (old) old.remove(); if (CAPURL) URL.revokeObjectURL(CAPURL);
@@ -1099,12 +1104,38 @@ function capShow(blob, file, copied, size, err) {
   box.innerHTML = `<div class="cap-hd">${copied ? '📋 <b>클립보드에 복사했어요</b>' : '🖼 <b>캡처했어요</b>'}<span class="sp"></span><button class="cap-x" onclick="capClose()" aria-label="닫기">✕</button></div>
     <div class="cap-msg">${copied ? '카카오톡·텔레그램 대화창에 <b>붙여넣기</b>(Ctrl+V · 길게 눌러 붙여넣기) 하세요' : '복사가 안 되는 환경이에요' + (err ? ` <span class="muted">(${esc(err)})</span>` : '') + ' · 아래 그림을 <b>길게 눌러 복사</b>하거나 저장하세요'}</div>
     <a href="${CAPURL}" target="_blank" rel="noopener" class="cap-img"><img src="${CAPURL}" alt="캡처 미리보기"></a>
-    <div class="cap-ft"><span class="muted">${esc(size)} px · 고화질</span><span class="sp"></span>${canShareFile() ? '<button class="btn sm" onclick="capShare()">공유</button>' : ''}<button class="btn sm" onclick="capCopy(this)">다시 복사</button><button class="btn sm" onclick="capSave()">파일로 저장</button></div>`;
+    <div class="cap-ft"><span class="muted">${esc(size)} px · 고화질</span><span class="sp"></span>${canShareFile() ? '<button class="btn sm" onclick="capShare()">공유</button>' : ''}<button class="btn sm" onclick="capCopy(this)">다시 복사</button><button class="btn sm" onclick="capSave()">파일로 저장</button></div>
+    ${CAPR && CAPR.cv.height > CAPR.cv.width * 1.25 ? `<div class="cap-tg"><b>텔레그램은 긴 사진을 작게 줄여요.</b> 선명하게 보내려면 <button class="btn sm p" onclick="capSplit()">✂ 나눠서 선명하게</button><div class="muted">PC 텔레그램은 붙여넣을 때 「이미지 압축」 체크를 끄면 원본 화질 그대로 가요</div></div>` : '<div class="cap-tg muted">PC 텔레그램은 붙여넣을 때 「이미지 압축」 체크를 끄면 원본 화질 그대로 가요</div>'}`;
   document.body.appendChild(box);
   clearTimeout(window.__capT); if (copied) window.__capT = setTimeout(capClose, 12000);
   box.addEventListener('pointerenter', () => clearTimeout(window.__capT));
 }
 function capClose() { const b = $('#capBox'); if (b) b.remove(); }
+/** 긴 캡처를 텔레그램 사진 한도(한 변 2,560px) 안의 여러 장으로: 카드 사이에서 자르고, 줄이지 않아서 글자가 선명함 */
+async function capSplit() {
+  const r = CAPR; if (!r) return; clearTimeout(window.__capT);
+  const cv = r.cv, k = cv.height / r.H, MAX = 2560, sc = Math.min(1, MAX / cv.width), lim = Math.floor(MAX / sc);
+  const cuts = r.cuts.map(y => Math.round(y * k)).filter(y => y > 0 && y < cv.height).sort((a, b) => a - b);
+  const parts = []; let y = 0;
+  while (y < cv.height - 4) {
+    let end = Math.min(cv.height, y + lim);
+    if (end < cv.height) { const c = cuts.filter(v => v > y + lim * .35 && v <= end); if (c.length) end = c[c.length - 1]; }
+    const c2 = document.createElement('canvas'); c2.width = Math.round(cv.width * sc); c2.height = Math.round((end - y) * sc);
+    const g = c2.getContext('2d'); g.fillStyle = r.bg || '#fff'; g.fillRect(0, 0, c2.width, c2.height); g.imageSmoothingQuality = 'high';
+    g.drawImage(cv, 0, y, cv.width, end - y, 0, 0, c2.width, c2.height);
+    parts.push({ blob: await canvasBlob(c2), w: c2.width, h: c2.height }); y = end;
+  }
+  CAPPARTS = parts.map((p, i) => Object.assign(p, { url: URL.createObjectURL(p.blob), file: (window.__capFile || 'capture.png').replace(/\.png$/, '') + ` (${i + 1}-${parts.length}).png` }));
+  const box = $('#capBox'); if (!box) return;
+  box.classList.add('wide');
+  box.innerHTML = `<div class="cap-hd">✂ <b>${parts.length}장으로 나눴어요</b><span class="sp"></span><button class="cap-x" onclick="capClose()" aria-label="닫기">✕</button></div>
+    <div class="cap-msg">텔레그램에 <b>1번부터 차례로</b> 복사 → 붙여넣기 하세요. 휴대폰은 「모두 공유」로 한 번에 앨범으로 보낼 수 있어요.</div>
+    <div class="cap-parts">${CAPPARTS.map((p, i) => `<div class="cap-pt"><img src="${p.url}" alt=""><div class="row" style="gap:6px;margin-top:6px"><b>${i + 1}</b><span class="muted" style="font-size:11.5px">${p.w}×${p.h}</span><span class="sp"></span><button class="btn sm p" onclick="capPartCopy(${i},this)">복사</button></div></div>`).join('')}</div>
+    <div class="cap-ft"><span class="sp"></span>${canShareFile() ? '<button class="btn sm p" onclick="capPartsShare()">모두 공유</button>' : ''}<button class="btn sm" onclick="capPartsSave()">모두 저장</button></div>`;
+}
+async function capPartCopy(i, btn) { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': CAPPARTS[i].blob })]); btn.textContent = '복사됨 ✓'; btn.classList.remove('p'); toast(`${i + 1}번을 복사했어요 · 텔레그램에 붙여넣기`); } catch (e) { toast('복사 실패: ' + e.message, true); } }
+function capPartsSave() { CAPPARTS.forEach((p, i) => setTimeout(() => { const a = document.createElement('a'); a.href = p.url; a.download = p.file; a.click(); }, i * 350)); toast(CAPPARTS.length + '장을 저장했어요'); }
+async function capPartsShare() { try { await navigator.share({ files: CAPPARTS.map(p => new File([p.blob], p.file, { type: 'image/png' })), title: window.__capFile }); } catch (e) { if (e.name !== 'AbortError') toast('공유하지 못했어요: ' + e.message, true); } }
 async function capCopy(btn) { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': window.__capBlob })]); toast('다시 복사했어요'); } catch (e) { toast('복사 실패: ' + e.message, true); } }
 function capSave() { const a = document.createElement('a'); a.href = CAPURL; a.download = window.__capFile || 'capture.png'; a.click(); toast('파일로 저장했어요'); }
 async function capShare() { try { await navigator.share({ files: [new File([window.__capBlob], window.__capFile, { type: 'image/png' })], title: window.__capFile }); } catch (e) { if (e.name !== 'AbortError') toast('공유하지 못했어요: ' + e.message, true); } }
@@ -5138,7 +5169,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-11f';
+const BUILD = '2026-12-11g';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
