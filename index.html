@@ -716,6 +716,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#93c5fd!import
 .card.has-cap,.tw.has-cap{position:relative}
 @media (hover:none){.cap-tools{opacity:1;position:static;justify-content:flex-end;margin-top:10px}.tw>.cap-tools{position:sticky;left:0;padding:6px 8px;margin:0}}
 .capturing .cap-tools,.capturing .no-cap{display:none!important}
+[data-cap-nw="1"],[data-cap-nw="3"]{flex-wrap:nowrap!important}[data-cap-nw="2"],[data-cap-nw="3"]{white-space:nowrap!important}
 .capturing .ph{flex-wrap:nowrap!important}.capturing .ph>.acts{flex-shrink:0!important}.capturing .ph>:first-child{min-width:0}
 .capturing .fx,.capturing .tabs,.capturing .chips{-webkit-mask-image:none!important;mask-image:none!important;overflow:visible!important}
 .ad-r span{white-space:nowrap}
@@ -925,7 +926,7 @@ html.dark body{background:var(--bg)}html.dark .card,html.dark .tw{border-color:#
 .oc-ed{border:0;background:none;cursor:pointer;font-size:14px;opacity:.7}.oc-ed:hover{opacity:1}
 .oc-row{display:flex;align-items:stretch;border-bottom:1px solid var(--line,#eef1f5)}.oc-row:last-child{border-bottom:0}
 .oc-lb{width:64px;flex:none;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:#4b6b55;background:#f7faf8;border-right:1px solid #e8efe9}
-.oc-ps{display:flex;flex-wrap:wrap;gap:10px;padding:12px}
+.oc-ps{display:flex;flex-wrap:wrap;gap:10px;padding:12px;flex:1;min-width:0}
 .oc-p{display:flex;flex-direction:column;align-items:center;gap:4px;width:88px;padding:8px 6px 9px;border:1px solid #e3e8e4;border-radius:12px;background:#fff;cursor:pointer;font:inherit;transition:transform .12s,box-shadow .12s}
 .oc-p:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,23,42,.12)}.oc-p b{font-size:13.5px;margin-top:2px}.oc-p.big{width:104px;background:rgba(255,255,255,.96);border-color:transparent}.oc-p.rest{opacity:.6}
 .oc-r{font-size:11px;font-weight:700;color:#2f6b40;background:#e8f2eb;border-radius:999px;padding:1px 8px;white-space:nowrap}.oc-r.on{font-size:12px;padding:2px 10px}
@@ -1060,17 +1061,57 @@ const fileSafe = s => String(s || '').replace(/[\\/:*?"<>|\n]/g, ' ').replace(/\
 const capSkip = n => !!(n && n.classList && (n.classList.contains('cap-tools') || n.classList.contains('no-cap') || n.classList.contains('sec-ban') || n.classList.contains('ro-note')));
 /** 브라우저 한도(한 변 16,000px · 면적 1억 px)를 넘지 않는 가장 큰 배율 → 긴 화면도 하얗게·검게 깨지지 않음 */
 function capScale(w, h, want) { return Math.max(1, Math.min(want, 16000 / Math.max(1, w), 16000 / Math.max(1, h), Math.sqrt(1e8 / Math.max(1, w * h)))); }
+/** 캡처용 글꼴: 화면에 쓰인 글자가 들어 있는 Pretendard 조각만 받아 그림 안에 심음 (안 심으면 다른 글꼴로 그려져 글자가 넓어지고 줄이 밀림) */
+const CAPFONT = {};
+async function capFontCss(el) {
+  try {
+    const link = [...document.querySelectorAll('link[rel="stylesheet"]')].find(l => /pretendard/i.test(l.href)); if (!link) return '';
+    if (!CAPFONT.rules) { const css = await fetch(link.href).then(r => r.text()); CAPFONT.rules = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => m[1]); CAPFONT.data = {}; }
+    const cps = new Set([...(el.innerText || '')].map(c => c.codePointAt(0)));
+    const hit = r => r.split(',').some(p => { p = p.trim().replace(/^U\+/i, ''); const [a, b] = p.split('-'), lo = parseInt(a.replace(/\?/g, '0'), 16), hi = b ? parseInt(b, 16) : parseInt(a.replace(/\?/g, 'F'), 16); for (const c of cps) if (c >= lo && c <= hi) return true; return false; });
+    const need = CAPFONT.rules.filter(r => { const m = r.match(/unicode-range:([^;]+)/); return !m || hit(m[1]); });
+    const out = await Promise.all(need.map(async r => {
+      const u = new URL(r.match(/url\(([^)]+)\)/)[1].replace(/['"]/g, ''), link.href).href;
+      if (!CAPFONT.data[u]) CAPFONT.data[u] = fetch(u).then(x => x.ok ? x.blob() : null).then(b => b && new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); }));
+      const du = await CAPFONT.data[u]; return du ? '@font-face{' + r.replace(/src:[^;]+/, `src:url(${du}) format('woff2')`) + '}' : '';
+    }));
+    return out.join('\n');
+  } catch (e) { console.warn('[캡처] 글꼴 심기 실패', e); return ''; }
+}
+/** 캡처 전에 「지금 한 줄인 것」은 한 줄로 고정 → 그림 속에서 1px 차이로 줄이 넘어가 카드가 밀리거나 글자가 두 줄 되는 것 방지 */
+function capPin(el) {
+  const marks = [], inl = c => /^inline/.test(getComputedStyle(c).display);
+  el.querySelectorAll('*').forEach(x => {
+    if (!x.offsetParent && getComputedStyle(x).position !== 'fixed') return;
+    const cs = getComputedStyle(x);
+    if (/flex/.test(cs.display) && cs.flexWrap !== 'nowrap' && cs.flexDirection.indexOf('row') === 0) {
+      const kids = [...x.children].filter(c => c.offsetWidth || c.offsetHeight); if (kids.length > 1) {
+        const r0 = kids[0].getBoundingClientRect(); if (kids.every(c => { const r = c.getBoundingClientRect(); return r.top < r0.bottom - 1 && r.bottom > r0.top + 1; })) { x.setAttribute('data-cap-nw', '1'); marks.push(x); }
+      }
+    }
+    if (cs.whiteSpace === 'normal' && x.textContent.trim() && [...x.children].every(inl) && !/flex|grid|table/.test(cs.display)) {
+      const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4, h = x.getBoundingClientRect().height - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+      if (h > 0 && h < lh * 1.5) { x.setAttribute('data-cap-nw', x.hasAttribute('data-cap-nw') ? '3' : '2'); marks.push(x); }
+    }
+  });
+  return () => marks.forEach(x => x.removeAttribute('data-cap-nw'));
+}
 /** 화면 요소 → 캔버스. 1순위: 브라우저가 직접 그리는 방식(modern-screenshot, 최신 CSS·색·글꼴 그대로) · 실패하면 html2canvas */
 async function renderEl(el, o) {
   o = o || {}; if (document.fonts && document.fonts.ready) await document.fonts.ready;
   const w = o.width || Math.max(el.scrollWidth, el.offsetWidth), h = o.height || Math.max(el.scrollHeight, el.offsetHeight);
   const scale = capScale(w, h, o.scale || 3), bg = o.bg || '#ffffff';
+  let unpin = () => { };
   try {
     await loadLib('https://cdn.jsdelivr.net/npm/modern-screenshot@4.7.0/dist/index.js', () => window.modernScreenshot);
-    const cv = await modernScreenshot.domToCanvas(el, { scale, width: w, height: h, backgroundColor: bg, filter: n => !capSkip(n), font: { preferredFormat: 'woff2' }, timeout: 15000 });
+    const fontCss = await capFontCss(el);
+    unpin = capPin(el);
+    const cv = await modernScreenshot.domToCanvas(el, { scale, width: w, height: h, backgroundColor: bg, filter: n => !capSkip(n), font: fontCss ? { cssText: fontCss } : { preferredFormat: 'woff2' }, timeout: 15000 });
+    unpin();
     if (cv && cv.width > 10 && cv.height > 10) return cv;
     throw new Error('빈 그림');
   } catch (e) {
+    unpin();
     console.warn('[캡처] modern-screenshot 실패 → html2canvas', e);
     await h2c();
     return html2canvas(el, { scale, backgroundColor: bg, useCORS: true, width: w, height: h, windowWidth: Math.max(document.documentElement.clientWidth, w), scrollX: 0, scrollY: -window.scrollY, ignoreElements: capSkip });
@@ -5198,7 +5239,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-13c';
+const BUILD = '2026-12-14a';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
