@@ -1327,7 +1327,7 @@ async function botHandle_(u, st) {
   const isGroup = /group/.test(String(msg.chat.type || ''));
   const from = (u.message && u.message.from) || (u.callback_query && u.callback_query.from) || {}, name = [msg.chat.title, from.first_name, from.last_name].filter(Boolean).join(' ');
   const P = PropertiesService.getScriptProperties(); let seen = {}; try { seen = JSON.parse(P.getProperty('TG_SEEN') || '{}'); } catch (e) { } if (!seen[chat]) { seen[chat] = name; P.setProperty('TG_SEEN', JSON.stringify(seen)); }
-  if (u.callback_query && !/^([apbrqefx]:|n$)/.test(String(u.callback_query.data || ''))) (await tgApi_('answerCallbackQuery', { callback_query_id: u.callback_query.id }));
+  if (u.callback_query && !/^([apbrqefxl]:|n$)/.test(String(u.callback_query.data || ''))) (await tgApi_('answerCallbackQuery', { callback_query_id: u.callback_query.id }));
   const role = tgRole_(st, chat), text = u.message ? String(u.message.text || '').trim() : '', data = u.callback_query ? String(u.callback_query.data || '') : '';
   try { if ((await attHandle_(u, st, msg, chat, isGroup))) return; } catch (e) {
     if (u.callback_query) { try { (await tgApi_('answerCallbackQuery', { callback_query_id: u.callback_query.id, text: '⚠ 잠깐 몰렸어요. 2~3초 뒤 다시 눌러 주세요.', show_alert: true })); } catch (x) { } return; }   // 버튼 오류는 누른 사람에게만
@@ -1461,13 +1461,60 @@ function shKb_(S, btn) {
   bans.forEach(b => { const xs = S.ros.filter(r => r[2] === b); kb.push([{ text: '── ' + b + ' (' + xs.length + ') ──', callback_data: 'n' }]); for (let i = 0; i < xs.length; i += 2) kb.push(xs.slice(i, i + 2).map(btn)); });
   return kb;
 }
+/* ═════════ 수업 과(진도) — 출석표에서 과정(초등·중등·고등)과 과 제목을 함께 받음 ═════════ */
+const LESSONS_ = ['입문', '초등 1과 두 가지 신(하나님과 사단)', '초등 2과 성경 상식', '초등 3과 천국 비밀 비유', '초등 4과 비유한 씨 · 밭 · 나무 · 새', '초등 5과 비유한 양식과 누룩', '초등 6과 비유한 그릇 · 저울 · 지팡이', '초등 7과 비유한 불 · 향로 · 가마', '초등 8과 비유한 빛 · 등대와 소경 · 귀머거리, 예복', '초등 9과 비유한 보물 부자', '초등 10과 비유한 물 · 샘 · 강', '초등 11과 비유한 바다 · 어부 · 그물 · 고기 · 배', '초등 12과 비유한 짐승과 머리 뿔 꼬리', '초등 13과 비유한 어린 양의 피와 살', '초등 14과 비유한 새 포도주와 새 부대와 감람유', '초등 15과 비유한 산 · 돌 · 우상', '초등 16과 비유한 인(표) · 나팔 · 노래', '초등 17과 비유한 생물과 바람', '초등 18과 비유한 죽음과 부활', '초등 19과 비유한 신랑 · 신부 · 과부 · 고아', '초등 20과 비유한 예루살렘과 바벨론과의 전쟁', '초등 21과 비유한 하늘 · 땅, 해 · 달 · 별', '초등 22과 세 가지 이스라엘', '초등 23과 세 가지의 천국과 비유한 열쇠', '초등 24과 거듭나는 성장 과정과 인내의 믿음',
+  '중등 1과 아담 세계와 노아 세계의 시작과 종말', '중등 2과 아브라함과의 언약과 출애굽', '중등 3과 하늘 영계대로 창조된 육계의 천국', '중등 4과 언약을 지킨 자와 지키지 않은 자의 결과', '중등 5과 선민의 배도, 멸망, 구원의 순리', '중등 6과 구약과 신약의 봉한 책과 계시', '중등 7과 약속의 목자의 사명', '중등 8과 새 일과 두 가지 씨와 새 언약', '중등 9과 바벨론 심판과 영원한 나라', '중등 10과 길 예비자와 약속의 목자', '중등 11과 구약과 신약의 약속의 목자', '중등 12과 계명과 주기도문의 참뜻', '중등 13과 나라의 본 자손과 천국에 앉은 자', '중등 14과 천국 비밀 두 가지 씨와 추수', '중등 15과 주 재림과 말세의 징조', '중등 16과 어린양의 혼인 잔치와 등과 기름', '중등 17과 피로 세운 예수님의 새 언약', '중등 18과 진리의 성령 보혜사', '중등 19과 생명나무와 선악나무의 실체', '중등 20과 일곱 번째 나팔과 부활', '중등 21과 핍박과 승리의 나라 신천지', '중등 22과 도의 초보와 완전한 곳', '중등 23과 배도자의 행동', '중등특강 1과 중등 개요', '중등특강 2과 하나님의 목적과 약속', '중등특강 3과 예배의 중요성',
+  '고등 1-1과 계시록 전장의 요약과 결론', '고등 1-2과 계시록 사건의 시작과 일곱 별과 일곱 금 촛대의 비밀', '고등 2과 일곱 교회 사자에게 보낸 편지', '고등 3과 일곱 교회 사자에게 보낸 편지', '고등 4과 영계 하나님의 보좌와 계열', '고등 5과 일곱 인으로 봉한 책', '고등 6과 배도한 선천 해 · 달 · 별에 대한 심판', '고등 7과 새 창조된 영적 새 이스라엘 열두 지파', '고등 8과 마지막 인과 일곱 나팔', '고등 9과 무저갱의 황충과 범죄한 천사', '고등 10과 하늘에서 온 계시 책과 약속의 목자', '고등 11과 두 증인과 일곱째 나팔', '고등 12과 용과 하나님과의 전쟁', '고등 13과 짐승에게 표 받고 배도한 선민', '고등 14과 처음 익은 열매 시온산 십사만 사천', '고등 15과 만국이 와서 경배할 증거장막 성전', '고등 16과 진노의 일곱 대접', '고등 17과 마귀의 양식 음행의 포도주', '고등 18과 만국을 무너뜨린 사단과의 결혼', '고등 19과 영육 어린양의 혼인 잔치', '고등 20과 순교의 영과 산 자의 첫째 부활', '고등 21과 약속한 새 하늘 새 땅 신천지', '고등 22과 생명나무가 있는 거룩한 성', '특강', '새신자교육'];
+const LES_CO_ = ['초등', '중등', '고등', '기타'];
+const lesCo_ = t => /^초등/.test(t) ? '초등' : /^중등/.test(t) ? '중등' : /^고등/.test(t) ? '고등' : '기타';
+const lesReal_ = t => !!String(t || '').trim() && !/^\d+\s*강$/.test(String(t).trim());   // 「3강」 같은 자동 이름은 제목이 아님
+function courseAt_(c, d) {
+  const co = readTable_('cohort').find(x => String(x['기수명']) === c) || {}, D = v => String(v || '').slice(0, 10);
+  if (co['고등진급일'] && d >= D(co['고등진급일'])) return '고등'; if (co['중등진급일'] && d >= D(co['중등진급일'])) return '중등'; if (co['센터등록일'] && d >= D(co['센터등록일'])) return '초등'; return '센터';
+}
+/** 그날 수업의 과정·과 제목 — 진도표(회차)에 있으면 그것, 아직 회차가 없으면 출석표에서 미리 고른 것 */
+function lessonOf_(c, d) {
+  const r = readTable_('session').find(x => String(x['기수명']) === c && String(x['날짜']).slice(0, 10) === d && String(x['구분'] || '') !== '행사');
+  let pend = null; try { pend = JSON.parse(PropertiesService.getScriptProperties().getProperty('LES_' + c + '|' + d) || 'null'); } catch (e) { }
+  const title = r && lesReal_(r['진도내용']) ? String(r['진도내용']) : (pend && pend.title) || '';
+  const course = (r && r['과정'] && String(r['과정']) !== '센터' ? String(r['과정']) : '') || (pend && pend.course) || (title ? lesCo_(title) : '') || courseAt_(c, d);
+  return { course: course === '기타' ? courseAt_(c, d) : course, title: title };
+}
+/** 다음에 배울 과 추천: 그 날짜 전의 마지막 수업 제목 다음 과 */
+function lessonNext_(c, d) {
+  const ss = readTable_('session').filter(x => String(x['기수명']) === c && String(x['날짜']).slice(0, 10) < d && String(x['구분'] || '') !== '행사' && lesReal_(x['진도내용'])).sort((a, b) => String(b['날짜']).localeCompare(String(a['날짜'])));
+  for (const r of ss) { const t = String(r['진도내용']).replace(/\s*·\s*$/, '').trim(), i = LESSONS_.findIndex(x => t === x || t.indexOf(x) === 0 || x.indexOf(t) === 0); if (i >= 0) return i + 1 < LESSONS_.length ? i + 1 : -1; }
+  return -1;
+}
+/** 과 고르면: 회차가 있으면 진도표에 바로 · 없으면 첫 출석 저장 때 같이 들어감 */
+function lessonSet_(c, d, title) {
+  const course = lesCo_(title) === '기타' ? courseAt_(c, d) : lesCo_(title), P = PropertiesService.getScriptProperties();
+  P.setProperty('LES_' + c + '|' + d, JSON.stringify({ course: course, title: title }));
+  const r = readTable_('session').find(x => String(x['기수명']) === c && String(x['날짜']).slice(0, 10) === d && String(x['구분'] || '') !== '행사');
+  if (r) {
+    upsertMany_('session', [{ '기수명': c, '회차': r['회차'], '과정': course, '진도내용': title }]);
+    const sm = readTable_('summary').find(x => String(x['기수명']) === c && String(x['회차']) === String(r['회차']));
+    if (sm) upsertMany_('summary', [{ '기수명': c, '회차': r['회차'], '과정': course }]);
+  }
+  bumpCache_(); return { course: course, title: title };
+}
+function lesRender_(o, k, co) {
+  const L = lessonOf_(o.c, o.d), cur = co || (L.title ? lesCo_(L.title) : (LES_CO_.indexOf(L.course) >= 0 ? L.course : '초등')), nx = lessonNext_(o.c, o.d);
+  const text = '📖 <b>' + o.c + '</b> ' + md_(o.d) + ' 수업 과 고르기\n지금: ' + (L.title ? '<b>' + L.title + '</b>' : '아직 안 골랐어요') + '\n\n① 과정(초등·중등·고등)을 누르고 ② 오늘 배운 과를 누르세요';
+  const kb = [LES_CO_.map((c, i) => ({ text: (c === cur ? '👉 ' : '') + (c === '기타' ? '특강·기타' : c), callback_data: 'l:' + k + ':c' + i }))];
+  if (nx >= 0 && !co) kb.push([{ text: '⭐ 다음 과: ' + LESSONS_[nx].slice(0, 34), callback_data: 'l:' + k + ':i' + nx }]);
+  LESSONS_.forEach((t, i) => { if (lesCo_(t) === cur) kb.push([{ text: (t === L.title ? '✔ ' : '') + t.replace(/^(초등|중등|고등)\s*/, '').slice(0, 38), callback_data: 'l:' + k + ':i' + i }]); });
+  kb.push([{ text: '◀ 출석표로 돌아가기', callback_data: 'l:' + k + ':x' }]);
+  return { text: text, kb: kb };
+}
 function attRender_(o, k, S, back) {
   if (!S.ros.length) return { text: '📋 <b>' + o.c + '</b> ' + md_(o.d) + ' — 등록된 수강생이 없어요.', kb: [] };
   const cnt = st => S.ros.filter(r => S.m[r[0]] === st).length, none = S.ros.filter(r => !S.m[r[0]]).length, bo = S.mode === '보강';
-  const text = '📋 <b>' + o.c + '</b> ' + md_(o.d) + ' 출석\n✅ ' + cnt('실시간') + ' · 🔁 ' + cnt('보강') + ' · ❌ ' + cnt('결석') + (none ? ' · ⬜ 미체크 ' + none : ' · <b>체크 완료</b>') +
+  const L = lessonOf_(o.c, o.d);
+  const text = '📋 <b>' + o.c + '</b> ' + md_(o.d) + ' 출석\n📖 ' + (L.title ? '<b>' + L.title + '</b>' : L.course + ' · <b>수업 과를 아직 안 골랐어요</b> (아래 📖 버튼)') + '\n✅ ' + cnt('실시간') + ' · 🔁 ' + cnt('보강') + ' · ❌ ' + cnt('결석') + (none ? ' · ⬜ 미체크 ' + none : ' · <b>체크 완료</b>') +
     '\n\n① 결석한 사람 이름을 누르세요 → ❌ (잘못 눌렀으면 한 번 더 → ✅)\n② 보강은 「🔁 보강 체크」로 바꾼 뒤 이름을 누르세요 → 🔁\n③ 「나머지 모두 실시간」 → 일일 보고서가 올라가요' +
     (S.ros.some(r => S.pre[r[0]] === '불참 예정') ? '\n🙅 = 어제 불참 예정' : '') + (bo ? '\n\n<b>🔁 지금은 보강 체크 중이에요</b>' : '');
-  const kb = [[{ text: (bo ? '' : '👉 ') + '❌ 결석 체크', callback_data: 'a:' + k + ':mx' }, { text: (bo ? '👉 ' : '') + '🔁 보강 체크', callback_data: 'a:' + k + ':mb' }]].concat(
+  const kb = [[{ text: L.title ? '📖 수업 과 바꾸기' : '📖 오늘 수업 과 고르기 (초등·중등·고등)', callback_data: 'l:' + k + ':m' }], [{ text: (bo ? '' : '👉 ') + '❌ 결석 체크', callback_data: 'a:' + k + ':mx' }, { text: (bo ? '👉 ' : '') + '🔁 보강 체크', callback_data: 'a:' + k + ':mb' }]].concat(
     shKb_(S, r => ({ text: (ATT_IC_[S.m[r[0]]] || '⬜') + ' ' + r[1] + (S.pre[r[0]] === '불참 예정' && !S.m[r[0]] ? ' 🙅' : ''), callback_data: 'a:' + k + ':' + sidNum_(r[0]) })));
   kb.push(none ? [{ text: '✅ 나머지 ' + none + '명 모두 실시간', callback_data: 'a:' + k + ':all' }] : back ? [] : [{ text: '🔄 새로고침', callback_data: 'a:' + k + ':0' }]);
   if (back) kb.push([{ text: '✅ 수정 끝 — 보고서로', callback_data: 'f:' + k }]);
@@ -1493,7 +1540,8 @@ async function shPersist_(o, k, ids, by, from, chat, thread) {
     if (o.t === 'att') {
       const recs = ids.map(id => { const s = stu(id); return s && S.m[id] ? { studentId: id, name: s['이름'], status: S.m[id] } : null; }).filter(Boolean);
       if (recs.length) {
-        const sv = saveSessions_(o.c, [{ session: sessionFor_(o.c, o.d), date: o.d, course: '', content: '', records: recs }], by + ' (텔레그램)');
+        const L = lessonOf_(o.c, o.d);
+        const sv = saveSessions_(o.c, [{ session: sessionFor_(o.c, o.d), date: o.d, course: L.course, content: L.title, records: recs }], by + ' (텔레그램)');
         if (sv.late && sv.late.length) { sv.late.forEach(x => { S.m[x.id] = '결석'; const rc = recs.find(q => q.studentId === x.id); if (rc) rc.status = '결석'; }); shSave_(k, S); try { (await tgSayT_(chat, thread, '⏰ ' + sv.late.map(x => '<b>' + x.name + '</b>').join(' · ') + ' — 결석한 ' + md_(o.d) + ' 수업 뒤 48시간이 지나 보강으로 인정되지 않아요 (결석 유지)')); } catch (e) { } }
         (await __forEach(recs, async rc => { const s0 = stu(rc.studentId), p = (await absMark_(o.c, o.d, s0, rc.status)); if (p) { (await absPrompt_(chat, thread, o.c, o.d, s0, p)); try { (await absRiskDM_(o.c, s0)); } catch (e) { } } }));
       }
@@ -1530,7 +1578,8 @@ async function attReport_(c, d, chat, thread, editOnly) {
   const absTxt = absR.map(r => { const a = ab[r[0]] || {}; if (a['상태'] === '면제') return '🆗 ' + r[1] + ' — 보고서 면제' + (a['결석사유'] ? ' (' + a['결석사유'] + ')' : ''); const ok = a['상태'] === '작성 완료', why = a['결석사유'] || (pc[r[0]] || {})['사유'] || '';
     return (ok ? '✅ ' : '✍ ') + r[1] + ' — ' + (ok ? (why || '사유 없음') + (a['선보강'] === '진행함' ? ' · 선보강 완료' : a['보강일시'] ? ' · 보강 ' + String(a['보강일시']).slice(5, 16).replace('-', '/') : ' · 보강 미정') : '미제출' + (why ? ' (' + why + ')' : '') + ' · 담당 ' + (r[3] || '미정')); }).join('\n');
   const bar = attBar_([[live + mk, '🟩'], [ab0, '🟥'], [none, '⬜'], [drp.length, '⬛']], n);
-  const text = '📊 <b>' + c + ' · ' + md_(d) + ' 출석 보고</b>\n' + bar + '\n재적 ' + n + '명' + (drp.length ? '(탈락 ' + drp.length + ' 포함)' : '') + ' · 출석 ' + (live + mk) + '명 (' + Math.round((live + mk) / n * 100) + '%)\n' + sum +
+  const LS = lessonOf_(c, d);
+  const text = '📊 <b>' + c + ' · ' + md_(d) + ' 출석 보고</b>\n📖 ' + (LS.title ? LS.title : LS.course + ' · 수업 과 미입력') + '\n' + bar + '\n재적 ' + n + '명' + (drp.length ? '(탈락 ' + drp.length + ' 포함)' : '') + ' · 출석 ' + (live + mk) + '명 (' + Math.round((live + mk) / n * 100) + '%)\n' + sum +
     '\n\n' + banTxt + dropTxt + (absR.length ? '\n\n<b>결석보고서</b> ' + okN + '/' + absR.length + ' 제출\n' + absTxt : '') + '\n\n🕘 ' + fmt_(new Date(), 'HH:mm') + ' 기준';
   const kb = absR.filter(r => !abDone(ab[r[0]])).map(r => [{ text: '✍ ' + r[1] + ' 결석보고서 쓰기 · ' + (r[3] || '담당 미정'), url: absFormUrl_(c, d, r[0]) }]);
   kb.push([{ text: '✏ 출석 수정', callback_data: 'e:' + k }, { text: '📂 결석보고서 전체', url: SITE_ + '#absrep' }]);
@@ -1871,6 +1920,17 @@ async function attHandle_(u, st, msg, chat, isGroup) {
   if (cq && /^f:/.test(data)) {   // 수정 끝 → 다시 일일 보고서로
     const o = tgKeyGet_(data.slice(2)); if (!o) { (await cbAnswer_(cq)); return true; }
     (await cbAnswer_(cq, { text: '보고서를 고쳤어요' })); PropertiesService.getScriptProperties().deleteProperty('REPEDIT_' + o.c + '|' + o.d); (await attReport_(o.c, o.d, chat, thread)); return true;
+  }
+  if (cq && /^l:/.test(data)) {   // 수업 과 고르기
+    const [, k, v] = data.split(':'), o = tgKeyGet_(k); if (!o || o.t !== 'att') { (await cbAnswer_(cq, { text: '오래된 표예요. /출석 으로 새 표를 받아 주세요.' })); return true; }
+    if (v === 'm' || /^c\d$/.test(v)) { (await cbAnswer_(cq)); const sh = lesRender_(o, k, v === 'm' ? '' : LES_CO_[Number(v.slice(1))]); (await tgEdit_(chat, msg.message_id, sh.text, sh.kb)); return true; }
+    let toast = '';
+    if (/^i\d+$/.test(v)) { const t = LESSONS_[Number(v.slice(1))]; if (t) { (await withLock_(() => lessonSet_(o.c, o.d, t))); toast = '📖 ' + t.slice(0, 40); } }
+    (await cbAnswer_(cq, toast ? { text: toast } : {}));
+    let rep0 = null; try { rep0 = JSON.parse(PropertiesService.getScriptProperties().getProperty('REPMSG_' + o.c + '|' + o.d) || 'null'); } catch (e) { }
+    const sh = attRender_(o, k, shState_(o, k), !!(rep0 && Number(rep0.mid) === Number(msg.message_id))); (await tgEdit_(chat, msg.message_id, sh.text, sh.kb));
+    if (toast && rep0 && Number(rep0.mid) !== Number(msg.message_id)) { try { (await attReport_(o.c, o.d, '', '', true)); } catch (e) { } }
+    return true;
   }
   if (cq && /^[ap]:/.test(data)) {
     const [, k, num] = data.split(':'), o = tgKeyGet_(k); if (!o) { (await cbAnswer_(cq, { text: '오래된 표예요. /출석 으로 새 표를 받아 주세요.' })); return true; }
