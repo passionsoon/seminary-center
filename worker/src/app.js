@@ -1322,6 +1322,7 @@ async function botAnswer_(chat, s, raw, pick) {
   s.v[step.k] = v; s.i++; return (await botAsk_(chat, s));
 }
 async function botHandle_(u, st) {
+  if (u.my_chat_member) { try { (await evBlockUpdate_(u.my_chat_member)); } catch (e) { } return; }
   if (u.edited_message) u = { update_id: u.update_id, message: u.edited_message, edited: true };
   const msg = u.message || (u.callback_query && u.callback_query.message), chat = msg && msg.chat && msg.chat.id; if (!chat) return;
   const isGroup = /group/.test(String(msg.chat.type || ''));
@@ -1513,6 +1514,8 @@ function lesRender_(o, k, co) {
 /** 과를 고른 뒤: 출석표에서 눌렀으면 출석표로, 일일 보고서에서 눌렀으면 보고서로 돌아감 */
 async function lesBack_(o, k, chat, mid, changed) {
   let rep0 = null; try { rep0 = JSON.parse(PropertiesService.getScriptProperties().getProperty('REPMSG_' + o.c + '|' + o.d) || 'null'); } catch (e) { }
+  let rm = null; try { rm = JSON.parse(PropertiesService.getScriptProperties().getProperty('LESREM_' + mid) || 'null'); } catch (e) { }
+  if (rm && rm.c === o.c) { const t = lesRemind_(rm.c, rm.ds); (await tgEdit_(chat, mid, t.text, t.kb)); if (changed && rep0) { try { (await attReport_(o.c, o.d, '', '', true)); } catch (e) { } } return; }   // 과 미입력 알림에서 고른 경우
   const isRep = !!(rep0 && Number(rep0.mid) === Number(mid)), editing = !!PropertiesService.getScriptProperties().getProperty('REPEDIT_' + o.c + '|' + o.d);
   if (isRep && !editing) { (await attReport_(o.c, o.d, '', '', true)); return; }
   const sh = attRender_(o, k, shState_(o, k), isRep); (await tgEdit_(chat, mid, sh.text, sh.kb));
@@ -1665,6 +1668,27 @@ function tgPersonId_(ev) { if (!ev) return ''; let m = {}; try { m = JSON.parse(
 /** 전도사님 ↔ 텔레그램 1:1 연결: 링크를 누르고 「시작」만 누르면 연결 (이름을 맞출 필요 없음) */
 function tgPeopleSet_(ev, uid) { const P = PropertiesService.getScriptProperties(); let m = {}; try { m = JSON.parse(P.getProperty('TG_PEOPLE') || '{}'); } catch (e) { } Object.keys(m).forEach(e => { if (e !== ev && m[e] && m[e][uid]) { delete m[e][uid]; if (!Object.keys(m[e]).length) delete m[e]; } }); m[ev] = { [uid]: 1000 }; P.setProperty('TG_PEOPLE', JSON.stringify(m)); }
 function tgPeopleDrop_(ev) { const P = PropertiesService.getScriptProperties(); let m = {}; try { m = JSON.parse(P.getProperty('TG_PEOPLE') || '{}'); } catch (e) { } delete m[ev]; P.setProperty('TG_PEOPLE', JSON.stringify(m)); }
+/** 전도사님께 1:1로 보냄 — 봇을 차단했거나 대화를 지웠으면 연결을 풀고 신학부장님께 알림 */
+async function evSay_(ev, text, kb) {
+  const uid = tgPersonId_(ev); if (!uid) return null;
+  const r = (await tgSayT_(uid, '', text, kb));
+  if (r && r.ok) return r;
+  if (r && /403|blocked|chat not found|deactivated|kicked/i.test(String(r.description || ''))) (await evBlocked_(ev));
+  return null;
+}
+async function evBlocked_(ev) {
+  tgPeopleDrop_(ev);
+  const st = settings_(), P = PropertiesService.getScriptProperties(), k = 'BLK_' + ev, today = fmt_(new Date(), 'yyyy-MM-dd');
+  if (P.getProperty(k) === today) return; P.setProperty(k, today);
+  if (st.tg && st.tg.adminChat) (await tgSay_(st.tg.adminChat, '🚫 <b>' + ev + '</b> 전도사님이 봇을 차단했거나 1:1 대화를 지웠어요.\n결석보고서 요청을 1:1로 보낼 수 없어서 연결을 풀었어요. 이제 출석방 일일 보고서에 그분 보고서 쓰기 버튼이 보여요.\n다시 받으려면 그분이 봇 1:1에서 「시작」(/start)만 누르면 돼요.'));
+}
+/** 텔레그램이 알려 주는 1:1 차단 (my_chat_member) */
+async function evBlockUpdate_(m) {
+  if (!m || !m.chat || m.chat.type !== 'private' || !m.from) return;
+  const uid = String(m.from.id), stt = (m.new_chat_member || {}).status; let map = {}; try { map = JSON.parse(PropertiesService.getScriptProperties().getProperty('TG_PEOPLE') || '{}'); } catch (e) { }
+  const evs = Object.keys(map).filter(e => tgPersonId_(e) === uid);
+  if (stt === 'kicked') { (await __forEach(evs, async e => { (await evBlocked_(e)); })); }
+}
 async function evLinkBtn_(ev) { if (!(await botUser_())) return null; return { text: '🔗 ' + ev + ' 전도사님 1:1 연결', url: (await startUrl_('e_' + tgKey_({ t: 'ev', ev: ev }))) }; }
 /** 진행 중인 기수의 담당 전도사님 목록 */
 function liveEvs_() {
@@ -1681,10 +1705,9 @@ async function evLinkBoard_(chat, thread) {
 }
 async function absPrompt_(chat, thread, c, d, s, pre) {
   const uid = tgPersonId_(s['담당전도사']); if (!uid || !(await botUser_())) return null;
-  const k = tgKey_({ t: 'abs', c: c, d: d }), r = (await tgSayT_(uid, '', '❌ <b>' + s['이름'] + '</b> 결석 · ' + c + ' ' + md_(d) + (pre && pre['사유'] ? '\n(어제 확인: ' + pre['사유'] + ')' : '') + '\n→ 결석보고서를 써 주세요', [[{ text: '✍ 결석보고서 쓰기', url: absFormUrl_(c, d, s['수강생ID']) }]]));
-  try { if (r && r.ok) PropertiesService.getScriptProperties().setProperty('ABSMSG_' + c + '|' + d + '|' + s['수강생ID'], JSON.stringify({ chat: String(uid), mid: r.result.message_id })); } catch (e) { }
-  if (r && !r.ok && /403|blocked|chat not found|deactivated/i.test(String(r.description || ''))) { tgPeopleDrop_(s['담당전도사']); return null; }   // 봇을 막았거나 대화를 지운 경우 → 연결을 풀고 출석 보고서 버튼으로
-  return r && r.ok ? r : null;
+  const k = tgKey_({ t: 'abs', c: c, d: d }), r = (await evSay_(s['담당전도사'], '❌ <b>' + s['이름'] + '</b> 결석 · ' + c + ' ' + md_(d) + (pre && pre['사유'] ? '\n(어제 확인: ' + pre['사유'] + ')' : '') + '\n→ 결석보고서를 써 주세요', [[{ text: '✍ 결석보고서 쓰기', url: absFormUrl_(c, d, s['수강생ID']) }]]));
+  try { if (r) PropertiesService.getScriptProperties().setProperty('ABSMSG_' + c + '|' + d + '|' + s['수강생ID'], JSON.stringify({ chat: String(uid), mid: r.result.message_id })); } catch (e) { }
+  return r;
 }
 /** 🩺 시스템 점검 — 데이터 · 기수 설정 · 텔레그램 · 자동 작업을 한 번에 확인 (읽기만 함 · 아무것도 바꾸지 않음) */
 async function healthCheck_() {
@@ -1802,8 +1825,8 @@ async function absRiskDM_(c, s) {
   const cfg = attCfg_(), recs = absRecs_(c, s['수강생ID']); if (!recs.length) return;
   const now = absRiskOf_(recs, cfg), before = absRiskOf_(recs.slice(0, -1), cfg); if (!now || before) return;
   const P = PropertiesService.getScriptProperties(), k = 'RISK_' + c + '|' + s['수강생ID'], d = String(recs[recs.length - 1]['날짜']).slice(0, 10); if (P.getProperty(k) === d) return;
-  const uid = tgPersonId_(s['담당전도사']); P.setProperty(k, d); if (!uid) return;
-  (await tgSay_(uid, '⚠ <b>' + s['이름'] + '</b> 결석 위험 · ' + now.why + ' · ' + c + '\n이번 주 안에 꼭 연락이나 심방으로 챙겨 주세요. 결석이 이어지면 수강을 놓치기 쉬워요.'));
+  P.setProperty(k, d); if (!tgPersonId_(s['담당전도사'])) return;
+  (await evSay_(s['담당전도사'], '⚠ <b>' + s['이름'] + '</b> 결석 위험 · ' + now.why + ' · ' + c + '\n이번 주 안에 꼭 연락이나 심방으로 챙겨 주세요. 결석이 이어지면 수강을 놓치기 쉬워요.'));
 }
 /** 결석을 취소하면 출석방의 「결석보고서를 써 주세요」 메시지를 지움 */
 async function absPromptDrop_(id) {
@@ -1928,6 +1951,7 @@ async function attHandle_(u, st, msg, chat, isGroup) {
   // 1:1 채팅: 전도사님 연결 — 링크(e_) · 그냥 /start(이름이 같으면 바로, 아니면 이름 고르기)
   const evDone = async ev => {
     tgPeopleSet_(ev, from.id);
+    const P1 = PropertiesService.getScriptProperties(); if (P1.getProperty('BLK_' + ev)) { P1.deleteProperty('BLK_' + ev); const st1 = settings_(); if (st1.tg && st1.tg.adminChat) { try { (await tgSay_(st1.tg.adminChat, '✅ <b>' + ev + '</b> 전도사님이 봇 1:1을 다시 연결했어요.')); } catch (e) { } } }
     const dI = droppedIds_(), mine = readTable_('absrep').filter(r => r['상태'] === '미작성' && String(r['담당전도사'] || '') === ev && !dI[String(r['수강생ID'])]);
     (await tgSay_(chat, '✅ <b>' + ev + '</b> 전도사님으로 연결됐어요.\n이제 담당 수강생이 결석하면 결석보고서 요청이 여기 1:1로 와요.' + (mine.length ? '\n\n아직 안 쓴 결석보고서 ' + mine.length + '건 👇' : '')));
     if (mine.length) (await tgSayT_(chat, '', mine.slice(0, 20).map(r => r['이름'] + ' · ' + r['기수명'] + ' ' + md_(String(r['날짜']).slice(0, 10))).join('\n'), mine.slice(0, 20).map(r => [{ text: '✍ ' + r['이름'] + ' ' + md_(String(r['날짜']).slice(0, 10)), url: absFormUrl_(String(r['기수명']), String(r['날짜']).slice(0, 10), r['수강생ID']) }])));
@@ -2063,18 +2087,40 @@ async function absPending_(chat, thread, c, always, nudge) {
   if (nudge) {   // 낮 12시 알림은 전도사님께 1:1로 · 텔레그램을 모르는 분 것만 단체방에
     const evs0 = []; list.forEach(r => { if (evs0.indexOf(evOf(r)) < 0) evs0.push(evOf(r)); });
     const left = (await __filter(evs0, async e => { const uid = e !== '담당 미정' && tgPersonId_(e), xs = list.filter(r => evOf(r) === e); if (!uid) return true;
-      const r = (await tgSayT_(uid, '', '⏰ <b>' + c + '</b> 아직 안 쓴 결석보고서 ' + xs.length + '건이에요\n' + xs.map(r => r['이름'] + '(' + md_(dt(r)) + ')').join(', '), xs.slice(0, 20).map(btn))); return !(r && r.ok); }));
+      const r = (await evSay_(e, '⏰ <b>' + c + '</b> 아직 안 쓴 결석보고서 ' + xs.length + '건이에요\n' + xs.map(r => r['이름'] + '(' + md_(dt(r)) + ')').join(', '), xs.slice(0, 20).map(btn))); return !r; }));
     list = list.filter(r => left.indexOf(evOf(r)) >= 0); if (!list.length) return 1;
   }
   const evs = []; list.forEach(r => { if (evs.indexOf(evOf(r)) < 0) evs.push(evOf(r)); });
   (await tgSayT_(chat, thread, (nudge ? '⏰ ' : '✍ ') + '<b>' + c + '</b> 아직 안 쓴 결석보고서 ' + list.length + '건\n' + evs.map(e => (e === '담당 미정' ? e : tgMention_(e)) + ': ' + list.filter(r => evOf(r) === e).map(r => r['이름'] + '(' + md_(dt(r)) + ')').join(', ')).join('\n'), list.slice(0, 20).map(btn)));
   return list.length;
 }
+/** 저녁 재촉: 어제·그제 결석 보고서가 아직이면 담당 전도사님께 1:1로 한 번 더 (연결 안 된 분은 단체방에 다시 올리지 않음 — 낮 12시 알림·밤 요약에 이미 나옴) */
+async function absNudge2_(c, today) {
+  const dI = droppedIds_(), y = addDays_(today, -2), list = readTable_('absrep').filter(r => String(r['기수명']) === c && r['상태'] === '미작성' && !dI[String(r['수강생ID'])] && String(r['날짜']).slice(0, 10) < today && String(r['날짜']).slice(0, 10) >= y);
+  const evs = []; list.forEach(r => { const e = r['담당전도사'] || ''; if (e && tgPersonId_(e) && evs.indexOf(e) < 0) evs.push(e); }); let n = 0;
+  (await __forEach(evs, async e => { const xs = list.filter(r => r['담당전도사'] === e), dt = r => String(r['날짜']).slice(0, 10);
+    if ((await evSay_(e, '🔔 <b>' + c + '</b> 결석보고서가 아직이에요 — 오늘 안에 부탁드려요\n' + xs.map(r => r['이름'] + '(' + md_(dt(r)) + ')').join(', '), xs.slice(0, 20).map(r => [{ text: '✍ ' + r['이름'] + ' ' + md_(dt(r)), url: absFormUrl_(c, dt(r), r['수강생ID']) }])))) n++; }));
+  return n;
+}
+/** 과 미입력 알림: 최근 3일 수업 중 출석은 했는데 수업 과를 안 고른 날 */
+function lesMissing_(c, today, days) {
+  const att = readTable_('attend'), out = [];
+  for (let i = 1; i <= 3; i++) { const d = addDays_(today, -i); if (days.indexOf(WD_[new Date(d + 'T00:00:00').getDay()]) < 0) continue;
+    if (!att.some(r => String(r['기수명']) === c && String(r['날짜']).slice(0, 10) === d)) continue;
+    if (!lessonOf_(c, d).title) out.push(d); }
+  return out.sort();
+}
+function lesRemind_(c, ds) {
+  const rows = ds.map(d => ({ d: d, t: lessonOf_(c, d).title })), left = rows.filter(x => !x.t);
+  const text = (left.length ? '📖 <b>' + c + '</b> 수업 과를 아직 안 고른 날이 있어요' : '✅ <b>' + c + '</b> 수업 과를 모두 골랐어요') + '\n' + rows.map(x => (x.t ? '✅ ' : '⬜ ') + md_(x.d) + (x.t ? ' · ' + x.t : ' · 미입력')).join('\n') + (left.length ? '\n\n아래 날짜를 눌러 골라 주세요' : '');
+  return { text: text, kb: left.map(x => [{ text: '📖 ' + md_(x.d) + ' 수업 과 고르기', callback_data: 'l:' + tgKey_({ t: 'att', c: c, d: x.d }) + ':m' }]) };
+}
 /** 매분: 수업 날 출석표 · 수업 전날 참석 확인표 · 결석 다음 날 낮 12시 안 쓴 보고서 알림 (하루 한 번씩) */
 async function attTick_(st, now) {
   const cfg = attCfg_(st); if (!cfg.chat || !Object.keys(cfg.topics || {}).length) return 0;
   now = now || new Date(); const today = fmt_(now, 'yyyy-MM-dd'), h = Number(fmt_(now, 'HH'));
   const P = PropertiesService.getScriptProperties(); let done = {}; try { done = JSON.parse(P.getProperty('ATT_DONE') || '{}'); } catch (e) { }
+  if (!P.getProperty('TG_AU2')) { try { const w = ((await tgApi_('getWebhookInfo', {})) || {}).result; if (w && w.url) { const au = w.allowed_updates || []; if (au.indexOf('my_chat_member') < 0) { const r = (await tgApi_('setWebhook', { url: w.url, allowed_updates: ['message', 'edited_message', 'callback_query', 'my_chat_member'], max_connections: 8 })); if (r && r.ok) P.setProperty('TG_AU2', '1'); } else P.setProperty('TG_AU2', '1'); } } catch (e) { } }   // 1:1 차단 알림을 받도록 한 번만
   let n = 0; const cos = readTable_('cohort');
   (await __forEach(Object.keys(cfg.topics), async c => {
     const co = cos.find(r => String(r['기수명']) === c); if (!co || co['상태'] === '종강') return;
@@ -2086,6 +2132,8 @@ async function attTick_(st, now) {
     if (rm < 24 && h >= rm && h < Number(cfg.pre) && days.indexOf(wd(tom)) >= 0 && done['m|' + c] !== today && done['p|' + c] !== today) { done['m|' + c] = today; if ((await preRemind_(cfg.chat, th, c, tom, Number(cfg.pre)))) n++; }
     if (h >= Number(cfg.pre) && days.indexOf(wd(tom)) >= 0 && done['p|' + c] !== today) { done['p|' + c] = today; const s = preSheet_(c, tom); (await tgSayT_(cfg.chat, th, s.text, s.kb)); n++; }
     if (h >= 12 && done['r|' + c] !== today) { done['r|' + c] = today; if ((await absPending_(cfg.chat, th, c, false, true))) n++; }
+    if (h >= 20 && done['r2|' + c] !== today) { done['r2|' + c] = today; try { n += (await absNudge2_(c, today)); } catch (e) { } }
+    if (h >= Number(cfg.hour) && done['L|' + c] !== today) { done['L|' + c] = today; try { const ds = lesMissing_(c, today, days); if (ds.length) { const t = lesRemind_(c, ds), r = (await tgSayT_(cfg.chat, th, t.text, t.kb)); if (r && r.ok) { P.setProperty('LESREM_' + r.result.message_id, JSON.stringify({ c: c, ds: ds })); n++; } } } catch (e) { } }
   }));
   const sh = cfg.sum === undefined ? 21 : Number(cfg.sum);
   if (sh < 24 && h >= sh && done['s'] !== today && st.tg && st.tg.adminChat) { done['s'] = today; try { const t = attSummary_(cfg, today, cos); if (t) { (await tgSay_(st.tg.adminChat, t.text, t.kb)); n++; } } catch (e) { } }
@@ -2146,8 +2194,8 @@ function attSummary_(cfg, today, cos) {
     return '· ' + c + ' 출석 ' + ok + '/' + N + (N ? ' (' + Math.round(ok / N * 100) + '%)' : '') + (ab.length ? ' · ❌ ' + ab.join(', ') : '') + (none ? ' · ⬜ 미체크 ' + none + '명' : '') + (drp.length ? ' · 🚫 탈락 ' + drp.length + '명' : ''); });
   if (todays.length) out.push('<b>오늘 수업</b>\n' + todays.join('\n'));
   const dI = droppedIds_(), pend = readTable_('absrep').filter(r => r['상태'] === '미작성' && !dI[String(r['수강생ID'])] && live.some(co => String(co['기수명']) === String(r['기수명'])));
-  if (pend.length) { const ev = {}; pend.forEach(r => { const e = r['담당전도사'] || '담당 미정'; (ev[e] = ev[e] || []).push(r['이름'] + '(' + md_(String(r['날짜']).slice(0, 10)) + ')'); });
-    out.push('<b>✍ 안 낸 결석보고서 ' + pend.length + '건</b>\n' + Object.keys(ev).map(e => '· ' + e + ': ' + ev[e].join(', ')).join('\n')); }
+  if (pend.length) { const ev = {}; pend.forEach(r => { const e = r['담당전도사'] || '담당 미정'; (ev[e] = ev[e] || []).push((String(r['날짜']).slice(0, 10) <= addDays_(today, -3) ? '‼' : '') + r['이름'] + '(' + md_(String(r['날짜']).slice(0, 10)) + ')'); });
+    out.push('<b>✍ 안 낸 결석보고서 ' + pend.length + '건</b>' + (pend.some(r => String(r['날짜']).slice(0, 10) <= addDays_(today, -3)) ? ' (‼ = 3일 넘음)' : '') + '\n' + Object.keys(ev).map(e => '· ' + e + ': ' + ev[e].join(', ')).join('\n')); }
   const risk = absRiskList_(cfg, cos);
   if (risk.length) out.push('<b>⚠ 결석 위험</b> (최근 ' + (cfg.win || 4) + '회 중 ' + (cfg.risk || 2) + '회 이상 결석)\n' + risk.slice(0, 15).map(x => '· ' + x.name + ' — ' + x.why + ' · ' + x.c + (x.ev ? ' · ' + x.ev : '') + ' · 마지막 결석 ' + md_(x.last)).join('\n'));
   const tm = live.filter(co => classDays_(co).indexOf(WD(tom)) >= 0).map(co => co['기수명']);
@@ -2173,7 +2221,7 @@ async function tgHookSet_(on, url) {
   const P = PropertiesService.getScriptProperties();
   if (!on) { P.deleteProperty('TG_HOOK'); return (await tgApi_('deleteWebhook', {})); }
   const sec = Utilities.getUuid().replace(/-/g, ''); url = url || ScriptApp.getService().getUrl();
-  const r = (await tgApi_('setWebhook', { url: url + '?tg=' + sec, allowed_updates: ['message', 'edited_message', 'callback_query'], max_connections: 8 }));
+  const r = (await tgApi_('setWebhook', { url: url + '?tg=' + sec, allowed_updates: ['message', 'edited_message', 'callback_query', 'my_chat_member'], max_connections: 8 }));
   if (r && r.ok) P.setProperty('TG_HOOK', sec); return r;
 }
 async function tgPoll() {
@@ -2183,7 +2231,7 @@ async function tgPoll() {
   try {
     const P = PropertiesService.getScriptProperties(), off = Number(P.getProperty('TG_OFFSET') || 0);
     if (P.getProperty('TG_HOOK')) { try { (await attTick_(st)); } catch (e) { } return 0; }   // 웹훅이면 메시지는 바로 처리됨 · 여기선 예약 게시만
-    const r = (await tgApi_('getUpdates', { offset: off, timeout: 0, allowed_updates: ['message', 'edited_message', 'callback_query'] }));
+    const r = (await tgApi_('getUpdates', { offset: off, timeout: 0, allowed_updates: ['message', 'edited_message', 'callback_query', 'my_chat_member'] }));
     const ups = (r && r.result) || []; let n = 0;
     (await __forEach(ups, async u => { if (u.update_id < Number(P.getProperty('TG_OFFSET') || 0)) return; P.setProperty('TG_OFFSET', String(u.update_id + 1)); try { (await botHandle_(u, st)); n++; } catch (e) { try { const ch = (u.message || (u.callback_query || {}).message || {}).chat; if (ch) (await tgSay_(ch.id, '⚠ 처리 중 문제가 생겼어요: ' + e.message)); } catch (x) { } } }));
     try { (await attTick_(st)); } catch (e) { }
@@ -2400,7 +2448,7 @@ async function cfMigrate() {
   const out = res.getContentText(); Logger.log('import: ' + res.getResponseCode() + ' ' + out + ' sheets=' + dump.sheets.length + ' files=' + dump.files.length);
   if (out.indexOf('"ok":true') < 0) throw new Error('import 실패: ' + out);
   ScriptApp.getProjectTriggers().filter(t => ['dailyJob', 'tgPoll'].indexOf(t.getHandlerFunction()) >= 0).forEach(t => ScriptApp.deleteTrigger(t));
-  const w = (await tgApi_('setWebhook', { url: CF_URL_ + '?tg=' + sec, allowed_updates: ['message', 'edited_message', 'callback_query'], max_connections: 8 }));
+  const w = (await tgApi_('setWebhook', { url: CF_URL_ + '?tg=' + sec, allowed_updates: ['message', 'edited_message', 'callback_query', 'my_chat_member'], max_connections: 8 }));
   Logger.log('webhook: ' + JSON.stringify(w));
   P.setProperty('CF_LIVE', '1');
   return 'done';
