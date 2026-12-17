@@ -2885,19 +2885,30 @@ function coStudents() {
 }
 function coEditStudent(id) {
   const s = id ? DB.student.find(x => x['수강생ID'] === id) || {} : { '입고일': todayStr() };
-  const bans = [...new Set(DB.student.map(x => x['분반']).filter(Boolean))], evs = [...new Set(DB.student.map(x => x['담당전도사']).concat([(cohortOf(ROLE.cohort) || {})['전도사1'], (cohortOf(ROLE.cohort) || {})['전도사2']]).filter(Boolean))];
-  openDrawer(id ? `${esc(s['이름'])}<small>${esc(ROLE.cohort)}</small>` : '새 수강생<small>' + esc(ROLE.cohort) + '</small>', `${id ? `<input type="hidden" data-k="수강생ID" value="${esc(id)}">` : ''}
+  const evs = [...new Set(DB.student.map(x => x['담당전도사']).concat([(cohortOf(ROLE.cohort) || {})['전도사1'], (cohortOf(ROLE.cohort) || {})['전도사2']]).filter(Boolean))];
+  openDrawer(id ? `${esc(s['이름'])} ${stageBadge(stageOf(s))}<small>${esc(ROLE.cohort)}</small>` : '새 수강생<small>' + esc(ROLE.cohort) + '</small>', `${id ? `<input type="hidden" data-k="수강생ID" value="${esc(id)}">` : ''}
     <div class="form">${id ? `<label class="fld"><span>이름</span><input value="${esc(s['이름'])}" disabled></label>` : F('이름', '이름', '')}${F('성별', '성별', s['성별'], 'select', L('성별').length ? L('성별') : ['남', '여'])}
-      ${F('담당전도사', '담당전도사', s['담당전도사'], 'text', 'dlEv')}
+      ${F('담당전도사', '담당전도사', s['담당전도사'], 'text', 'dlEv')}${F('소속부서', '소속(편입)부서', s['소속부서'], 'select', L('소속부서'))}
       ${id ? `<label class="fld"><span>입고일</span><input value="${esc(s['입고일'] || '')}" disabled></label>` : F('연락처', '연락처', '', 'tel', null, { ph: '010-0000-0000' }) + F('입고일', '입고일', s['입고일'], 'date')}</div>
-    <datalist id="dlEv">${evs.map(x => `<option value="${esc(x)}">`).join('')}</datalist><datalist id="dlBan">${bans.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
-    ${id ? '<p class="muted">이름·입고일·연락처 수정과 탈락 처리는 신학부(관리자)에서 할 수 있어요.</p>' : '<p class="muted">연락처는 신학부로만 전달되고 이 화면에는 보이지 않아요.</p>'}`,
+    <datalist id="dlEv">${evs.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+    <div class="sec">생년월일 <span class="muted" style="font-weight:500">생일은 달력에 자동으로 떠요</span></div>${birthFields(s)}
+    <div class="sec">인도자 · 섬김이 · 교사</div>
+    <div class="form">${F('인도자', '인도자', s['인도자'])}${F('인도자부서', '인도자 부서', s['인도자부서'], 'select', deptOpts(s['인도자부서']))}
+      ${F('섬김이', '섬김이', s['섬김이'])}${F('섬김이부서', '섬김이 부서', s['섬김이부서'], 'select', deptOpts(s['섬김이부서']))}
+      ${F('교사', '교사', s['교사'])}${F('교사부서', '교사 부서', s['교사부서'], 'select', deptOpts(s['교사부서']))}</div>
+    <div class="sec">상세 정보 <span class="muted" style="font-weight:500">앙케이트 항목 · 아는 것만 적어도 돼요</span></div>${detailFields(id)}
+    <div class="sec">메모</div>${F('비고', '', s['비고'], 'area')}
+    ${id ? '<p class="muted">이름·입고일·연락처·주소 수정, 진행 단계와 탈락 처리는 신학부(관리자)에서 할 수 있어요.</p>' : '<p class="muted">연락처는 신학부로만 전달되고 이 화면에는 보이지 않아요.</p>'}`,
     `<span class="sp"></span><button class="btn" onclick="closeDrawer()">취소</button><button class="btn p" onclick="coSaveStudent(this)">저장</button>`);
 }
 async function coSaveStudent(btn) {
-  const v = vals(); if (!v['수강생ID'] && !v['이름']) return toast('이름을 입력하세요', true);
+  const v = vals(), det = {}; Object.keys(v).forEach(k => { if (k.startsWith('d:')) { det[k.slice(2)] = v[k]; delete v[k]; } });
+  if (!v['수강생ID'] && !v['이름']) return toast('이름을 입력하세요', true);
   if (!v['수강생ID'] && DB.student.some(s => s['이름'] === v['이름']) && !await ask('같은 이름이 있어요', v['이름'] + '님이 이미 있습니다. 동명이인으로 추가할까요?', '추가')) return;
-  if (await save('student', [Object.assign({ '기수명': ROLE.cohort }, v)], v['수강생ID'] ? '저장했어요' : v['이름'] + '님을 등록했어요', btn)) { closeDrawer(); render(); }
+  const out = await save('student', [Object.assign({ '기수명': ROLE.cohort }, v)], v['수강생ID'] ? '저장했어요' : v['이름'] + '님을 등록했어요', btn); if (!out) return;
+  const id = out[0]['수강생ID'], had = detailOf(id)['수강생ID'], chg = DKEYS.some(k => String(det[k] || '') !== String(detailOf(id)[k] || ''));
+  if (chg && (had || DKEYS.some(k => det[k]))) await save('survey', [Object.assign({ '수강생ID': id, '기수명': ROLE.cohort, '이름': out[0]['이름'] }, det)]);
+  closeDrawer(); render();
 }
 function editStudent(id) {
   if (isCo()) return coEditStudent(id);
@@ -5239,7 +5250,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-14b';
+const BUILD = '2026-12-17a';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
