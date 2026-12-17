@@ -260,6 +260,7 @@ function clearFails_() { try { if (CacheService.getScriptCache().get('AUTH_FAILS
 function cohortKeys_() {
   try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('COHORT_KEYS') || '{}'); } catch (e) { return {}; }
 }
+const STUDENT_CO_EXTRA = ['소속부서', '생년월일', '실제생년월일', '양음력', '인도자', '인도자부서', '섬김이', '섬김이부서', '교사', '교사부서', '비고'];   // 담당자 화면에서도 보고 고치는 자세한 정보 (연락처·주소는 제외)
 const STUDENT_PUBLIC = ['수강생ID', '기수명', '이름', '성별', '담당전도사', '분반', '입고일', '센터등록일', '중등진급일', '고등진급일', '입교일', '탈락일', '유급일', '유급기수', '이전기수', '출석률'];
 /** 재정 거래 여러 건 지우기 (담당자는 자기 기수만) */
 function finRemove_(ids, c) {
@@ -276,7 +277,8 @@ const COHORT_ACTIONS = {
     const data = {
       staff: [],
       cohort: readTable_('cohort').filter(same),
-      student: readTable_('student').filter(r => same(r) && !r['보관일']).map(r => { const o = {}; STUDENT_PUBLIC.forEach(k => o[k] = r[k]); return o; }),
+      student: readTable_('student').filter(r => same(r) && !r['보관일']).map(r => { const o = {}; STUDENT_PUBLIC.concat(STUDENT_CO_EXTRA).forEach(k => o[k] = r[k]); return o; }),
+      survey: (() => { const ids = {}; readTable_('student').forEach(r => { if (same(r)) ids[String(r['수강생ID'])] = 1; }); return readTable_('survey').filter(r => ids[String(r['수강생ID'])]); })(),
       session: readTable_('session').filter(same),
       attend: readTable_('attend').filter(same),
       summary: readTable_('summary').filter(same),
@@ -293,7 +295,7 @@ const COHORT_ACTIONS = {
   },
   upsert: async (req, c) => {
     if (req.table === 'student') {   // 담당자: 자기 기수에 수강생 추가 · 기본 정보 · 센터 등록일 (이름은 추가할 때만)
-      const ADD = ['이름', '성별', '연락처', '담당전도사', '분반', '입고일'], EDIT = ['성별', '담당전도사', '분반', '센터등록일'];   // 연락처는 담당자 화면에 보이지 않으므로 추가할 때만
+      const ADD = ['이름', '성별', '연락처', '담당전도사', '분반', '입고일'].concat(STUDENT_CO_EXTRA), EDIT = ['성별', '담당전도사', '분반', '센터등록일'].concat(STUDENT_CO_EXTRA);   // 연락처는 담당자 화면에 보이지 않으므로 추가할 때만
       return (await withLock_(() => {
       const mine = {}; readTable_('student').forEach(r => { if (String(r['기수명']) === c) mine[String(r['수강생ID'])] = 1; });
       const rows = (req.rows || [req.row]).map(r => {
@@ -305,7 +307,17 @@ const COHORT_ACTIONS = {
         (id ? EDIT : ADD).forEach(k => { if (r[k] !== undefined) o[k] = k === '이름' ? String(r[k]).trim() : r[k]; });
         return o;
       });
-      return { rows: upsertMany_('student', assignPersonIds_(rows)).map(r => { const o = {}; STUDENT_PUBLIC.forEach(k => o[k] = r[k]); return o; }) };
+      return { rows: upsertMany_('student', assignPersonIds_(rows)).map(r => { const o = {}; STUDENT_PUBLIC.concat(STUDENT_CO_EXTRA).forEach(k => o[k] = r[k]); return o; }) };
+      }));
+    }
+    if (req.table === 'survey') {   // 담당자: 자기 기수 수강생의 상세정보(앙케이트)
+      return (await withLock_(() => {
+        const mine = {}; readTable_('student').forEach(r => { if (String(r['기수명']) === c) mine[String(r['수강생ID'])] = r; });
+        const ok = TABLES.survey.inputs, rows = (req.rows || [req.row]).map(r => {
+          const id = String((r || {})['수강생ID'] || ''); if (!mine[id]) throw new Error('다른 기수의 수강생은 수정할 수 없습니다.');
+          const o = {}; Object.keys(r).forEach(k => { if (ok.indexOf(k) >= 0) o[k] = r[k]; }); o['수강생ID'] = id; o['기수명'] = c; o['이름'] = mine[id]['이름']; return o;
+        });
+        return { rows: upsertMany_('survey', rows) };
       }));
     }
     if (req.table === 'fin') {   // 담당자: 자기 기수 통장 거래만
