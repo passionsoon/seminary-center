@@ -1658,7 +1658,10 @@ async function evLinkBtn_(ev) { if (!(await botUser_())) return null; return { t
 /** 진행 중인 기수의 담당 전도사님 목록 */
 function liveEvs_() {
   const live = {}; readTable_('cohort').forEach(c => { if (String(c['상태'] || '') !== '종강' && String(c['상태'] || '') !== '수료') live[String(c['기수명'])] = 1; });
-  const evs = []; readTable_('student').forEach(s => { const e = String(s['담당전도사'] || '').trim(); if (e && live[String(s['기수명'])] && !s['탈락일'] && !s['보관일'] && evs.indexOf(e) < 0) evs.push(e); }); return evs.sort();
+  const evs = []; readTable_('student').forEach(s => { const e = String(s['담당전도사'] || '').trim(); if (e && live[String(s['기수명'])] && !s['탈락일'] && !s['보관일'] && evs.indexOf(e) < 0) evs.push(e); });
+  // 조직도의 전도사님(후보생 포함)은 맡은 수강생이 아직 없어도(개강 전 기수 등) 연결 대상
+  readTable_('staff').forEach(x => { const e = String(x['이름'] || '').trim(); if (e && String(x['상태'] || '활동') !== '종료' && /전도사/.test(String(x['직책'] || '')) && evs.indexOf(e) < 0) evs.push(e); });
+  return evs.sort();
 }
 async function evLinkBoard_(chat, thread) {
   const evs = liveEvs_(), off = evs.filter(e => !tgPersonId_(e)), kb = [];
