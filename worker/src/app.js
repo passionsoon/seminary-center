@@ -1580,8 +1580,11 @@ async function attReport_(c, d, chat, thread, editOnly) {
   const bar = attBar_([[live + mk, '🟩'], [ab0, '🟥'], [none, '⬜'], [drp.length, '⬛']], n);
   const LS = lessonOf_(c, d);
   const text = '📊 <b>' + c + ' · ' + md_(d) + ' 출석 보고</b>\n📖 ' + (LS.title ? LS.title : LS.course + ' · 수업 과 미입력') + '\n' + bar + '\n재적 ' + n + '명' + (drp.length ? '(탈락 ' + drp.length + ' 포함)' : '') + ' · 출석 ' + (live + mk) + '명 (' + Math.round((live + mk) / n * 100) + '%)\n' + sum +
-    '\n\n' + banTxt + dropTxt + (absR.length ? '\n\n<b>결석보고서</b> ' + okN + '/' + absR.length + ' 제출\n' + absTxt : '') + '\n\n🕘 ' + fmt_(new Date(), 'HH:mm') + ' 기준';
-  const kb = absR.filter(r => !abDone(ab[r[0]])).map(r => [{ text: '✍ ' + r[1] + ' 결석보고서 쓰기 · ' + (r[3] || '담당 미정'), url: absFormUrl_(c, d, r[0]) }]);
+    '\n\n' + banTxt + dropTxt + (absR.length ? '\n\n<b>결석보고서</b> ' + okN + '/' + absR.length + ' 제출 · 📨 담당 전도사님께 1:1로 요청했어요\n' + absTxt : '') + '\n\n🕘 ' + fmt_(new Date(), 'HH:mm') + ' 기준';
+  const pend = absR.filter(r => !abDone(ab[r[0]])), dmOk = r => !!(r[3] && tgPersonId_(r[3]));
+  const kb = pend.filter(r => !dmOk(r)).map(r => [{ text: '✍ ' + r[1] + ' 결석보고서 쓰기 · ' + (r[3] || '담당 미정'), url: absFormUrl_(c, d, r[0]) }]);
+  const offEv = []; pend.forEach(r => { if (r[3] && !dmOk(r) && offEv.indexOf(r[3]) < 0) offEv.push(r[3]); });
+  (await __forEach(offEv, async e => { const b = (await evLinkBtn_(e)); if (b) kb.push([b]); }));
   kb.push([{ text: '✏ 출석 수정', callback_data: 'e:' + k }, { text: '📂 결석보고서 전체', url: SITE_ + '#absrep' }]);
   if (old) { const r = (await tgEdit_(old.chat, old.mid, text, kb)); if (r && (r.ok || /not modified/.test(r.description || ''))) return r; }
   if (editOnly) return null;
@@ -1648,11 +1651,26 @@ async function absForm_(req) {
 }
 /** 결석 → 담당 전도사님께 1:1로 결석보고서 요청 (단체방에는 올리지 않음) · 텔레그램을 아직 모르면 일일 보고서의 버튼으로 */
 function tgPersonId_(ev) { if (!ev) return ''; let m = {}; try { m = JSON.parse(PropertiesService.getScriptProperties().getProperty('TG_PEOPLE') || '{}'); } catch (e) { } const x = m[ev] || {}; return Object.keys(x).sort((a, b) => x[b] - x[a])[0] || ''; }
+/** 전도사님 ↔ 텔레그램 1:1 연결: 링크를 누르고 「시작」만 누르면 연결 (이름을 맞출 필요 없음) */
+function tgPeopleSet_(ev, uid) { const P = PropertiesService.getScriptProperties(); let m = {}; try { m = JSON.parse(P.getProperty('TG_PEOPLE') || '{}'); } catch (e) { } m[ev] = { [uid]: 1000 }; P.setProperty('TG_PEOPLE', JSON.stringify(m)); }
+function tgPeopleDrop_(ev) { const P = PropertiesService.getScriptProperties(); let m = {}; try { m = JSON.parse(P.getProperty('TG_PEOPLE') || '{}'); } catch (e) { } delete m[ev]; P.setProperty('TG_PEOPLE', JSON.stringify(m)); }
+async function evLinkBtn_(ev) { if (!(await botUser_())) return null; return { text: '🔗 ' + ev + ' 전도사님 1:1 연결', url: (await startUrl_('e_' + tgKey_({ t: 'ev', ev: ev }))) }; }
+/** 진행 중인 기수의 담당 전도사님 목록 */
+function liveEvs_() {
+  const live = {}; readTable_('cohort').forEach(c => { if (String(c['상태'] || '') !== '종강' && String(c['상태'] || '') !== '수료') live[String(c['기수명'])] = 1; });
+  const evs = []; readTable_('student').forEach(s => { const e = String(s['담당전도사'] || '').trim(); if (e && live[String(s['기수명'])] && !s['탈락일'] && !s['보관일'] && evs.indexOf(e) < 0) evs.push(e); }); return evs.sort();
+}
+async function evLinkBoard_(chat, thread) {
+  const evs = liveEvs_(), off = evs.filter(e => !tgPersonId_(e)), kb = [];
+  (await __forEach(off, async e => { const b = (await evLinkBtn_(e)); if (b) kb.push([b]); }));
+  return (await tgSayT_(chat, thread, '📨 <b>결석보고서는 담당 전도사님께 1:1로 보내요</b>\n' + evs.map(e => (tgPersonId_(e) ? '✅ ' : '⬜ ') + e).join('\n') + (off.length ? '\n\n⬜ 표시된 전도사님은 아래 본인 이름 버튼 → 봇 화면에서 「시작」 한 번만 누르면 연결돼요.' : '\n\n모두 연결돼 있어요 👍'), kb));
+}
 async function absPrompt_(chat, thread, c, d, s, pre) {
   const uid = tgPersonId_(s['담당전도사']); if (!uid || !(await botUser_())) return null;
   const k = tgKey_({ t: 'abs', c: c, d: d }), r = (await tgSayT_(uid, '', '❌ <b>' + s['이름'] + '</b> 결석 · ' + c + ' ' + md_(d) + (pre && pre['사유'] ? '\n(어제 확인: ' + pre['사유'] + ')' : '') + '\n→ 결석보고서를 써 주세요', [[{ text: '✍ 결석보고서 쓰기', url: absFormUrl_(c, d, s['수강생ID']) }]]));
   try { if (r && r.ok) PropertiesService.getScriptProperties().setProperty('ABSMSG_' + c + '|' + d + '|' + s['수강생ID'], JSON.stringify({ chat: String(uid), mid: r.result.message_id })); } catch (e) { }
-  return r;
+  if (r && !r.ok && /403|blocked|chat not found|deactivated/i.test(String(r.description || ''))) { tgPeopleDrop_(s['담당전도사']); return null; }   // 봇을 막았거나 대화를 지운 경우 → 연결을 풀고 출석 보고서 버튼으로
+  return r && r.ok ? r : null;
 }
 /** 🩺 시스템 점검 — 데이터 · 기수 설정 · 텔레그램 · 자동 작업을 한 번에 확인 (읽기만 함 · 아무것도 바꾸지 않음) */
 async function healthCheck_() {
@@ -1730,7 +1748,7 @@ async function healthCheck_() {
   }
   const evs = []; stu.forEach(s => { if (liveN.indexOf(String(s['기수명'])) >= 0 && s['담당전도사'] && !s['탈락일'] && !s['유급일'] && evs.indexOf(s['담당전도사']) < 0) evs.push(String(s['담당전도사'])); });
   const noDm = evs.filter(e => !tgPersonId_(e));
-  noDm.length ? add('warn', '텔레그램', '1:1 알림이 안 가는 전도사님 ' + noDm.length + '명', '결석보고서 요청·결석 위험 알림이 단체방으로 가요. 봇에게 /start 를 한 번 보내거나 결석보고서 폼을 한 번 쓰면 연결돼요.', noDm, '') : add('ok', '텔레그램', '담당 전도사님 모두 1:1 연결됨');
+  noDm.length ? add('warn', '텔레그램', '1:1 알림이 안 가는 전도사님 ' + noDm.length + '명', '결석보고서 요청·결석 위험 알림이 1:1로 못 가요. 출석방에 「/연결」을 보내면 이름 버튼이 나와요 — 본인이 누르고 「시작」만 누르면 연결돼요.', noDm, '') : add('ok', '텔레그램', '담당 전도사님 모두 1:1 연결됨');
   let trg = []; try { trg = ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction()); } catch (e) { trg = ['dailyJob', 'tgPoll']; }
   const needT = ['dailyJob', 'tgPoll'].filter(f => trg.indexOf(f) < 0);
   needT.length ? add('bad', '자동 작업', '자동 작업(트리거)이 빠져 있음', '매일 보고·출석표 자동 게시가 멈춰요.', needT, '저에게 말씀해 주세요 (setup 다시 실행)') : add('ok', '자동 작업', '자동 작업 정상 (' + trg.join(', ') + ')');
@@ -1879,6 +1897,17 @@ async function attHandle_(u, st, msg, chat, isGroup) {
     (await tgSayT_(chat, thread, '✅ 이 주제방을 <b>' + c + '</b> 출석방으로 연결했어요.\n수업 요일: ' + (days.length ? days.join('·') : '<b>아직 없음</b> — 운영센터 「결석 보고서」에서 정해 주세요') + '\n· 수업 날 ' + cfg.hour + '시 출석표 · 전날 ' + (cfg.remind < 24 ? cfg.remind + '시 연락 알림 · ' : '') + cfg.pre + '시 참석 확인\n· /출석 · /내일 · /결석보고'));
     return true;
   }
+  // 1:1 채팅: 전도사님 연결 링크(e_)
+  const em = !isGroup && text.match(/^\/start\s+e_([0-9a-f]{8})$/);
+  if (em) {
+    const o = tgKeyGet_(em[1]); if (!o || o.t !== 'ev') { (await tgSay_(chat, '링크가 오래됐어요. 출석방에서 다시 눌러 주세요.')); return true; }
+    if (!(await inAttGroup_(cfg, from.id))) { (await tgSay_(chat, '신학부 출석방에 있는 분만 연결할 수 있어요.')); return true; }
+    tgPeopleSet_(o.ev, from.id);
+    const today = fmt_(new Date(), 'yyyy-MM-dd'), dI = droppedIds_(), mine = readTable_('absrep').filter(r => r['상태'] === '미작성' && String(r['담당전도사'] || '') === o.ev && !dI[String(r['수강생ID'])]);
+    (await tgSay_(chat, '✅ <b>' + o.ev + '</b> 전도사님으로 연결됐어요.\n이제 담당 수강생이 결석하면 결석보고서 요청이 여기 1:1로 와요.' + (mine.length ? '\n\n아직 안 쓴 결석보고서 ' + mine.length + '건 👇' : '')));
+    if (mine.length) (await tgSayT_(chat, '', mine.slice(0, 20).map(r => r['이름'] + ' · ' + r['기수명'] + ' ' + md_(String(r['날짜']).slice(0, 10))).join('\n'), mine.slice(0, 20).map(r => [{ text: '✍ ' + r['이름'] + ' ' + md_(String(r['날짜']).slice(0, 10)), url: absFormUrl_(String(r['기수명']), String(r['날짜']).slice(0, 10), r['수강생ID']) }])));
+    return true;
+  }
   // 1:1 채팅: t.me 링크로 들어온 결석보고서(r_) · 불참 사유(p_)
   const sm = !isGroup && text.match(/^\/start\s+([rp])_([0-9a-f]{8})_(\d+)$/);
   const P = PropertiesService.getScriptProperties(), uk = 'TGA_' + chat + '_' + from.id;
@@ -1896,6 +1925,7 @@ async function attHandle_(u, st, msg, chat, isGroup) {
     return true;
   }
   const c0 = inAtt ? attCohortOf_(cfg, thread) : '';
+  if (inAtt && u.message && /^\/연결/.test(text)) { (await evLinkBoard_(chat, thread)); return true; }
   if (inAtt && u.message && c0 && /^\/(출석|내일|결석보고)/.test(text)) {
     const today = fmt_(new Date(), 'yyyy-MM-dd'), m = text.match(/(\d{1,2})[\/.\-](\d{1,2})/), d = m ? today.slice(0, 4) + '-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2) : today;
     if (/^\/출석/.test(text)) { const s = attSheet_(c0, d); (await tgSayT_(chat, thread, s.text, s.kb)); }
