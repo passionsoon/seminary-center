@@ -1483,7 +1483,7 @@ function lessonOf_(c, d) {
 }
 /** 다음에 배울 과 추천: 그 날짜 전의 마지막 수업 제목 다음 과 */
 function lessonNext_(c, d) {
-  const ss = readTable_('session').filter(x => String(x['기수명']) === c && String(x['날짜']).slice(0, 10) < d && String(x['구분'] || '') !== '행사' && lesReal_(x['진도내용'])).sort((a, b) => String(b['날짜']).localeCompare(String(a['날짜'])));
+  const ss = readTable_('session').filter(x => String(x['기수명']) === c && String(x['날짜']).slice(0, 10) < d && String(x['구분'] || '') !== '행사' && lesReal_(x['진도내용']) && ['초등', '중등', '고등'].indexOf(lesCo_(String(x['진도내용']))) >= 0).sort((a, b) => String(b['날짜']).localeCompare(String(a['날짜'])));
   for (const r of ss) { const t = String(r['진도내용']).replace(/\s*·\s*$/, '').trim(), i = LESSONS_.findIndex(x => t === x || t.indexOf(x) === 0 || x.indexOf(t) === 0); if (i >= 0) return i + 1 < LESSONS_.length ? i + 1 : -1; }
   return -1;
 }
@@ -1529,8 +1529,7 @@ function attRender_(o, k, S, back) {
     shKb_(S, r => ({ text: (ATT_IC_[S.m[r[0]]] || '⬜') + ' ' + r[1] + (S.pre[r[0]] === '불참 예정' && !S.m[r[0]] ? ' 🙅' : ''), callback_data: 'a:' + k + ':' + sidNum_(r[0]) })));
   kb.push(none ? [{ text: '✅ 나머지 ' + none + '명 모두 실시간', callback_data: 'a:' + k + ':all' }] : back ? [] : [{ text: '🔄 새로고침', callback_data: 'a:' + k + ':0' }]);
   if (back) kb.push([{ text: '✅ 수정 끝 — 보고서로', callback_data: 'f:' + k }]);
-  if (!kb[kb.length - 1].length) kb.splice(kb.length - 2, 1);
-  return { text: text, kb: kb };
+  return { text: text, kb: kb.filter(r => r.length) };
 }
 function preRender_(o, k, S) {
   if (!S.ros.length) return { text: '🔔 내일 ' + md_(o.d) + ' ' + o.c + ' 수업 — 등록된 수강생이 없어요.', kb: [] };
@@ -1664,7 +1663,7 @@ async function absForm_(req) {
 /** 결석 → 담당 전도사님께 1:1로 결석보고서 요청 (단체방에는 올리지 않음) · 텔레그램을 아직 모르면 일일 보고서의 버튼으로 */
 function tgPersonId_(ev) { if (!ev) return ''; let m = {}; try { m = JSON.parse(PropertiesService.getScriptProperties().getProperty('TG_PEOPLE') || '{}'); } catch (e) { } const x = m[ev] || {}; return Object.keys(x).sort((a, b) => x[b] - x[a])[0] || ''; }
 /** 전도사님 ↔ 텔레그램 1:1 연결: 링크를 누르고 「시작」만 누르면 연결 (이름을 맞출 필요 없음) */
-function tgPeopleSet_(ev, uid) { const P = PropertiesService.getScriptProperties(); let m = {}; try { m = JSON.parse(P.getProperty('TG_PEOPLE') || '{}'); } catch (e) { } m[ev] = { [uid]: 1000 }; P.setProperty('TG_PEOPLE', JSON.stringify(m)); }
+function tgPeopleSet_(ev, uid) { const P = PropertiesService.getScriptProperties(); let m = {}; try { m = JSON.parse(P.getProperty('TG_PEOPLE') || '{}'); } catch (e) { } Object.keys(m).forEach(e => { if (e !== ev && m[e] && m[e][uid]) { delete m[e][uid]; if (!Object.keys(m[e]).length) delete m[e]; } }); m[ev] = { [uid]: 1000 }; P.setProperty('TG_PEOPLE', JSON.stringify(m)); }
 function tgPeopleDrop_(ev) { const P = PropertiesService.getScriptProperties(); let m = {}; try { m = JSON.parse(P.getProperty('TG_PEOPLE') || '{}'); } catch (e) { } delete m[ev]; P.setProperty('TG_PEOPLE', JSON.stringify(m)); }
 async function evLinkBtn_(ev) { if (!(await botUser_())) return null; return { text: '🔗 ' + ev + ' 전도사님 1:1 연결', url: (await startUrl_('e_' + tgKey_({ t: 'ev', ev: ev }))) }; }
 /** 진행 중인 기수의 담당 전도사님 목록 */
@@ -1889,7 +1888,7 @@ async function absSave_(s) {
     if (m) { (await tgEdit_(m.chat, m.mid, '✅ <b>' + s.name + '</b> 결석보고서 작성 완료 · ' + md_(s.d) + '\n사유 ' + v.reason + ' · ' + (v.pre === '진행함' ? '선보강 완료' : v.when ? '보강 ' + v.when.slice(5).replace('-', '/') : '보강 미정') + ' · 작성 ' + s.by, [])); P.deleteProperty('ABSMSG_' + id); } } catch (e) { }
 }
 /** 전도사 이름 ↔ 텔레그램 사용자 (보고서·참석 확인을 누른 사람으로 익힘) */
-function tgPeopleLearn_(ev, from) { if (!ev || !from || !from.id) return; const P = PropertiesService.getScriptProperties(); let m = {}; try { m = JSON.parse(P.getProperty('TG_PEOPLE') || '{}'); } catch (e) { } m[ev] = m[ev] || {}; m[ev][from.id] = (m[ev][from.id] || 0) + 1; P.setProperty('TG_PEOPLE', JSON.stringify(m)); }
+function tgPeopleLearn_(ev, from) { if (!ev || !from || !from.id || !sameName_([from.first_name, from.last_name].filter(Boolean).join(' '), ev)) return; const P = PropertiesService.getScriptProperties(); let m = {}; try { m = JSON.parse(P.getProperty('TG_PEOPLE') || '{}'); } catch (e) { } m[ev] = m[ev] || {}; m[ev][from.id] = (m[ev][from.id] || 0) + 1; P.setProperty('TG_PEOPLE', JSON.stringify(m)); }
 function tgMention_(ev) { let m = {}; try { m = JSON.parse(PropertiesService.getScriptProperties().getProperty('TG_PEOPLE') || '{}'); } catch (e) { } const x = m[ev] || {}, id = Object.keys(x).sort((a, b) => x[b] - x[a])[0]; return id ? '<a href="tg://user?id=' + id + '">' + ev + '</a>' : ev; }
 const sameName_ = (a, b) => { const n = x => String(x || '').replace(/\s|전도사|님/g, '').split('').sort().join(''); return !!n(a) && n(a) === n(b); };
 async function inAttGroup_(cfg, uid) { try { const r = (await tgApi_('getChatMember', { chat_id: cfg.chat, user_id: uid })); return !!(r && r.ok && ['creator', 'administrator', 'member', 'restricted'].indexOf(r.result.status) >= 0); } catch (e) { return false; } }
@@ -1901,9 +1900,10 @@ async function attHandle_(u, st, msg, chat, isGroup) {
   const inAtt = isGroup && String(chat) === String(cfg.chat), mine = /^([apbrqef]:|n$)/.test(data);
   if (cq && mine && !inAtt && !/^b:/.test(data)) { (await cbAnswer_(cq)); return true; }
   if (data === 'n') { (await cbAnswer_(cq)); return true; }
-  if (u.message && text && text.charAt(0) !== '/' && from.id) {   // 특강·기타·행사 제목 답장
+  if (u.message && !u.edited && text && text.charAt(0) !== '/' && from.id) {   // 특강·기타·행사 제목 답장
     let pin = null; try { pin = JSON.parse(CacheService.getScriptCache().get('LESIN_' + chat + '_' + from.id) || 'null'); } catch (e) { }
-    if (pin) {
+    const rt = u.message.reply_to_message, rid = rt ? Number(rt.message_id) : 0;
+    if (pin && (rid === Number(pin.q) || (!isGroup && !rid) || (isGroup && !pin.q && String(thread) === String(pin.th || '')))) {
       const o = tgKeyGet_(pin.k); CacheService.getScriptCache().remove('LESIN_' + chat + '_' + from.id);
       if (o && o.t === 'att') {
         const t = String(text).replace(/\s+/g, ' ').trim().slice(0, 60), title = pin.kind + ' · ' + t;
@@ -1969,7 +1969,7 @@ async function attHandle_(u, st, msg, chat, isGroup) {
   const c0 = inAtt ? attCohortOf_(cfg, thread) : '';
   if (inAtt && u.message && /^\/연결/.test(text)) { (await evLinkBoard_(chat, thread)); return true; }
   if (inAtt && u.message && c0 && /^\/(출석|내일|결석보고)/.test(text)) {
-    const today = fmt_(new Date(), 'yyyy-MM-dd'), m = text.match(/(\d{1,2})[\/.\-](\d{1,2})/), d = m ? today.slice(0, 4) + '-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2) : today;
+    const today = fmt_(new Date(), 'yyyy-MM-dd'), m = text.match(/(\d{1,2})[\/.\-](\d{1,2})/), d0 = m ? today.slice(0, 4) + '-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2) : today, d = d0 > addDays_(today, 60) ? (Number(d0.slice(0, 4)) - 1) + d0.slice(4) : d0;   // 1월에 「/출석 12/29」 → 작년 12월
     if (/^\/출석/.test(text)) { const s = attSheet_(c0, d); (await tgSayT_(chat, thread, s.text, s.kb)); }
     else if (/^\/내일/.test(text)) { const co = readTable_('cohort').find(r => String(r['기수명']) === c0), days = classDays_(co); let n = addDays_(today, 1); for (let i = 0; i < 7 && days.length && days.indexOf(WD_[new Date(n + 'T00:00:00').getDay()]) < 0; i++) n = addDays_(n, 1); const s = preSheet_(c0, n); (await tgSayT_(chat, thread, s.text, s.kb)); if (n === addDays_(today, 1)) preMarkPosted_(c0, n); }
     else (await absPending_(chat, thread, c0, true));
@@ -2000,7 +2000,7 @@ async function attHandle_(u, st, msg, chat, isGroup) {
       const kind = LES_FREE_[Number(v.slice(1))] || LES_FREE_[1]; (await cbAnswer_(cq, { text: '✏ ' + kind[0] + ' 제목을 답장으로 보내 주세요' }));
       const who = '<a href="tg://user?id=' + from.id + '">' + (from.first_name || '') + '</a>';
       const q = (await tgApi_('sendMessage', Object.assign({ chat_id: String(chat), parse_mode: 'HTML', text: '✏ ' + who + ' <b>' + o.c + ' ' + md_(o.d) + '</b> ' + kind[0] + ' 제목을 <b>이 메시지에 답장</b>으로 보내 주세요', reply_markup: { force_reply: true, selective: true, input_field_placeholder: kind[0] + ' 제목' } }, thread ? { message_thread_id: Number(thread) } : {})));
-      try { CacheService.getScriptCache().put('LESIN_' + chat + '_' + from.id, JSON.stringify({ k: k, kind: kind[1], mid: msg.message_id, q: q && q.ok ? q.result.message_id : 0 }), 600); } catch (e) { }
+      try { CacheService.getScriptCache().put('LESIN_' + chat + '_' + from.id, JSON.stringify({ k: k, kind: kind[1], mid: msg.message_id, th: thread, q: q && q.ok ? q.result.message_id : 0 }), 600); } catch (e) { }
       return true;
     }
     let toast = '';
@@ -2048,7 +2048,7 @@ async function attHandle_(u, st, msg, chat, isGroup) {
   }
   if (s && u.message && text && text.charAt(0) !== '/') { (await absAnswer_(chat, thread, uk, s, text)); return true; }
   if (!isGroup && u.message && !u.edited && text && text.charAt(0) !== '/' && !tgRole_(st, chat) && cfg.chat && (await inAttGroup_(cfg, from.id))) {   // 출석방 사람이 1:1에 글을 보냈는데 쓰는 중인 보고서가 없을 때
-    const mine2 = readTable_('absrep').filter(r => r['상태'] === '미작성' && sameName_(by, r['담당전도사']));
+    const dI2 = droppedIds_(), mine2 = readTable_('absrep').filter(r => r['상태'] === '미작성' && !dI2[String(r['수강생ID'])] && (sameName_(by, r['담당전도사']) || String(tgPersonId_(r['담당전도사'])) === String(from.id)));
     (await tgSay_(chat, mine2.length ? '✍ 아직 안 쓴 결석보고서예요. 아래에서 고르면 바로 시작해요.' : '지금 쓰고 있는 결석보고서가 없어요.\n출석방 일일 보고서의 「✍ ○○ 결석보고서 쓰기」 버튼을 눌러 주세요.',
       mine2.length ? mine2.slice(0, 20).map(r => [{ text: '✍ ' + r['이름'] + ' ' + md_(String(r['날짜']).slice(0, 10)) + ' (' + r['기수명'] + ')', url: absFormUrl_(String(r['기수명']), String(r['날짜']).slice(0, 10), r['수강생ID']) }]) : undefined));
     return true;
