@@ -1579,7 +1579,7 @@ async function shPersist_(o, k, ids, by, from, chat, thread) {
     bumpCache_();
   }));
   const P9 = PropertiesService.getScriptProperties();
-  if (o.t === 'att' && !P9.getProperty('REPEDIT_' + o.c + '|' + o.d) && (done || P9.getProperty('REPMSG_' + o.c + '|' + o.d))) (await attReport_(o.c, o.d, chat, thread));
+  if (o.t === 'att' && !P9.getProperty('REPEDIT_' + o.c + '|' + o.d) && (done || P9.getProperty('REPMSG_' + o.c + '|' + o.d))) { (await attReport_(o.c, o.d, chat, thread)); if (done) { try { (await attNagClear_(o.c, o.d)); } catch (e) { } } }
 }
 /** 기수별 일일 출석 보고서 — 다 체크되면 올라오고, 이후 수정·결석보고서 작성 때마다 같은 메시지가 고쳐짐 */
 async function attReport_(c, d, chat, thread, editOnly) {
@@ -2027,7 +2027,7 @@ async function attHandle_(u, st, msg, chat, isGroup) {
   }
   if (cq && /^f:/.test(data)) {   // 수정 끝 → 다시 일일 보고서로
     const o = tgKeyGet_(data.slice(2)); if (!o) { (await cbAnswer_(cq)); return true; }
-    (await cbAnswer_(cq, { text: '보고서를 고쳤어요' })); PropertiesService.getScriptProperties().deleteProperty('REPEDIT_' + o.c + '|' + o.d); (await attReport_(o.c, o.d, chat, thread)); return true;
+    (await cbAnswer_(cq, { text: '보고서를 고쳤어요' })); PropertiesService.getScriptProperties().deleteProperty('REPEDIT_' + o.c + '|' + o.d); (await attReport_(o.c, o.d, chat, thread)); try { if (!attOpen_(o.c, o.d)) (await attNagClear_(o.c, o.d)); } catch (e) { } return true;
   }
   if (cq && /^l:/.test(data)) {   // 수업 과 고르기
     const [, k, v] = data.split(':'), o = tgKeyGet_(k); if (!o || o.t !== 'att') { (await cbAnswer_(cq, { text: '오래된 표예요. /출석 으로 새 표를 받아 주세요.' })); return true; }
@@ -2127,6 +2127,33 @@ function lesRemind_(c, ds) {
   const text = (left.length ? '📖 <b>' + c + '</b> 수업 과를 아직 안 고른 날이 있어요' : '✅ <b>' + c + '</b> 수업 과를 모두 골랐어요') + '\n' + rows.map(x => (x.t ? '✅ ' : '⬜ ') + md_(x.d) + (x.t ? ' · ' + x.t : ' · 미입력')).join('\n') + (left.length ? '\n\n아래 날짜를 눌러 골라 주세요' : '');
   return { text: text, kb: left.map(x => [{ text: '📖 ' + md_(x.d) + ' 수업 과 고르기', callback_data: 'l:' + tgKey_({ t: 'att', c: c, d: x.d }) + ':m' }]) };
 }
+/** 그날 출석 보고서가 아직 확정 안 됨? — 미체크가 남았거나, 「출석 수정」을 누른 채 「수정 끝」을 안 누름. 휴강·명단 없음은 제외 */
+function attOpen_(c, d) {
+  if (readTable_('session').some(r => String(r['기수명']) === c && String(r['날짜']).slice(0, 10) === d && /휴강/.test(String(r['상태'] || '') + String(r['구분'] || '')))) return null;
+  const P = PropertiesService.getScriptProperties(), o = { t: 'att', c: c, d: d }, k = tgKey_(o), S = shState_(o, k); if (!S.ros.length) return null;
+  const none = S.ros.filter(r => !S.m[r[0]]).map(r => r[1]), editing = !!P.getProperty('REPEDIT_' + c + '|' + d), rep = !!P.getProperty('REPMSG_' + c + '|' + d);
+  if (!none.length && !editing) return null;   // 다 체크됨 = 확정 (보고서는 그때 자동으로 올라감)
+  return { none: none, editing: editing, n: S.ros.length, rep: rep };
+}
+/** 확정 독촉 — 22시 알림 · 자정 넘으면 독촉(+신학부장님 1:1) · 아침에 한 번 더. 새 알림을 올리면 앞 알림은 지움 · 확정되면 알림도 지움 */
+async function attNag_(cfg, st, c, d, co, lv) {
+  const x = attOpen_(c, d); if (!x) { (await attNagClear_(c, d)); return 0; }
+  const P = PropertiesService.getScriptProperties(), th = cfg.topics[c], sh = P.getProperty('ATTSH_' + c + '|' + d), cid = String(cfg.chat).replace(/^-100/, '');
+  const who = [co['강사'], co['전도사1'], co['전도사2']].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).map(nm => { const u = tgPersonId_(nm); return u ? '<a href="tg://user?id=' + u + '">' + nm + '</a>' : nm; }).join(' · ');
+  const what = x.editing ? '✏ 「출석 수정」을 누른 뒤 <b>「수정 끝」</b>을 안 눌렀어요' : '⬜ 미체크 <b>' + x.none.length + '명</b>: ' + x.none.slice(0, 15).join(' · ') + (x.none.length > 15 ? ' 외 ' + (x.none.length - 15) + '명' : '');
+  const head = lv === 1 ? '⏰ <b>' + c + '</b> 오늘(' + md_(d) + ') 출석 보고서가 아직 확정되지 않았어요' : lv === 2 ? '🚨 <b>' + c + '</b> ' + md_(d) + ' 출석 보고서가 자정이 지나도록 확정되지 않았어요' : '🚨 <b>' + c + '</b> ' + md_(d) + ' 출석 보고서 — 아직 미확정이에요 (다시 알려요)';
+  const tail = lv === 1 ? '자정 전까지 마저 체크해 주세요. 다 체크하면 일일 보고서가 자동으로 확정돼요.' : '지금 바로 체크해서 확정해 주세요.';
+  const kb = sh ? [[{ text: '📋 그날 출석표로 가기', url: 'https://t.me/c/' + cid + '/' + (th ? th + '/' : '') + sh }]] : undefined;
+  (await attNagClear_(c, d));
+  const r = (await tgSayT_(cfg.chat, th, head + '\n' + what + (who ? '\n👤 ' + who : '') + '\n' + tail, kb));
+  if (r && r.ok) P.setProperty('ATTNAG_' + c + '|' + d, JSON.stringify({ chat: String(cfg.chat), mid: r.result.message_id }));
+  if (lv === 2 && st.tg && st.tg.adminChat) { try { (await tgSay_(st.tg.adminChat, '🚨 <b>' + c + '</b> ' + md_(d) + ' 출석 보고서가 자정이 지나도록 미확정이에요\n' + what.replace(/<\/?b>/g, '') + (who ? '\n👤 ' + who.replace(/<[^>]+>/g, '') : ''))); } catch (e) { } }
+  return 1;
+}
+async function attNagClear_(c, d) {
+  const P = PropertiesService.getScriptProperties(), k = 'ATTNAG_' + c + '|' + d; let m = null; try { m = JSON.parse(P.getProperty(k) || 'null'); } catch (e) { }
+  if (!m) return; P.deleteProperty(k); try { (await tgApi_('deleteMessage', { chat_id: m.chat, message_id: m.mid })); } catch (e) { }
+}
 /** 매분: 수업 날 출석표 · 수업 전날 참석 확인표 · 결석 다음 날 낮 12시 안 쓴 보고서 알림 (하루 한 번씩) */
 async function attTick_(st, now) {
   const cfg = attCfg_(st); if (!cfg.chat || !Object.keys(cfg.topics || {}).length) return 0;
@@ -2138,12 +2165,16 @@ async function attTick_(st, now) {
     const co = cos.find(r => String(r['기수명']) === c); if (!co || co['상태'] === '종강') return;
     const st0 = String(co['개강일'] || '').slice(0, 10); if (st0 && today < st0 && addDays_(today, 1) < st0) return;   // 개강 전에는 출석표·알림을 올리지 않음
     const days = classDays_(co), th = cfg.topics[c], wd = d => WD_[new Date(d + 'T00:00:00').getDay()];
-    if (h >= Number(cfg.hour) && days.indexOf(wd(today)) >= 0 && done['a|' + c] !== today && !(st0 && today < st0)) { done['a|' + c] = today; const s = attSheet_(c, today); (await tgSayT_(cfg.chat, th, s.text, s.kb)); n++; }
+    if (h >= Number(cfg.hour) && days.indexOf(wd(today)) >= 0 && done['a|' + c] !== today && !(st0 && today < st0)) { done['a|' + c] = today; const s = attSheet_(c, today), r0 = (await tgSayT_(cfg.chat, th, s.text, s.kb)); if (r0 && r0.ok) P.setProperty('ATTSH_' + c + '|' + today, String(r0.result.message_id)); n++; }
     const tom = addDays_(today, 1);
     const rm = cfg.remind === undefined ? 18 : Number(cfg.remind);
     if (rm < 24 && h >= rm && h < Number(cfg.pre) && days.indexOf(wd(tom)) >= 0 && done['m|' + c] !== today && done['p|' + c] !== today) { done['m|' + c] = today; if ((await preRemind_(cfg.chat, th, c, tom, Number(cfg.pre)))) n++; }
     if (h >= Number(cfg.pre) && days.indexOf(wd(tom)) >= 0 && done['p|' + c] !== today) { done['p|' + c] = today; const s = preSheet_(c, tom); (await tgSayT_(cfg.chat, th, s.text, s.kb)); n++; }
     if (h >= 12 && done['r|' + c] !== today) { done['r|' + c] = today; if ((await absPending_(cfg.chat, th, c, false, true))) n++; }
+    const yd = addDays_(today, -1), posted = d => !!P.getProperty('ATTSH_' + c + '|' + d) || done['a|' + c] === d;
+    if (h >= 22 && days.indexOf(wd(today)) >= 0 && posted(today) && done['u1|' + c] !== today) { done['u1|' + c] = today; try { n += (await attNag_(cfg, st, c, today, co, 1)); } catch (e) { } }
+    if (h < Number(cfg.hour) && days.indexOf(wd(yd)) >= 0 && posted(yd) && done['u2|' + c] !== yd) { done['u2|' + c] = yd; try { n += (await attNag_(cfg, st, c, yd, co, 2)); } catch (e) { } }
+    if (h >= Number(cfg.hour) && days.indexOf(wd(yd)) >= 0 && posted(yd) && done['u3|' + c] !== yd) { done['u3|' + c] = yd; try { n += (await attNag_(cfg, st, c, yd, co, 3)); } catch (e) { } }
     if (h >= 20 && done['r2|' + c] !== today) { done['r2|' + c] = today; try { n += (await absNudge2_(c, today)); } catch (e) { } }
     if (h >= Number(cfg.hour) && done['L|' + c] !== today) { done['L|' + c] = today; try { const ds = lesMissing_(c, today, days); if (ds.length) { const t = lesRemind_(c, ds), r = (await tgSayT_(cfg.chat, th, t.text, t.kb)); if (r && r.ok) { P.setProperty('LESREM_' + r.result.message_id, JSON.stringify({ c: c, ds: ds })); n++; } } } catch (e) { } }
   }));
