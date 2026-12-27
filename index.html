@@ -2899,7 +2899,12 @@ function coEditStudent(id) {
     <div class="sec">상세 정보 <span class="muted" style="font-weight:500">앙케이트 항목 · 아는 것만 적어도 돼요</span></div>${detailFields(id)}
     <div class="sec">메모</div>${F('비고', '', s['비고'], 'area')}
     ${id ? '<p class="muted">이름·입고일·연락처·주소 수정, 진행 단계와 탈락 처리는 신학부(관리자)에서 할 수 있어요.</p>' : '<p class="muted">연락처는 신학부로만 전달되고 이 화면에는 보이지 않아요.</p>'}`,
-    `<span class="sp"></span><button class="btn" onclick="closeDrawer()">취소</button><button class="btn p" onclick="coSaveStudent(this)">저장</button>`);
+    `${id ? `<button class="btn d" onclick="coDelStudent(${attr(id)})">삭제</button>` : ''}<span class="sp"></span><button class="btn" onclick="closeDrawer()">취소</button><button class="btn p" onclick="coSaveStudent(this)">저장</button>`);
+}
+async function coDelStudent(id) {
+  const s = DB.student.find(x => x['수강생ID'] === id) || {};
+  if (!await ask(s['이름'] + '님 삭제', '이 기수 명단에서 빼고 신학부 「휴지통」으로 옮겨요. 출석 기록은 그대로 남고, 신학부에서 언제든 되살릴 수 있어요.\n수업을 듣다가 그만둔 분은 삭제 대신 신학부에 탈락 처리를 부탁해 주세요.', '삭제', true)) return;
+  if (await save('student', [{ '수강생ID': id, '보관일': todayStr() }], s['이름'] + '님을 휴지통으로 옮겼어요')) { DB.student = DB.student.filter(x => x['수강생ID'] !== id); closeDrawer(); render(); }
 }
 async function coSaveStudent(btn) {
   const v = vals(), det = {}; Object.keys(v).forEach(k => { if (k.startsWith('d:')) { det[k.slice(2)] = v[k]; delete v[k]; } });
@@ -5410,7 +5415,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load', 'wk'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-19a';
+const BUILD = '2026-12-27a';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
