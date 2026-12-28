@@ -1983,13 +1983,13 @@ async function attHandle_(u, st, msg, chat, isGroup) {
   if (cq && /^g:/.test(data)) {   // 보강 확인 답
     const pr = data.split(':'), o = tgKeyGet_(pr[1]), v = pr[2], P = PropertiesService.getScriptProperties(); if (!o || o.t !== 'mk') { (await cbAnswer_(cq, { text: '오래된 버튼이에요' })); return true; }
     const ak = 'MKA_' + o.c + '|' + o.d + '|' + o.sid, today = fmt_(new Date(), 'yyyy-MM-dd');
-    if (v === 'w') { P.setProperty(ak, 'wait'); (await cbAnswer_(cq, { text: '알겠어요. 48시간이 지나면 한 번 더 여쭐게요' })); }
-    else if (v === 'x') { P.setProperty(ak, 'no'); (await cbAnswer_(cq, { text: '결석으로 둘게요' })); }
-    else { const mk = addDays_(o.d, Number(v)); if (mk > today) { (await cbAnswer_(cq, { text: '아직 오지 않은 날이에요' })); return true; }
-      const err = (await mkApply_(o, mk, by)); if (err) { (await cbAnswer_(cq, { text: err, show_alert: true })); return true; }
-      P.setProperty(ak, 'yes:' + mk); (await cbAnswer_(cq, { text: md_(mk) + ' 보강으로 바꿨어요' })); }
     let mm = null; try { mm = JSON.parse(P.getProperty('MKM_' + chat + '_' + msg.message_id) || 'null'); } catch (e) { }
-    if (mm) { const sh = mkRender_(mm.L, mm.stage, today); (await tgEdit_(chat, msg.message_id, sh.text, sh.kb)); }
+    if (v === 'w') { P.setProperty(ak, 'wait' + ((mm && mm.stage) || 1)); (await cbAnswer_(cq, { text: '알겠어요. 다음 확인 때 한 번 더 여쭐게요' })); }
+    else if (v === 'x') { P.setProperty(ak, 'no'); (await cbAnswer_(cq, { text: '결석으로 둘게요' })); }
+    else { const mk = v === 'y' ? (today <= addDays_(o.d, 2) ? today : addDays_(o.d, 2)) : addDays_(o.d, Number(v)); if (mk > today) { (await cbAnswer_(cq, { text: '아직 오지 않은 날이에요' })); return true; }
+      const err = (await mkApply_(o, mk, by)); if (err) { (await cbAnswer_(cq, { text: err, show_alert: true })); return true; }
+      P.setProperty(ak, 'yes:' + mk); (await cbAnswer_(cq, { text: '보강으로 바꿨어요 ✅' })); }
+    if (mm) { const sh = mkRender_(mm.L, mm.stage, today, mm.admin); (await tgEdit_(chat, msg.message_id, sh.text, sh.kb)); }
     return true;
   }
   if (cq && !isGroup && /^v:/.test(data)) {
@@ -2169,29 +2169,31 @@ async function attNagClear_(c, d) {
   const P = PropertiesService.getScriptProperties(), k = 'ATTNAG_' + c + '|' + d; let m = null; try { m = JSON.parse(P.getProperty(k) || 'null'); } catch (e) { }
   if (!m) return; P.deleteProperty(k); try { (await tgApi_('deleteMessage', { chat_id: m.chat, message_id: m.mid })); } catch (e) { }
 }
-/** 보강 확인 — 결석한 분의 담당 전도사님께 1:1로 「보강했나요?」 · 보강한 날을 누르면 출석이 「보강」으로 바뀜 (48시간 = 수업일 포함 3일 안의 날짜만)
- *  1차: 수업 다음 날 21시 · 최종: 수업 3일 뒤 10시 (48시간이 지난 뒤 한 번 더, 「안 했어요」= 결석 확정) */
+/** 보강 확인 — 결석한 분의 담당 전도사님께 1:1로 「보강했나요?」 → ✅ 했어요 / ❌ 안 했어요 (했어요 = 출석부가 「보강」으로)
+ *  1차: 수업 다음 날 21시 · 2차: 이틀 뒤 21시(48시간 마지막 날) · 최종: 사흘 뒤 10시 (「안 했어요」 = 결석 확정)
+ *  1:1 연결이 안 된 전도사님(또는 담당 미정) 몫은 신학부장님께 1:1로 같은 버튼을 보냄 */
 const mkAns_ = (c, d, sid) => PropertiesService.getScriptProperties().getProperty('MKA_' + c + '|' + d + '|' + sid) || '';
 async function mkAsk_(cfg, today, stage) {
-  const d = addDays_(today, stage === 1 ? -1 : -3), live = {}; readTable_('cohort').forEach(r => { if (r['상태'] !== '종강' && cfg.topics[String(r['기수명'])] !== undefined) live[String(r['기수명'])] = 1; });
+  const d = addDays_(today, -stage), live = {}; readTable_('cohort').forEach(r => { if (r['상태'] !== '종강' && cfg.topics[String(r['기수명'])] !== undefined) live[String(r['기수명'])] = 1; });
   const stu = {}; readTable_('student').forEach(x => stu[String(x['수강생ID'])] = x);
-  const rows = readTable_('attend').filter(r => live[String(r['기수명'])] && String(r['날짜']).slice(0, 10) === d && r['출석'] === '결석' && !(Number(r['회차']) > 1000)).filter(r => { const x = stu[String(r['수강생ID'])]; if (!x || dropped_(x) || x['유급일'] || x['보관일']) return false; const a = mkAns_(String(r['기수명']), d, String(r['수강생ID'])); return stage === 1 ? !a : !/^(yes|no)/.test(a); });
-  const by = {}; rows.forEach(r => { const x = stu[String(r['수강생ID'])], ev = x['담당전도사'] || ''; if (!ev || !tgPersonId_(ev)) return; (by[ev] = by[ev] || []).push({ c: String(r['기수명']), d: d, sid: String(r['수강생ID']), name: x['이름'] }); });
-  let n = 0; (await __forEach(Object.keys(by), async ev => { const sh = mkRender_(by[ev], stage, today), r = (await evSay_(ev, sh.text, sh.kb)); if (r && r.result) { PropertiesService.getScriptProperties().setProperty('MKM_' + r.result.chat.id + '_' + r.result.message_id, JSON.stringify({ L: by[ev], stage: stage })); n++; } }));
+  const rows = readTable_('attend').filter(r => live[String(r['기수명'])] && String(r['날짜']).slice(0, 10) === d && r['출석'] === '결석' && !(Number(r['회차']) > 1000)).filter(r => { const x = stu[String(r['수강생ID'])]; if (!x || dropped_(x) || x['유급일'] || x['보관일']) return false; const a = mkAns_(String(r['기수명']), d, String(r['수강생ID'])); return stage === 3 ? !/^(yes|no)/.test(a) : (!a || (/^wait/.test(a) && a !== 'wait' + stage)); });
+  const by = {}, orphan = []; rows.forEach(r => { const x = stu[String(r['수강생ID'])], ev = x['담당전도사'] || '', it = { c: String(r['기수명']), d: d, sid: String(r['수강생ID']), name: x['이름'], ev: ev || '담당 미정' }; if (ev && tgPersonId_(ev)) (by[ev] = by[ev] || []).push(it); else orphan.push(it); });
+  const P = PropertiesService.getScriptProperties(); let n = 0;
+  const keep = (r, L, adm) => { if (r && r.result) { P.setProperty('MKM_' + r.result.chat.id + '_' + r.result.message_id, JSON.stringify({ L: L, stage: stage, admin: !!adm })); n++; } };
+  (await __forEach(Object.keys(by), async ev => { const sh = mkRender_(by[ev], stage, today), r = (await evSay_(ev, sh.text, sh.kb)); if (r) keep(r, by[ev]); else orphan.push.apply(orphan, by[ev]); }));
+  const st = settings_(); if (orphan.length && st.tg && st.tg.adminChat) { const sh = mkRender_(orphan, stage, today, true); try { keep((await tgSay_(st.tg.adminChat, sh.text, sh.kb)), orphan, true); } catch (e) { } }
   return n;
 }
-function mkRender_(L, stage, today) {
-  const abs = {}; readTable_('absrep').forEach(r => abs[String(r['보고ID'])] = r);
-  let text = (stage === 1 ? '🔁 <b>보강 확인</b>' : '🔁 <b>보강 최종 확인</b> · 48시간이 지났어요') + '\n결석한 분이 보강했으면 <b>보강한 날</b>을 눌러 주세요. 출석부가 「보강」으로 바뀌어요.\n';
+function mkRender_(L, stage, today, admin) {
+  const last = stage === 3, dl = x => md_(addDays_(x.d, 2));
+  let text = (last ? '🔁 <b>보강 최종 확인</b> · 48시간이 지났어요' : stage === 2 ? '🔁 <b>보강 확인</b> · 오늘이 보강 마지막 날이에요' : '🔁 <b>보강 확인</b>') + (admin ? '\n<i>담당 전도사님이 봇과 1:1 연결이 안 돼서 신학부장님께 보내요</i>' : '') + '\n결석한 분이 보강했나요? 했으면 <b>✅ 했어요</b>를 눌러 주세요. 출석부가 「보강」으로 바뀌어요.\n';
   const kb = [];
-  L.forEach(x => { const a = mkAns_(x.c, x.d, x.sid), ok = /^yes/.test(a);
-    text += '\n' + (ok ? '✅' : a === 'no' ? '❌' : a === 'wait' ? '⏳' : '⬜') + ' <b>' + x.name + '</b> · ' + x.c + ' ' + md_(x.d) + ' 결석' + (ok ? ' → ' + md_(a.slice(4)) + ' 보강으로 바꿨어요' : a === 'no' ? ' → 보강 안 함 (결석)' : a === 'wait' ? ' → 아직 안 함' : '');
-    if (ok || a === 'no' || (a === 'wait' && stage === 1)) return;
-    const k = tgKey_({ t: 'mk', c: x.c, d: x.d, sid: x.sid }), ab = abs[x.c + '|' + x.d + '|' + x.sid] || {}, btn = [];
-    if (ab['선보강'] === '진행함') btn.push({ text: '✅ 선보강 함', callback_data: 'g:' + k + ':0' });
-    for (let i = 0; i <= 2; i++) { const dd = addDays_(x.d, i); if (dd > today) break; btn.push({ text: '✅ ' + md_(dd), callback_data: 'g:' + k + ':' + i }); }
-    kb.push([{ text: '👤 ' + x.name + ' — 보강한 날을 눌러 주세요', callback_data: 'n' }]); kb.push(btn.slice(0, 4));
-    kb.push([{ text: stage === 1 ? '⏳ 아직 안 했어요' : '❌ 안 했어요 (결석 확정)', callback_data: 'g:' + k + ':' + (stage === 1 ? 'w' : 'x') }]);
+  L.forEach(x => { const a0 = mkAns_(x.c, x.d, x.sid), ok = /^yes/.test(a0), a = /^wait/.test(a0) ? 'wait' : a0;
+    text += '\n' + (ok ? '✅' : a === 'no' ? '❌' : a === 'wait' ? '⏳' : '⬜') + ' <b>' + x.name + '</b> · ' + x.c + ' ' + md_(x.d) + ' 결석' + (admin ? ' · 담당 ' + (x.ev || '-') : '') + (ok ? ' → 보강으로 바꿨어요' : a === 'no' ? ' → 보강 안 함 (결석)' : a === 'wait' ? ' → 아직 안 함' + (last ? '' : ' (' + dl(x) + '까지 하면 보강 인정)') : '');
+    if (ok || a === 'no' || a0 === 'wait' + stage) return;   // 이 메시지에서 「아직」을 누른 분은 다음 확인 때 다시 물어요
+    const k = tgKey_({ t: 'mk', c: x.c, d: x.d, sid: x.sid });
+    kb.push([{ text: '👤 ' + x.name + ' (' + md_(x.d) + ' 결석)', callback_data: 'n' }]);
+    kb.push([{ text: '✅ 했어요', callback_data: 'g:' + k + ':y' }].concat(last ? [{ text: '❌ 안 했어요', callback_data: 'g:' + k + ':x' }] : [{ text: '⏳ 아직', callback_data: 'g:' + k + ':w' }, { text: '❌ 안 할 거예요', callback_data: 'g:' + k + ':x' }]));
   });
   if (!kb.length) text += '\n\n모두 확인했어요. 고맙습니다 🙏';
   return { text: text, kb: kb };
@@ -2232,8 +2234,8 @@ async function attTick_(st, now) {
     if (h >= 20 && done['r2|' + c] !== today) { done['r2|' + c] = today; try { n += (await absNudge2_(c, today)); } catch (e) { } }
     if (h >= Number(cfg.hour) && done['L|' + c] !== today) { done['L|' + c] = today; try { const ds = lesMissing_(c, today, days); if (ds.length) { const t = lesRemind_(c, ds), r = (await tgSayT_(cfg.chat, th, t.text, t.kb)); if (r && r.ok) { P.setProperty('LESREM_' + r.result.message_id, JSON.stringify({ c: c, ds: ds })); n++; } } } catch (e) { } }
   }));
-  if (h >= 21 && done['mk1'] !== today) { done['mk1'] = today; try { n += (await mkAsk_(cfg, today, 1)); } catch (e) { } }
-  if (h >= 10 && done['mk2'] !== today) { done['mk2'] = today; try { n += (await mkAsk_(cfg, today, 2)); } catch (e) { } }
+  if (h >= 21 && done['mk1'] !== today) { done['mk1'] = today; try { n += (await mkAsk_(cfg, today, 1)); } catch (e) { } try { n += (await mkAsk_(cfg, today, 2)); } catch (e) { } }
+  if (h >= 10 && done['mk3'] !== today) { done['mk3'] = today; try { n += (await mkAsk_(cfg, today, 3)); } catch (e) { } }
   const sh = cfg.sum === undefined ? 21 : Number(cfg.sum);
   if (sh < 24 && h >= sh && done['s'] !== today && st.tg && st.tg.adminChat) { done['s'] = today; try { const t = attSummary_(cfg, today, cos); if (t) { (await tgSay_(st.tg.adminChat, t.text, t.kb)); n++; } } catch (e) { } }
   const wk = cfg.week === undefined ? 8 : Number(cfg.week);
