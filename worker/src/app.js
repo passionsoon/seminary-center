@@ -1439,7 +1439,7 @@ function sessionFor_(c, d) {
   return ss.filter(r => Number(r['회차']) <= 1000).reduce((m, r) => Math.max(m, Number(r['회차'])), 0) + 1;
 }
 const ATT_IC_ = { '실시간': '✅', '보강': '🔁', '결석': '❌' }, PRE_ST_ = ['', '참석 예정', '불참 예정', '연락 안 됨'], PRE_IC_ = { '참석 예정': '🙆', '불참 예정': '🙅', '연락 안 됨': '📵' };
-const ATT_NEXT_ = { '': '결석', '실시간': '결석', '결석': '실시간', '보강': '결석' };   // 이름을 누르면 ❌결석, 한 번 더 누르면 ✅실시간 (잘못 눌러도 한 번 더 누르면 원래대로) · 보강은 사이트에서
+const ATT_NEXT_ = { '': '결석', '실시간': '결석', '결석': '보강', '보강': '실시간' };   // 이름을 누를 때마다 ❌결석 → 🔁보강 → ✅실시간 (한 바퀴 돌면 원래대로)) · 보강은 사이트에서
 const banOf_ = s => s['담당전도사'] ? String(s['담당전도사']) + ' 전도사' : '담당 미정';   // 분반 = 담당 전도사 (따로 적지 않음)
 async function botUser_() { const P = PropertiesService.getScriptProperties(); let u = P.getProperty('BOT_USERNAME'); if (!u) { try { u = (((await tgApi_('getMe', {})) || {}).result || {}).username || ''; if (u) P.setProperty('BOT_USERNAME', u); } catch (e) { } } return u || ''; }
 const startUrl_ = async p => 'https://t.me/' + (await botUser_()) + '?start=' + p;
@@ -1538,9 +1538,9 @@ function attRender_(o, k, S, back) {
   const cnt = st => S.ros.filter(r => S.m[r[0]] === st).length, none = S.ros.filter(r => !S.m[r[0]]).length, bo = S.mode === '보강';
   const L = lessonOf_(o.c, o.d);
   const text = '📋 <b>' + o.c + '</b> ' + md_(o.d) + ' 출석\n📖 ' + (L.title ? '<b>' + L.title + '</b>' : L.course + ' · <b>수업 과를 아직 안 골랐어요</b> (아래 📖 버튼)') + '\n✅ ' + cnt('실시간') + ' · 🔁 ' + cnt('보강') + ' · ❌ ' + cnt('결석') + (none ? ' · ⬜ 미체크 ' + none : ' · <b>체크 완료</b>') +
-    '\n\n① 결석한 사람 이름을 누르세요 → ❌ (잘못 눌렀으면 한 번 더 → ✅)\n② 보강은 「🔁 보강 체크」로 바꾼 뒤 이름을 누르세요 → 🔁\n③ 「나머지 모두 실시간」 → 일일 보고서가 올라가요' +
-    (S.ros.some(r => S.pre[r[0]] === '불참 예정') ? '\n🙅 = 어제 불참 예정' : '') + (bo ? '\n\n<b>🔁 지금은 보강 체크 중이에요</b>' : '');
-  const kb = [[{ text: L.title ? '📖 수업 과 바꾸기' : '📖 오늘 수업 과 고르기 (초등·중등·고등)', callback_data: 'l:' + k + ':m' }], [{ text: (bo ? '' : '👉 ') + '❌ 결석 체크', callback_data: 'a:' + k + ':mx' }, { text: (bo ? '👉 ' : '') + '🔁 보강 체크', callback_data: 'a:' + k + ':mb' }]].concat(
+    '\n\n① 이름을 누를 때마다 ❌ 결석 → 🔁 보강 → ✅ 실시간으로 바뀌어요\n② 결석·보강만 누르고 「나머지 모두 실시간」 → 일일 보고서가 올라가요' +
+    (S.ros.some(r => S.pre[r[0]] === '불참 예정') ? '\n🙅 = 어제 불참 예정' : '') + '';
+  const kb = [[{ text: L.title ? '📖 수업 과 바꾸기' : '📖 오늘 수업 과 고르기 (초등·중등·고등)', callback_data: 'l:' + k + ':m' }], ].concat(
     shKb_(S, r => ({ text: (ATT_IC_[S.m[r[0]]] || '⬜') + ' ' + r[1] + (S.pre[r[0]] === '불참 예정' && !S.m[r[0]] ? ' 🙅' : ''), callback_data: 'a:' + k + ':' + sidNum_(r[0]) })));
   kb.push(none ? [{ text: '✅ 나머지 ' + none + '명 모두 실시간', callback_data: 'a:' + k + ':all' }] : back ? [] : [{ text: '🔄 새로고침', callback_data: 'a:' + k + ':0' }]);
   if (back) kb.push([{ text: '✅ 수정 끝 — 보고서로', callback_data: 'f:' + k }]);
@@ -2067,7 +2067,7 @@ async function attHandle_(u, st, msg, chat, isGroup) {
       else if (num !== '0') {
         const sid = sidOf_(num), r = S.ros.find(x => x[0] === sid);
         if (r) {
-          const cur = S.m[sid] || '', nx = o.t === 'att' ? (cur === (S.mode || '결석') ? '실시간' : (S.mode || '결석')) : ({ '': '참석 예정', '참석 예정': '불참 예정', '불참 예정': '연락 안 됨', '연락 안 됨': '참석 예정' })[cur];
+          const cur = S.m[sid] || '', nx = o.t === 'att' ? ATT_NEXT_[cur] : ({ '': '참석 예정', '참석 예정': '불참 예정', '불참 예정': '연락 안 됨', '연락 안 됨': '참석 예정' })[cur];
           S.m[sid] = nx; ids = [sid]; toast = r[1] + ' ' + ((o.t === 'att' ? ATT_IC_ : PRE_IC_)[nx] || '') + ' ' + nx;
           if (o.t === 'pre' && nx === '불참 예정' && (await botUser_())) url = (await startUrl_('p_' + k + '_' + num));
         }
