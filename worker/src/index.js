@@ -2,6 +2,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { Store, makeGas } from './gas.js';
 import { makeApp } from './app.js';
+import { godflixTick } from './godflix.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
 const DBS = new Set(['main', 'staging']);
@@ -62,6 +63,7 @@ export class Core extends DurableObject {
       const P = G.PropertiesService.getScriptProperties(), k = kstNow(), today = k.toISOString().slice(0, 10);
       let h = 21; try { h = Number(app.settings_().tg.hour) || 21; } catch (e) { }
       if (k.getUTCHours() >= h && P.getProperty('CF_DAILY') !== today) { P.setProperty('CF_DAILY', today); try { await app.dailyJob(); log.push('daily'); } catch (e) { log.push('daily! ' + e.message); } }
+      try { const g = await godflixTick(G); if (g) log.push(g); } catch (e) { log.push('gf! ' + e.message); }   // 🔗 갓플릭스 명단 연동
     });
     return new Response(log.join(' '));
   }
