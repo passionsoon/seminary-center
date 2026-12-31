@@ -34,25 +34,36 @@ export function godflixSnapshot(G) {
   return live.map(n => ({ name: n, students: by[n] }));
 }
 
+async function post_(G, obj) {
+  const res = await G.UrlFetchApp.fetch(GODFLIX_API, { method: 'post', contentType: 'text/plain;charset=utf-8', payload: JSON.stringify(obj), muteHttpExceptions: true });
+  try { return JSON.parse(res.getContentText()); } catch (e) { return { success: false, error: '응답 오류 ' + res.getResponseCode() }; }
+}
+// 연결 열쇠: 없으면 새로 만들어 연결 (갓플릭스가 아직 연결 전일 때만 받아 줌)
+async function pair_(G, P) {
+  let key = P.getProperty('GODFLIX_KEY');
+  if (!key) { key = (G.Utilities.getUuid() + G.Utilities.getUuid()).replace(/-/g, ''); P.setProperty('GODFLIX_KEY', key); }
+  const r = await post_(G, { action: 'g_dc_pair', key });
+  return r && r.success ? key : null;
+}
+
 export async function godflixTick(G, force) {
   const P = G.PropertiesService.getScriptProperties();
-  const key = P.getProperty('GODFLIX_KEY');
-  if (!key) return 'gf: 열쇠 없음';
   const now = Date.now(), lastTry = Number(P.getProperty('GODFLIX_TRY') || 0);
   if (!force && now - lastTry < EVERY - 30e3) return '';
   P.setProperty('GODFLIX_TRY', String(now));
+  let key = P.getProperty('GODFLIX_KEY');
+  if (!key && !(key = await pair_(G, P))) return 'gf: 연결 대기';
   const snap = godflixSnapshot(G);
   const body = JSON.stringify(snap);
   const hash = G.Utilities.base64Encode(G.Utilities.computeDigest(G.Utilities.DigestAlgorithm.SHA_256, body, G.Utilities.Charset.UTF_8).map(b => b & 255));
   const lastAt = Number(P.getProperty('GODFLIX_AT') || 0);
   if (!force && hash === P.getProperty('GODFLIX_HASH') && now - lastAt < RECHECK) return 'gf: 그대로';
-  const res = await G.UrlFetchApp.fetch(GODFLIX_API, { method: 'post', contentType: 'text/plain;charset=utf-8', payload: JSON.stringify({ action: 'g_dc_sync', src: 'cf', key, cohorts: snap }), muteHttpExceptions: true });
-  let r = null; try { r = JSON.parse(res.getContentText()); } catch (e) { }
+  let r = await post_(G, { action: 'g_dc_sync', src: 'cf', key, cohorts: snap });
+  if (r && !r.success && /열쇠/.test(String(r.error || '')) && (key = await pair_(G, P))) r = await post_(G, { action: 'g_dc_sync', src: 'cf', key, cohorts: snap });
   if (r && r.success) {
     P.setProperty('GODFLIX_HASH', hash); P.setProperty('GODFLIX_AT', String(now));
-    P.setProperty('GODFLIX_LAST', JSON.stringify({ at: now, added: (r.added || []).length, removed: (r.removed || []).length, cohortsNew: r.cohortsNew || [] }));
     return 'gf: 보냄 +' + (r.added || []).length + ' -' + (r.removed || []).length;
   }
   P.deleteProperty('GODFLIX_HASH');
-  return 'gf! ' + (r ? r.error : res.getResponseCode());
+  return 'gf! ' + (r ? r.error : '');
 }
