@@ -37,6 +37,7 @@ export class Core extends DurableObject {
       });
     }
     if (u.pathname === '/__tick') return this.run(() => this.tick(base));
+    if (u.pathname === '/__gf') return this.run(() => this.call(base, async (app, G) => { const P = G.PropertiesService.getScriptProperties(); return new Response(JSON.stringify({ log: P.getProperty('GODFLIX_LOG') || '', key: !!P.getProperty('GODFLIX_KEY'), at: P.getProperty('GODFLIX_AT') || '' }), { headers: CORS }); }));   // 🔗 갓플릭스 연동 상태 (비밀값 없음)
     if (req.method === 'POST') {
       const text = await req.text(), param = Object.fromEntries(u.searchParams);
       return this.run(async () => {
@@ -63,7 +64,7 @@ export class Core extends DurableObject {
       const P = G.PropertiesService.getScriptProperties(), k = kstNow(), today = k.toISOString().slice(0, 10);
       let h = 21; try { h = Number(app.settings_().tg.hour) || 21; } catch (e) { }
       if (k.getUTCHours() >= h && P.getProperty('CF_DAILY') !== today) { P.setProperty('CF_DAILY', today); try { await app.dailyJob(); log.push('daily'); } catch (e) { log.push('daily! ' + e.message); } }
-      try { const g = await godflixTick(G); if (g) log.push(g); } catch (e) { log.push('gf! ' + e.message); }   // 🔗 갓플릭스 명단 연동
+      try { const g = await godflixTick(G); if (g) { log.push(g); P.setProperty('GODFLIX_LOG', k.toISOString().slice(0, 16) + ' ' + g); } } catch (e) { log.push('gf! ' + e.message); P.setProperty('GODFLIX_LOG', k.toISOString().slice(0, 16) + ' gf! ' + e.message); }   // 🔗 갓플릭스 명단 연동
     });
     return new Response(log.join(' '));
   }
