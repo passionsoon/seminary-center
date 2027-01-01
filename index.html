@@ -959,6 +959,70 @@ html.dark body{background:var(--bg)}html.dark .card,html.dark .tw{border-color:#
 .oc-nbd{font-size:10.5px;font-weight:800;color:#a06400}.oc-sh{font-size:10.5px;font-weight:700;color:#5b6b7f}.oc-nbt{font-size:12px;font-weight:800;color:#a06400;background:#fff4d6;border-radius:999px;padding:2px 9px}
 .oc-cnt .nbk{background:#fff8e6;border-color:#f2c14e}.oc-cnt .nbk b{color:#c07c00}
 
+/* ═════════ v7: 총회 신학부 행정 시스템(2026-12) 톤 — Pretendard Variable · 남색 글자 · 등급 5단계 타일 ═════════ */
+:root{--ink:#14233a;--bg:#f8fafc}
+h1{font-weight:800;letter-spacing:-.03em}.card h3{font-weight:800;letter-spacing:-.02em}
+.dx-hd .dx-bar{width:5px;height:30px;border-radius:3px;background:#16805a;display:inline-block}
+.dx-cnt{border:1px solid;border-radius:7px;padding:3px 9px;font-size:12px;font-weight:800}
+.dx-grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(300px,1fr);gap:14px}
+.dx-core{display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:stretch}
+.dx-row{display:flex;align-items:stretch;gap:6px}.dx-row>.dx-t{flex:1}
+.dx-ar{align-self:center;color:#94a3b8;font-weight:900;font-size:20px}
+.dx-t{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;border:2px solid;border-radius:14px;padding:16px 8px 12px;min-height:150px;text-decoration:none;transition:transform .12s,box-shadow .12s}
+.dx-t:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,35,58,.12)}
+.dx-t .dx-g{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.22);white-space:nowrap}
+.dx-t b{font-size:18px;font-weight:900;letter-spacing:-.03em;margin-top:14px}.dx-t small{font-size:11px;opacity:.8;font-weight:700}
+.dx-t strong{font-size:27px;font-weight:900;letter-spacing:-.03em;line-height:1.15}.dx-t em{font-style:normal;font-size:11px;opacity:.85}
+.dx-t .dx-d{font-style:normal;font-size:11px;font-weight:800}.dx-t .dx-d.dn{color:inherit;opacity:.9}
+.dx-t.big{min-height:100%}.dx-t.big b{font-size:21px}.dx-t.big strong{font-size:38px}
+.dx-rd{width:100%;max-width:360px;display:block;margin:0 auto}
+.dx-foc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.dx-foc>a{display:flex;flex-direction:column;gap:6px;border:1.5px solid #c9dcf5;background:#f5f9ff;border-radius:12px;padding:12px 14px;color:inherit;text-decoration:none}
+.dx-foc>a.hot{border-color:#eba8b2;background:#fff5f6}.dx-foc>a b{font-size:15px;font-weight:800}.dx-foc>a.hot b{color:#b4233a}.dx-foc p{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.dx-k{border-left:4px solid var(--kc);display:flex;flex-direction:column;gap:4px}.dx-k .l{font-size:13px;font-weight:800;color:var(--kc)}.dx-k .v{font-size:25px;font-weight:900;letter-spacing:-.03em;color:var(--ink)}
+.dx-sv{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dx-sv>div{flex:1;min-width:150px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}.dx-sv>div.ok{border-color:#a7dcc0;background:#f1faf5}
+.dx-sv span{font-size:12.5px;font-weight:700;color:var(--sub)}.dx-sv b{font-size:24px;font-weight:900}.dx-sv small{font-size:12px;color:var(--ink2)}.dx-sv em{font-style:normal;color:#94a3b8;font-weight:900;font-size:20px}
+.cert-t select{padding:4px 6px;font-size:12.5px;border-radius:7px;min-width:72px}.cert-t select.cs-ok{background:#eaf7f0;border-color:#a7dcc0;color:#15603f;font-weight:700}.cert-t select.cs-bad{background:#fdeef0;border-color:#eba8b2;color:#b4233a;font-weight:700}.cert-t input[type=date]{padding:4px 6px;font-size:12.5px}
+.htbl tr.tot td{background:#f4f7fb;border-top:2px solid var(--line)}
+@media (max-width:1000px){.dx-grid{grid-template-columns:1fr}.dx-foc{grid-template-columns:1fr}}
+@media (max-width:760px){.dx-core{grid-template-columns:1fr}.dx-row{flex-wrap:wrap}.dx-row>.dx-t{flex:1 1 44%}.dx-ar{display:none}.dx-t strong{font-size:22px}}
+
+/* 결석보고서 표 보기 */
+.ab-tw{box-shadow:none;border:1px solid var(--line);border-radius:12px;max-height:70vh;overflow:auto}
+.ab-t thead th{position:sticky;top:0;z-index:1;background:#f4f7fb}
+.ab-t tbody tr{cursor:pointer}.ab-t tbody tr:hover td{background:#f5f9ff}
+.ab-t tr.pend td{background:#fff6f7}.ab-t tr.pend td:first-child{box-shadow:inset 4px 0 0 var(--bad)}
+.ab-t tr.sep td{border-top:2px solid var(--line)}
+.ab-t td{vertical-align:middle;font-size:13.5px}.ab-t .ab-care-c{color:var(--ink2);max-width:320px;font-size:12.5px}
+.ab-ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.ab-ev>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}.ab-ev>div.on{border-color:#eba8b2;background:#fff6f7}
+.ab-ev small{color:var(--sub);font-size:12px}.ab-evn{display:flex;gap:10px;margin-top:6px;font-size:12.5px;color:var(--sub)}.ab-evn b{color:var(--ink);font-size:15px}.ab-evn .bad b{color:var(--bad)}
+
+/* 신학부 비서 채팅 */
+.cb-fab{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:12px 18px;background:#14233a;color:#fff;font:inherit;font-weight:800;font-size:15px;box-shadow:0 10px 28px rgba(20,35,58,.35);cursor:pointer}
+.cb-fab span{font-size:14px}.cb-fab.on{opacity:.0;pointer-events:none}
+.cb-panel{position:fixed;right:20px;bottom:20px;z-index:61;width:min(440px,calc(100vw - 24px));height:min(640px,calc(100vh - 40px));display:none;flex-direction:column;background:var(--surface,#fff);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(20,35,58,.28);overflow:hidden}
+.cb-panel.on{display:flex}
+.cb-hd{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#14233a;color:#fff}.cb-hd small{opacity:.75;font-size:12px}.cb-hd button{margin-left:auto;background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
+.cb-log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#f6f8fb}
+.cb-m{max-width:92%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.55}
+.cb-m.me{align-self:flex-end;background:#2b6cb8;color:#fff;border-bottom-right-radius:4px}
+.cb-m.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.cb-m a{font-weight:700;display:inline-block;margin-top:6px}
+.cb-tw{overflow:auto;margin:6px 0}.cb-tw table{border-collapse:collapse;font-size:12.5px;width:100%}.cb-tw th{background:#f1f4f9;text-align:left;padding:5px 7px;white-space:nowrap}.cb-tw td{padding:5px 7px;border-top:1px solid var(--line);vertical-align:top}
+.cb-grp{margin:6px 0}.cb-ul{margin:6px 0;padding-left:18px}.cb-card{border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:6px 0;display:flex;flex-direction:column;gap:4px}
+.cb-nums{display:flex;gap:12px;flex-wrap:wrap}.cb-nums b{font-size:15px}
+.cb-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-top:1px solid var(--line);scrollbar-width:none}.cb-chips::-webkit-scrollbar{display:none}.cb-chips .chip{white-space:nowrap}
+.cb-in{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}.cb-in input{flex:1;min-width:0}
+@media print{.cb-fab,.cb-panel{display:none!important}}
+/* 맛디아식 분석 (탈락 흐름 · 등록 후 출석 · 월별 표 · 홈 추이) */
+.fl-row{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin-top:6px}.fl-s{flex:1;min-width:108px;background:#eef6ee;border:1px solid #d6e9d6;border-radius:12px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}.fl-s span{font-size:12px;font-weight:700;color:#4e5968}.fl-s b{font-size:22px;font-weight:900;letter-spacing:-.02em}.fl-s small{font-size:11.5px;color:#6b7684}.fl-s.bad{background:#fff1f2;border-color:#f3a9b3}.fl-s.bad b{color:#c62839}
+.fl-ar{align-self:center;font-style:normal;color:#8bb38b;font-weight:800}.fl-ar.dn{color:#c62839;font-size:12px}.fl-note{margin-top:12px;background:#fff8e6;border:1px solid #f3dfa5;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#5c4a12}
+.rw-bars{display:flex;gap:16px;align-items:flex-end;height:180px;padding:8px 6px 0}.rw-bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.rw-bars i{width:100%;max-width:70px;background:linear-gradient(#3d8b67,#1f5c45);border-radius:8px 8px 0 0;display:block}.rw-bars em{font-style:normal;font-weight:800;font-size:14px}.rw-bars small{font-size:11px;color:#8592a3}.rw-bars span{font-size:12px;font-weight:700;margin-top:4px}
+table.mon-t th,table.mon-t td{text-align:center}table.mon-t tr.mon-sum td{background:#eef6ee;border-top:2px solid #3d8b67}
+.ht-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.ht-c{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit;margin-top:0!important}.ht-t{font-size:13px;font-weight:700;color:#4e5968}.ht-v{font-size:28px;font-weight:900}.ht-v small{font-size:14px;margin-left:2px}
+.ht-bars{display:flex;gap:4px;align-items:flex-end;height:80px;margin-top:6px}.ht-bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.ht-bars i{width:100%;max-width:18px;background:#3d8b67;border-radius:4px 4px 0 0;display:block}.ht-bars em{font-style:normal;font-size:9.5px;font-weight:700;color:#4e5968}.ht-bars span{font-size:9.5px;color:#8592a3}.ht-svg{width:100%;height:auto;margin-top:4px}
+.td-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-bottom:14px}.td-i{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit}.td-i.warn{border-color:#f3c77a;background:#fffaf0}.td-i div{flex:1;display:flex;flex-direction:column;gap:2px}.td-i small{color:#6b7684;font-size:12px}.td-ic{font-size:20px}.td-go{color:#8592a3;font-weight:800}
+@media (max-width:760px){.ht-g{grid-template-columns:1fr}.fl-ar{display:none}.fl-s{min-width:30%}}
 </style>
 </head>
 <body>
@@ -4638,70 +4702,6 @@ function deckPdf() {
   const html = [...document.querySelectorAll('#deck .sld')].map(s => s.outerHTML.replace(/style="transform:[^"]*"/, '').replace(/contenteditable="true"/g, '')).join('');
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${deckName()}</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"><style>${css}
     @page{size:13.333in 7.5in;margin:0}html,body{margin:0;background:#fff}.sld{transform:none!important;page-break-after:always;break-after:page;box-shadow:none;border-radius:0}
-/* ═════════ v7: 총회 신학부 행정 시스템(2026-12) 톤 — Pretendard Variable · 남색 글자 · 등급 5단계 타일 ═════════ */
-:root{--ink:#14233a;--bg:#f8fafc}
-h1{font-weight:800;letter-spacing:-.03em}.card h3{font-weight:800;letter-spacing:-.02em}
-.dx-hd .dx-bar{width:5px;height:30px;border-radius:3px;background:#16805a;display:inline-block}
-.dx-cnt{border:1px solid;border-radius:7px;padding:3px 9px;font-size:12px;font-weight:800}
-.dx-grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(300px,1fr);gap:14px}
-.dx-core{display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:stretch}
-.dx-row{display:flex;align-items:stretch;gap:6px}.dx-row>.dx-t{flex:1}
-.dx-ar{align-self:center;color:#94a3b8;font-weight:900;font-size:20px}
-.dx-t{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;border:2px solid;border-radius:14px;padding:16px 8px 12px;min-height:150px;text-decoration:none;transition:transform .12s,box-shadow .12s}
-.dx-t:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,35,58,.12)}
-.dx-t .dx-g{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.22);white-space:nowrap}
-.dx-t b{font-size:18px;font-weight:900;letter-spacing:-.03em;margin-top:14px}.dx-t small{font-size:11px;opacity:.8;font-weight:700}
-.dx-t strong{font-size:27px;font-weight:900;letter-spacing:-.03em;line-height:1.15}.dx-t em{font-style:normal;font-size:11px;opacity:.85}
-.dx-t .dx-d{font-style:normal;font-size:11px;font-weight:800}.dx-t .dx-d.dn{color:inherit;opacity:.9}
-.dx-t.big{min-height:100%}.dx-t.big b{font-size:21px}.dx-t.big strong{font-size:38px}
-.dx-rd{width:100%;max-width:360px;display:block;margin:0 auto}
-.dx-foc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.dx-foc>a{display:flex;flex-direction:column;gap:6px;border:1.5px solid #c9dcf5;background:#f5f9ff;border-radius:12px;padding:12px 14px;color:inherit;text-decoration:none}
-.dx-foc>a.hot{border-color:#eba8b2;background:#fff5f6}.dx-foc>a b{font-size:15px;font-weight:800}.dx-foc>a.hot b{color:#b4233a}.dx-foc p{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.5}
-.dx-k{border-left:4px solid var(--kc);display:flex;flex-direction:column;gap:4px}.dx-k .l{font-size:13px;font-weight:800;color:var(--kc)}.dx-k .v{font-size:25px;font-weight:900;letter-spacing:-.03em;color:var(--ink)}
-.dx-sv{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dx-sv>div{flex:1;min-width:150px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}.dx-sv>div.ok{border-color:#a7dcc0;background:#f1faf5}
-.dx-sv span{font-size:12.5px;font-weight:700;color:var(--sub)}.dx-sv b{font-size:24px;font-weight:900}.dx-sv small{font-size:12px;color:var(--ink2)}.dx-sv em{font-style:normal;color:#94a3b8;font-weight:900;font-size:20px}
-.cert-t select{padding:4px 6px;font-size:12.5px;border-radius:7px;min-width:72px}.cert-t select.cs-ok{background:#eaf7f0;border-color:#a7dcc0;color:#15603f;font-weight:700}.cert-t select.cs-bad{background:#fdeef0;border-color:#eba8b2;color:#b4233a;font-weight:700}.cert-t input[type=date]{padding:4px 6px;font-size:12.5px}
-.htbl tr.tot td{background:#f4f7fb;border-top:2px solid var(--line)}
-@media (max-width:1000px){.dx-grid{grid-template-columns:1fr}.dx-foc{grid-template-columns:1fr}}
-@media (max-width:760px){.dx-core{grid-template-columns:1fr}.dx-row{flex-wrap:wrap}.dx-row>.dx-t{flex:1 1 44%}.dx-ar{display:none}.dx-t strong{font-size:22px}}
-
-/* 결석보고서 표 보기 */
-.ab-tw{box-shadow:none;border:1px solid var(--line);border-radius:12px;max-height:70vh;overflow:auto}
-.ab-t thead th{position:sticky;top:0;z-index:1;background:#f4f7fb}
-.ab-t tbody tr{cursor:pointer}.ab-t tbody tr:hover td{background:#f5f9ff}
-.ab-t tr.pend td{background:#fff6f7}.ab-t tr.pend td:first-child{box-shadow:inset 4px 0 0 var(--bad)}
-.ab-t tr.sep td{border-top:2px solid var(--line)}
-.ab-t td{vertical-align:middle;font-size:13.5px}.ab-t .ab-care-c{color:var(--ink2);max-width:320px;font-size:12.5px}
-.ab-ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.ab-ev>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}.ab-ev>div.on{border-color:#eba8b2;background:#fff6f7}
-.ab-ev small{color:var(--sub);font-size:12px}.ab-evn{display:flex;gap:10px;margin-top:6px;font-size:12.5px;color:var(--sub)}.ab-evn b{color:var(--ink);font-size:15px}.ab-evn .bad b{color:var(--bad)}
-
-/* 신학부 비서 채팅 */
-.cb-fab{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:12px 18px;background:#14233a;color:#fff;font:inherit;font-weight:800;font-size:15px;box-shadow:0 10px 28px rgba(20,35,58,.35);cursor:pointer}
-.cb-fab span{font-size:14px}.cb-fab.on{opacity:.0;pointer-events:none}
-.cb-panel{position:fixed;right:20px;bottom:20px;z-index:61;width:min(440px,calc(100vw - 24px));height:min(640px,calc(100vh - 40px));display:none;flex-direction:column;background:var(--surface,#fff);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(20,35,58,.28);overflow:hidden}
-.cb-panel.on{display:flex}
-.cb-hd{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#14233a;color:#fff}.cb-hd small{opacity:.75;font-size:12px}.cb-hd button{margin-left:auto;background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
-.cb-log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#f6f8fb}
-.cb-m{max-width:92%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.55}
-.cb-m.me{align-self:flex-end;background:#2b6cb8;color:#fff;border-bottom-right-radius:4px}
-.cb-m.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
-.cb-m a{font-weight:700;display:inline-block;margin-top:6px}
-.cb-tw{overflow:auto;margin:6px 0}.cb-tw table{border-collapse:collapse;font-size:12.5px;width:100%}.cb-tw th{background:#f1f4f9;text-align:left;padding:5px 7px;white-space:nowrap}.cb-tw td{padding:5px 7px;border-top:1px solid var(--line);vertical-align:top}
-.cb-grp{margin:6px 0}.cb-ul{margin:6px 0;padding-left:18px}.cb-card{border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:6px 0;display:flex;flex-direction:column;gap:4px}
-.cb-nums{display:flex;gap:12px;flex-wrap:wrap}.cb-nums b{font-size:15px}
-.cb-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-top:1px solid var(--line);scrollbar-width:none}.cb-chips::-webkit-scrollbar{display:none}.cb-chips .chip{white-space:nowrap}
-.cb-in{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}.cb-in input{flex:1;min-width:0}
-@media print{.cb-fab,.cb-panel{display:none!important}}
-/* 맛디아식 분석 (탈락 흐름 · 등록 후 출석 · 월별 표 · 홈 추이) */
-.fl-row{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin-top:6px}.fl-s{flex:1;min-width:108px;background:#eef6ee;border:1px solid #d6e9d6;border-radius:12px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}.fl-s span{font-size:12px;font-weight:700;color:#4e5968}.fl-s b{font-size:22px;font-weight:900;letter-spacing:-.02em}.fl-s small{font-size:11.5px;color:#6b7684}.fl-s.bad{background:#fff1f2;border-color:#f3a9b3}.fl-s.bad b{color:#c62839}
-.fl-ar{align-self:center;font-style:normal;color:#8bb38b;font-weight:800}.fl-ar.dn{color:#c62839;font-size:12px}.fl-note{margin-top:12px;background:#fff8e6;border:1px solid #f3dfa5;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#5c4a12}
-.rw-bars{display:flex;gap:16px;align-items:flex-end;height:180px;padding:8px 6px 0}.rw-bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.rw-bars i{width:100%;max-width:70px;background:linear-gradient(#3d8b67,#1f5c45);border-radius:8px 8px 0 0;display:block}.rw-bars em{font-style:normal;font-weight:800;font-size:14px}.rw-bars small{font-size:11px;color:#8592a3}.rw-bars span{font-size:12px;font-weight:700;margin-top:4px}
-table.mon-t th,table.mon-t td{text-align:center}table.mon-t tr.mon-sum td{background:#eef6ee;border-top:2px solid #3d8b67}
-.ht-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.ht-c{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit;margin-top:0!important}.ht-t{font-size:13px;font-weight:700;color:#4e5968}.ht-v{font-size:28px;font-weight:900}.ht-v small{font-size:14px;margin-left:2px}
-.ht-bars{display:flex;gap:4px;align-items:flex-end;height:80px;margin-top:6px}.ht-bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.ht-bars i{width:100%;max-width:18px;background:#3d8b67;border-radius:4px 4px 0 0;display:block}.ht-bars em{font-style:normal;font-size:9.5px;font-weight:700;color:#4e5968}.ht-bars span{font-size:9.5px;color:#8592a3}.ht-svg{width:100%;height:auto;margin-top:4px}
-.td-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-bottom:14px}.td-i{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit}.td-i.warn{border-color:#f3c77a;background:#fffaf0}.td-i div{flex:1;display:flex;flex-direction:column;gap:2px}.td-i small{color:#6b7684;font-size:12px}.td-ic{font-size:20px}.td-go{color:#8592a3;font-weight:800}
-@media (max-width:760px){.ht-g{grid-template-columns:1fr}.fl-ar{display:none}.fl-s{min-width:30%}}
 </style></head><body>${html}<script>setTimeout(()=>{print()},700)<\/script></body></html>`);
   w.document.close();
 }
@@ -5737,7 +5737,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load', 'wk', 'flow', 'regw'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2027-01-01c';
+const BUILD = '2027-01-01d';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
