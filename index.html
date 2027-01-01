@@ -1688,6 +1688,7 @@ function route() {
 const TITLES = { absrep: '결석 보고서', present: '발표 자료', finance: '기수 재정', sfin: '신학부 재정', prop: '부동산 현황', followup: '결석·보강', settings: '설정', report: '보고서', home: '대시보드', attend: '출석 체크', book: '출석부', progress: '수업 일정', register: '등록 판정', students: '수강생', cohorts: '기수 관리', cohort: '기수', staff: '사명자·조직도', analysis: '분석', weekly: '주간 현황', wreport: '출석 보고서' };
 function render() {
   if (!DB) return;
+  setTimeout(() => { try { cbMount(); } catch (e) { } }, 0);
   MEMO = {}; paintQueue();
   const p = ROUTE.page;
   document.querySelectorAll('[data-p]').forEach(a => a.classList.toggle('on', a.dataset.p === p || (p === 'cohort' && a.dataset.p === 'cohorts') || (a.dataset.p === 'more' && (isCo() ? CO_NAV[0][1].slice(4).some(m => m[0] === p) : !MOBILE_NAV.some(m => m[0] === p)))));
@@ -1753,7 +1754,26 @@ function endReq(n) {
   const c = cohortOf(n) || {}, start = c['개강일'] || '', end = c['종강일(입교)'] || '', min = num((SET().end || {}).minDays) || 96, t = todayStr();
   const days = [...new Set(sessionsOf(n).filter(s => s['상태'] !== '휴강' && s['날짜'] && (!start || s['날짜'] >= start)).map(s => s['날짜']))].sort();
   const done = days.filter(d => d <= t).length, planned = end ? days.filter(d => d <= end).length : days.length;
-  return { min, done, planned, total: days.length, end, start, nth: days[min - 1] || '', ok: done >= min, short: Math.max(0, min - planned) };
+  const r = { min, done, planned, total: days.length, end, start, nth: days[min - 1] || '', ok: done >= min, short: Math.max(0, min - planned), est: days[min - 1] || '', estBy: days[min - 1] ? 'plan' : '', wd: [] };
+  if (!r.est) {
+    /* 일정이 96일에 못 미치면: 수업 요일(없으면 최근 수업 요일)로 남은 날을 이어 세어 예상 */
+    let wd = abDays(n).map(x => DOW.indexOf(x)).filter(x => x >= 0);
+    if (!wd.length) { const rc = days.filter(d => d <= t).slice(-12), cnt = {}; rc.forEach(d => cnt[dow(d)] = (cnt[dow(d)] || 0) + 1); wd = Object.keys(cnt).filter(k => cnt[k] >= Math.max(1, Math.floor(rc.length / 8))).map(Number); }
+    if (wd.length) {
+      let need = min - days.length, cur = days.length ? days[days.length - 1] : (start && start > t ? addDays(start, -1) : t);
+      if (cur < t) cur = t; if (start && cur < addDays(start, -1)) cur = addDays(start, -1);
+      for (let i = 0; need > 0 && i < 800; i++) { cur = addDays(cur, 1); if (wd.includes(dow(cur))) need--; }
+      if (need <= 0) { r.est = cur; r.estBy = 'dow'; r.wd = wd.sort((a, b) => a - b).map(x => DOW[x]); }
+    }
+  }
+  return r;
+}
+/** 예상 종강일 한 줄 */
+function endEstTxt(r, short) {
+  if (r.ok) return `${r.min}번째 수업일 ${DOW_FULL(r.nth)} · 요건 충족`;
+  if (!r.est) return short ? '예상 종강일: 수업 요일을 넣으면 계산돼요' : `예상 종강일을 계산하려면 기수 정보에 「수업 요일」을 넣어 주세요`;
+  const left = r.min - r.done;
+  return `예상 종강 ${DOW_FULL(r.est)}${short ? '' : ` · 남은 수업 ${left}일`}${r.estBy === 'dow' ? (short ? ' (요일 기준)' : ` <span class="muted">(잡힌 일정 ${r.total}일 + ${r.wd.join('·')}요일로 이어 셈 · 앞으로 휴강하면 늦어져요)</span>`) : (short ? '' : ' <span class="muted">(수업 일정 기준)</span>')}`;
 }
 function endCard(n) {
   const r = endReq(n), w = v => Math.min(100, Math.round(v / r.min * 100));
@@ -1762,7 +1782,7 @@ function endCard(n) {
     <div class="endn"><b>${r.done}</b><small>/ ${r.min}일</small><span class="muted">지금까지 수업한 날</span></div>
     <div class="endbar"><i class="pl" style="width:${w(r.end ? r.planned : r.total)}%"></i><i class="dn" style="width:${w(r.done)}%"></i><em style="left:100%"></em></div>
     <div class="endl">${r.end ? `<span>종강일 ${md(r.end)}까지 예정 <b>${r.planned}일</b> ${r.short ? `<span class="b bad">${r.short}일 부족 — 수업일을 더 잡아야 종강할 수 있어요</span>` : '<span class="b ok">충족</span>'}</span>` : `<span>일정에 잡힌 수업 <b>${r.total}일</b> <span class="muted">(종강일을 넣으면 종강일까지로 계산해요)</span></span>`}
-      ${r.nth ? `<span>${r.min}번째 수업일 <b>${md(r.nth)}(${DOW[dow(r.nth)]})</b>${r.ok ? '' : ' 예정'}</span>` : `<span class="muted">수업 일정이 아직 ${r.min}일이 안 돼요 — 「수업 일정」에서 더 넣어 주세요</span>`}</div></div>`;
+      <span class="endest">${r.ok ? `${r.min}번째 수업일 <b>${DOW_FULL(r.nth)}</b> · 요건 충족` : r.est ? `🎓 예상 종강일 <b>${DOW_FULL(r.est)}</b> · 남은 수업 ${r.min - r.done}일${r.estBy === 'dow' ? ` <span class="muted">(잡힌 일정 ${r.total}일 + ${r.wd.join('·')}요일로 이어 셈 · 앞으로 휴강하면 늦어져요)</span>` : ' <span class="muted">(수업 일정 기준)</span>'}${r.end && r.est > r.end ? ` <span class="b bad">종강일(${md(r.end)})보다 늦어요</span>` : ''}` : `<span class="muted">예상 종강일을 계산하려면 기수 정보에 「수업 요일」을 넣어 주세요</span>`}</span></div></div>`;
 }
 /** 탈락 위험: 연속 결석 또는 최근 출석률 저조 → 위험, 최근 3회 안에 결석 → 주의 */
 function riskMap(c) {
@@ -2018,7 +2038,7 @@ function nowCard(c) {
     ${cur ? `<div class="ls">최근 수업 · <b>${cur.ses}회차</b> ${DOW_FULL(cur.date)}${ses['진도내용'] ? ' · ' + esc(ses['진도내용']) : ''}</div>
     <div class="big"><div><span>출석</span><b>${att}<small>/${cur.tot}명</small></b>${dlt(att, patt, '명')}</div><div><span>출석률</span><b>${pct(cur.r)}</b>${dlt(cur.r, prev ? prev.r : '', 'p')}</div><div><span>실시간</span><b>${cur.real}<small>명</small></b>${dlt(cur.real, prev ? prev.real : '', '명')}</div></div>`
     : preInfo(c)}
-    <div class="foot">${(() => { const er = endReq(n); return `<span class="b ${er.ok ? 'ok' : er.end && er.short ? 'bad' : ''}" data-tip="종강 요건: 행정 개강일부터 강의 수업일수 ${er.min}일${er.end ? '<br>종강일까지 예정 ' + er.planned + '일' : ''}">수업일수 ${er.done}/${er.min}</span>`; })()}${ms ? `<span class="b bad">출석 미입력 ${ms}회</span>` : ''}${rk ? `<span class="b bad">챙길 사람 ${rk}명</span>` : ''}${ab ? `<span class="b warn">결석 미연락 ${ab}명</span>` : ''}${!ms && !rk && !ab ? '<span class="b ok">특이사항 없음</span>' : ''}<span class="sp"></span>${nx ? `<span class="muted">다음 ${nx['회차']}회차 ${DOW_FULL(nx['날짜'])}</span>` : ''}</div>
+    <div class="foot">${(() => { const er = endReq(n); return `<span class="b ${er.ok ? 'ok' : er.end && er.short ? 'bad' : ''}" data-tip="종강 요건: 행정 개강일부터 강의 수업일수 ${er.min}일${er.end ? '<br>종강일까지 예정 ' + er.planned + '일' : ''}${er.est && !er.ok ? '<br>' + (er.estBy === 'dow' ? er.wd.join('·') + '요일 기준 · 휴강하면 늦어져요' : '수업 일정 기준') : ''}">수업일수 ${er.done}/${er.min}</span>${er.est && !er.ok ? `<span class="b blue">🎓 예상 종강 ${md(er.est)}</span>` : ''}`; })()}${ms ? `<span class="b bad">출석 미입력 ${ms}회</span>` : ''}${rk ? `<span class="b bad">챙길 사람 ${rk}명</span>` : ''}${ab ? `<span class="b warn">결석 미연락 ${ab}명</span>` : ''}${!ms && !rk && !ab ? '<span class="b ok">특이사항 없음</span>' : ''}<span class="sp"></span>${nx ? `<span class="muted">다음 ${nx['회차']}회차 ${DOW_FULL(nx['날짜'])}</span>` : ''}</div>
   </div>`;
 }
 PAGES.home = () => {
@@ -2088,7 +2108,7 @@ function editCohort(name) {
     ${F('개강일', '행정 개강일', c['개강일'], 'date', null, { hint: '이 날부터 1회차 · 출석률 · 등록 판정' })}${F('실제시작일', '실제 시작일', c['실제시작일'], 'date', null, { hint: '개강일보다 먼저 수업을 시작할 때 (그 사이 수업은 사전 수업)' })}${F('센터등록일', '센터 등록일', c['센터등록일'], 'date')}${F('등록기준', '센터 등록 기준', c['등록기준'] || ((c['개강일'] || '9999') < REG_SWITCH ? '개강 1개월' : '6회 출석'), 'select', ['6회 출석', '개강 1개월'], { hint: '12월반부터 6회 출석 · 그 전은 개강 1개월' })}
     ${F('중등진급일', '중등 진급일', c['중등진급일'], 'date')}${F('고등진급일', '고등 진급일', c['고등진급일'], 'date')}
     ${F('종강예정월', '종강 예정월', c['종강예정월'], 'month', null, { hint: '종강월별 진행 현황에 쓰여요' })}${F('수업요일', '수업 요일', c['수업요일'], 'text', null, { ph: '예: 월,화,목', hint: '텔레그램 출석표·전날 확인에 쓰여요' })}
-    ${F('종강일(입교)', '종강일(입교)', c['종강일(입교)'], 'date', null, name ? { hint: (() => { const er = endReq(name); return `수업일수 ${er.done}/${er.min}일 · ${er.nth ? er.min + '번째 수업일 ' + md(er.nth) : '일정상 아직 ' + er.total + '일'}`; })() } : {})}</div>
+    ${F('종강일(입교)', '종강일(입교)', c['종강일(입교)'], 'date', null, name ? { hint: (() => { const er = endReq(name); return `수업일수 ${er.done}/${er.min}일 · ${endEstTxt(er, true)}`; })() } : {})}</div>
     <div class="sec">담당</div><div class="form">${F('강사', '강사', c['강사'], 'text', 'dlStaff')}<div></div>${F('전도사1', '전도사 1', c['전도사1'], 'text', 'dlStaff')}${F('전도사2', '전도사 2', c['전도사2'], 'text', 'dlStaff')}</div>
     <div class="sec">개강·종강 숫자 <span class="muted" style="font-weight:500">맛디아지파 대시보드와 같은 기준</span></div><div class="form">${F('(수동)수강접수', '수강접수', c['(수동)수강접수'], 'number', null, { hint: '수강신청 전 접수 인원' })}${F('(수동)입고수', '수강신청(입고)', c['(수동)입고수'], 'number', null, { hint: '명단보다 많으면 이 값을 씀' })}${F('(수동)예상입교', '예상 입교', c['(수동)예상입교'], 'number', null, { hint: '진행 중 · 매주 고쳐 주세요' })}</div>
     <div class="sec">종합 행정 구분</div><div class="form">${F('과정구분', '과정 구분', c['과정구분'] || (/^비/.test(name || '') ? '비정규' : '정규'), 'select', ['정규', '비정규'])}${F('분류', '분류', c['분류'] || '일반', 'select', ['일반', '학생회', '청년', '기타'])}${F('(수동)전도_복음방', '수강생 전도 · 복음방', c['(수동)전도_복음방'], 'number', null, { hint: '종강한 수강생이 전도해 복음방에 들어간 인원' })}${F('(수동)전도_센터', '수강생 전도 · 센터', c['(수동)전도_센터'], 'number', null, { hint: '센터까지 들어간 인원' })}</div>
@@ -2666,7 +2686,7 @@ function progressBody(n) {
   const ss = sessionsOf(n), ev = eventsOf(n), today = todayStr();
   const next = ss.find(s => s['날짜'] >= today && s['상태'] !== '휴강'), nextEv = ev.find(e => e['날짜'] >= today);
   const nextPre = preSessionsOf(n).find(s => s['날짜'] >= today && s['상태'] !== '휴강'), start = (cohortOf(n) || {})['개강일'];
-  const head = `<div class="card"><div class="row" style="gap:18px;flex-wrap:wrap">${next ? `<span>다음 강의 <b>${next['회차']}회차</b> · ${md(next['날짜'])}(${DOW[dow(next['날짜'])]}) ${esc(next['진도내용'] || '')}</span>` : '<span class="muted">예정된 강의가 없어요</span>'}${nextPre ? `<span>다음 사전 수업 <b style="color:#8a5a00">${SL(nextPre['회차'])}</b> · ${md(nextPre['날짜'])}(${DOW[dow(nextPre['날짜'])]})</span>` : ''}${start && today < start ? `<span class="muted">행정 개강 ${md(start)} · 그 전 수업은 사전 수업</span>` : ''}${(() => { const er = endReq(n); return `<span data-tip="행정 개강일부터 강의 수업일수 (행사·휴강·사전 수업 제외)">수업일수 <b style="color:${er.ok ? 'var(--ok)' : er.end && er.short ? 'var(--bad)' : 'inherit'}">${er.done}/${er.min}일</b>${er.end ? ` · 종강일까지 예정 ${er.planned}일${er.short ? ` <b style="color:var(--bad)">(${er.short}일 부족)</b>` : ''}` : ''}</span>`; })()}${nextEv ? `<span>다음 행사 <b style="color:#b07800">${esc(nextEv['진도내용'] || '행사')}</b> · ${md(nextEv['날짜'])}</span>` : ''}<span class="sp"></span><span class="lgd" style="margin:0"><span><i class="sq" style="background:var(--pri)"></i>강의</span><span><i class="sq" style="background:#f0a020"></i>사전 수업</span><span><i class="sq" style="background:#eda100"></i>행사</span><span><i class="sq" style="background:var(--line)"></i>휴강</span></span></div></div>`;
+  const head = `<div class="card"><div class="row" style="gap:18px;flex-wrap:wrap">${next ? `<span>다음 강의 <b>${next['회차']}회차</b> · ${md(next['날짜'])}(${DOW[dow(next['날짜'])]}) ${esc(next['진도내용'] || '')}</span>` : '<span class="muted">예정된 강의가 없어요</span>'}${nextPre ? `<span>다음 사전 수업 <b style="color:#8a5a00">${SL(nextPre['회차'])}</b> · ${md(nextPre['날짜'])}(${DOW[dow(nextPre['날짜'])]})</span>` : ''}${start && today < start ? `<span class="muted">행정 개강 ${md(start)} · 그 전 수업은 사전 수업</span>` : ''}${(() => { const er = endReq(n); return `<span data-tip="행정 개강일부터 강의 수업일수 (행사·휴강·사전 수업 제외)">수업일수 <b style="color:${er.ok ? 'var(--ok)' : er.end && er.short ? 'var(--bad)' : 'inherit'}">${er.done}/${er.min}일</b>${er.end ? ` · 종강일까지 예정 ${er.planned}일${er.short ? ` <b style="color:var(--bad)">(${er.short}일 부족)</b>` : ''}` : ''}${er.est && !er.ok ? ` · 🎓 예상 종강 <b>${DOW_FULL(er.est)}</b>${er.estBy === 'dow' ? ' <span class="muted">(요일 기준)</span>' : ''}` : ''}</span>`; })()}${nextEv ? `<span>다음 행사 <b style="color:#b07800">${esc(nextEv['진도내용'] || '행사')}</b> · ${md(nextEv['날짜'])}</span>` : ''}<span class="sp"></span><span class="lgd" style="margin:0"><span><i class="sq" style="background:var(--pri)"></i>강의</span><span><i class="sq" style="background:#f0a020"></i>사전 수업</span><span><i class="sq" style="background:#eda100"></i>행사</span><span><i class="sq" style="background:var(--line)"></i>휴강</span></span></div></div>`;
   return head + (CAL.view === 'list' ? listBody(n) : calBody(n));
 }
 function calBody(n) {
@@ -4205,6 +4225,118 @@ function monthMsgs(G) {
 }
 
 /* ═════════ 성과 지표: 모든 기수 기록을 연·월 단위로 자동 집계 → 분석·평가 지표 · 월말 성과보고서 ═════════ */
+/* ═════════ 신학부 비서 — 사이트 안 채팅으로 데이터 묻고 답하기 (불러온 자료에서 바로 찾음 · 밖으로 보내지 않음) ═════════ */
+const CB = { open: false, log: [] };
+const CB_EX = ['오늘 결석 누구야?', '166기 출석률', '안 쓴 결석보고서', '결석 위험', '예상 종강일', '신 43년 종강률', '이번 달 생일', '신학부 재정 잔액', '도움말'];
+function cbMount() {
+  if (!DB || document.getElementById('cbFab')) return;
+  const b = document.createElement('button'); b.id = 'cbFab'; b.className = 'cb-fab'; b.innerHTML = '💬<span>신학부 비서</span>'; b.onclick = () => cbToggle(); document.body.appendChild(b);
+  const p = document.createElement('div'); p.id = 'cbPanel'; p.className = 'cb-panel'; p.innerHTML = `<div class="cb-hd"><b>💬 신학부 비서</b><small>사이트 자료에서 바로 찾아 답해요</small><button onclick="cbToggle(false)" aria-label="닫기">✕</button></div><div class="cb-log" id="cbLog"></div><div class="cb-chips" id="cbChips"></div><form class="cb-in" onsubmit="event.preventDefault();cbAsk()"><input id="cbQ" placeholder="예: 166기 이번 주 결석 누구야?" autocomplete="off"><button class="btn p">보내기</button></form>`;
+  document.body.appendChild(p); cbChips();
+  if (!CB.log.length) cbPush('bot', `안녕하세요! 기수·수강생·출석·결석보고서·종강률·재정을 물어보세요.<br><span class="muted">예: 「김OO 출석 어때?」 「이윤화 전도사 안 쓴 보고서」 「12/24 결석」</span>`);
+}
+function cbToggle(v) { CB.open = v === undefined ? !CB.open : v; const p = document.getElementById('cbPanel'); if (!p) return; p.classList.toggle('on', CB.open); document.getElementById('cbFab').classList.toggle('on', CB.open); if (CB.open) setTimeout(() => { const q = document.getElementById('cbQ'); q && q.focus(); }, 50); }
+function cbChips() { const el = document.getElementById('cbChips'); if (el) el.innerHTML = CB_EX.map(x => `<button type="button" class="chip sm" onclick="cbAsk(${attr(x)})">${esc(x)}</button>`).join(''); }
+function cbPush(who, html) { CB.log.push({ who, html }); const L = document.getElementById('cbLog'); if (!L) return; const d = document.createElement('div'); d.className = 'cb-m ' + who; d.innerHTML = html; L.appendChild(d); L.scrollTop = L.scrollHeight; }
+function cbAsk(q) {
+  const inp = document.getElementById('cbQ'); q = String(q === undefined ? inp.value : q).trim(); if (!q) return; if (inp) inp.value = '';
+  cbPush('me', esc(q)); let a; try { a = cbAnswer(q); } catch (e) { a = '답을 만들다가 문제가 생겼어요: ' + esc(e.message); } cbPush('bot', a);
+}
+/* ── 질문에서 찾기: 기수 · 사람 · 날짜 · 연도 ── */
+function cbCos(t) {
+  const all = cohorts(), hit = all.filter(c => t.includes(String(c['기수명'])) || t.includes(String(c['기수명']).replace(/\s/g, '')));
+  if (hit.length) return hit;
+  const m = t.match(/(\d{3})(?:-\d)?\s*기/) || t.match(/(?:^|\D)(\d{3})(?:\D|$)/); if (!m) return [];
+  const place = ['논산', '내동', '부여', '비'].find(p => t.includes(p));
+  return all.filter(c => String(c['기수명']).includes(m[1]) && (!place || String(c['기수명']).includes(place)));
+}
+const cbLive = () => cohorts().filter(c => c['상태'] !== '종강');
+function cbStu(t) { const L = (DB.student || []).filter(s => !s['보관일'] && s['이름'] && String(s['이름']).length >= 2 && t.includes(String(s['이름']))); const mx = Math.max(0, ...L.map(s => String(s['이름']).length)); return L.filter(s => String(s['이름']).length === mx); }
+function cbEv(t) { const set = new Set(); (DB.student || []).forEach(s => s['담당전도사'] && set.add(String(s['담당전도사']))); cohorts().forEach(c => [c['전도사1'], c['전도사2'], c['강사']].forEach(x => x && set.add(String(x)))); return [...set].filter(n => n.length >= 2 && t.includes(n)); }
+function cbDate(t) {
+  const T = todayStr(), wk = d => { const x = new Date(d + 'T00:00:00'); return (x.getDay() + 6) % 7; };
+  if (/오늘/.test(t)) return { from: T, to: T, label: '오늘' };
+  if (/그제|그저께/.test(t)) { const d = addDays(T, -2); return { from: d, to: d, label: md(d) }; }
+  if (/어제/.test(t)) { const d = addDays(T, -1); return { from: d, to: d, label: '어제' }; }
+  if (/지난\s*주/.test(t)) { const m = addDays(T, -wk(T) - 7); return { from: m, to: addDays(m, 6), label: '지난주' }; }
+  if (/이번\s*주|금주/.test(t)) { const m = addDays(T, -wk(T)); return { from: m, to: addDays(m, 6), label: '이번 주' }; }
+  if (/지난\s*달/.test(t)) { const d = new Date(T + 'T00:00:00'); d.setDate(1); d.setMonth(d.getMonth() - 1); const f = ymd(d); d.setMonth(d.getMonth() + 1); d.setDate(0); return { from: f, to: ymd(d), label: '지난달' }; }
+  if (/이번\s*달|이달/.test(t)) { const f = T.slice(0, 8) + '01', d = new Date(T + 'T00:00:00'); d.setMonth(d.getMonth() + 1); d.setDate(0); return { from: f, to: ymd(d), label: '이번 달' }; }
+  const a = t.match(/(\d{1,2})\s*[\/.]\s*(\d{1,2})/) || t.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+  if (a) { let y = +T.slice(0, 4); const s = y + '-' + pad(+a[1]) + '-' + pad(+a[2]); const d = s > addDays(T, 31) ? (y - 1) + s.slice(4) : s; return { from: d, to: d, label: md(d) }; }
+  const mo = t.match(/(\d{1,2})\s*월(?!\s*\d)/); if (mo && !/신\s*\d{2}/.test(t.slice(Math.max(0, t.indexOf(mo[0]) - 6), t.indexOf(mo[0])))) { let y = +T.slice(0, 4); if (+mo[1] > +T.slice(5, 7)) y--; const f = y + '-' + pad(+mo[1]) + '-01', d = new Date(y, +mo[1], 0); return { from: f, to: ymd(d), label: +mo[1] + '월' }; }
+  return null;
+}
+function cbYear(t) { const m = t.match(/신\s*(\d{2})\s*년/) || t.match(/(?:^|\D)(4\d)\s*년/); if (m) return +m[1]; const g = t.match(/(20\d{2})\s*년/); if (g) return SHIN(+g[1]); if (/작년|지난해/.test(t)) return SHIN(+todayStr().slice(0, 4)) - 1; if (/올해|금년|올 해/.test(t)) return SHIN(+todayStr().slice(0, 4)); return null; }
+/* ── 답 만들기 ── */
+const cbTbl = (head, rows) => `<div class="cb-tw"><table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const cbLink = (h, l) => `<a href="#${h}" onclick="cbToggle(false)">${l} →</a>`;
+const cbDot = n => `<i class="dot" style="background:${colorOf(n)}"></i>`;
+function cbSess(c, D) { const L = summaryOf(c).filter(s => String(s['날짜']).slice(0, 10) <= todayStr()); return D ? L.filter(s => String(s['날짜']).slice(0, 10) >= D.from && String(s['날짜']).slice(0, 10) <= D.to) : L.slice(-1); }
+function cbAbs(c, d) { return (DB.attend || []).filter(r => String(r['기수명']) === String(c) && String(r['날짜']).slice(0, 10) === d && r['출석'] === '결석').map(r => r['이름']); }
+function cbAnswer(q) {
+  const t = q.replace(/\s+/g, ' '), cs = cbCos(t), st = cbStu(t), ev = cbEv(t).filter(e => !st.some(s => s['이름'] === e)), D = cbDate(t), Y = cbYear(t);
+  const has = re => re.test(t), C = cs.length ? cs : cbLive();
+  if (has(/도움|사용법|뭘 물|무엇을|예시|help/i)) return `이런 걸 물어볼 수 있어요.<ul class="cb-ul"><li><b>출석:</b> 「166기 출석률」 「지난주 출석」 「12/24 출석」</li><li><b>결석:</b> 「오늘 결석 누구야?」 「이번 주 결석자」</li><li><b>결석보고서:</b> 「안 쓴 결석보고서」 「이윤화 전도사 보고서」</li><li><b>보강:</b> 「보강 현황」</li><li><b>수강생:</b> 「김OO」 (이름만 써도 돼요) · 「166기 명단」 · 「탈락자」</li><li><b>위험:</b> 「결석 위험」</li><li><b>종강:</b> 「예상 종강일」 「166기 언제 종강해?」</li><li><b>지표:</b> 「신 43년 종강률」 「올해 등록 인원」</li><li><b>그 밖에:</b> 「다음 수업」 「이번 달 생일」 「신학부 재정」 「166기 통장 잔액」</li></ul>`;
+  if (has(/위험/)) { const L = abRiskList((SET().tg || {}).att || {}).filter(x => !cs.length || cs.some(c => String(c['기수명']) === x.c)); return L.length ? `⚠ <b>결석 위험 ${L.length}명</b>${cbTbl(['이름', '기수', '담당', '이유', '마지막 결석'], L.map(x => [`<b>${esc(x.name)}</b>`, cbDot(x.c) + esc(x.c), esc(x.ev || '-'), esc(x.why), md(x.last)]))}${cbLink('absrep', '결석보고서에서 보기')}` : '지금 결석 위험인 수강생은 없어요 ✓'; }
+  if (has(/재정|잔액|통장|회계|입금|출금/)) {
+    if (cs.length || has(/기수/)) { const rows = C.map(c => { const n = String(c['기수명']), L = (DB.fin || []).filter(r => String(r['기수명']) === n).sort((a, b) => String(a['일시']).localeCompare(String(b['일시']))), last = L[L.length - 1]; return last ? [cbDot(n) + esc(n), '<b>' + num(last['잔액']).toLocaleString() + '원</b>', esc(String(last['일시']).slice(0, 10))] : null; }).filter(Boolean); return rows.length ? `💳 <b>기수 통장 잔액</b>${cbTbl(['기수', '잔액', '마지막 거래'], rows)}${cbLink('finance', '기수 재정 보기')}` : '기수 통장 거래가 아직 없어요.'; }
+    const R = sfinRows().sort((a, b) => String(b['월']).localeCompare(String(a['월']))); if (!R.length) return '신학부 재정 마감 보고가 아직 없어요.'; const m0 = R[0]['월'], L = R.filter(r => r['월'] === m0);
+    return `💰 <b>신학부 재정 (${esc(m0)} 마감)</b>${cbTbl(['구분', '이월금', '입금', '출금', '회계잔금', '검산'], L.map(r => [esc(r['구분']), num(r['이월금']).toLocaleString(), num(r['월입금']).toLocaleString(), num(r['월출금']).toLocaleString(), '<b>' + num(r['회계잔금']).toLocaleString() + '</b>', esc(r['검산'] || '')]))}${cbLink('sfin', '신학부 재정 보기')}`;
+  }
+  if (has(/생일/)) { const T = todayStr(), mm = D ? D.from.slice(5, 7) : T.slice(5, 7), L = (DB.student || []).filter(s => !s['보관일'] && !s['탈락일'] && String(s['실제생년월일'] || s['생년월일'] || '').slice(5, 7) === mm).sort((a, b) => String(a['실제생년월일'] || a['생년월일']).slice(8).localeCompare(String(b['실제생년월일'] || b['생년월일']).slice(8)));
+    return L.length ? `🎂 <b>${+mm}월 생일 ${L.length}명</b>${cbTbl(['이름', '기수', '생일'], L.map(s => [esc(s['이름']), cbDot(s['기수명']) + esc(s['기수명']), (s['양음력'] === '음력' ? '음 ' : '') + md(String(s['실제생년월일'] || s['생년월일']).slice(0, 10))]))}` : `${+mm}월 생일인 수강생은 없어요 (생년월일을 적은 분 기준).`; }
+  if (has(/종강/) && has(/예상|언제|예정|며칠|남은|일수|요건/) && !Y && !has(/률/)) {
+    const L = (cs.length ? cs : cohorts().filter(c => c['상태'] !== '종강')).map(c => { const n = String(c['기수명']), r = endReq(n); return [cbDot(n) + esc(n), `${r.done}/${r.min}일`, r.ok ? '<b>충족</b>' : r.est ? `<b>${DOW_FULL(r.est)}</b>` : '<span class="muted">수업 요일 필요</span>', r.ok ? '-' : (r.min - r.done) + '일', r.ok ? '' : r.estBy === 'dow' ? r.wd.join('·') + '요일 기준' : r.est ? '수업 일정' : '']; });
+    return L.length ? `🎓 <b>예상 종강일</b> <span class="muted">(행정 개강일부터 강의 수업일수 ${num((SET().end || {}).minDays) || 96}일 기준)</span>${cbTbl(['기수', '수업일수', '예상 종강', '남은 수업', '계산'], L)}<div class="muted" style="font-size:12px">요일 기준은 앞으로 휴강 없이 센 날짜예요. 휴강이 생기면 그만큼 늦어져요.</div>` : '진행 중인 기수가 없어요.';
+  }
+  if (has(/종강|입교|수료/) && !st.length) {
+    let y = Y || SHIN(+todayStr().slice(0, 4)), K = kpiYear(y); if (!K.ended.length && !Y) { y--; K = kpiYear(y); } if (!K.ended.length) return `신 ${y}년에 종강한 기수가 운영센터에 없어요.`;
+    return `🎓 <b>신 ${y}년 종강률 ${K.endRate === '' ? '-' : pct(K.endRate)}</b> (${K.fin}/${K.final}명 · ${K.ended.length}개 기수)${cbTbl(['기수', '개강', '종강', '종강/최종', '종강률'], K.ended.map(x => [cbDot(x.n) + esc(x.n), esc(x.open.slice(2, 7).replace('-', '.')), esc(x.end.slice(2, 7).replace('-', '.')), x.fin + '/' + x.final, '<b>' + (x.final ? pct(x.fin / x.final) : '-') + '</b>']))}<span class="muted">종강률 = 입교 ÷ 최종 인원(센터 등록 ± 이동·유급)</span>`;
+  }
+  if (has(/등록|개강|수강신청|면접/) && !st.length) {
+    let y = Y || SHIN(+todayStr().slice(0, 4)), K = kpiYear(y); if (!K.opened.length && !Y) { y--; K = kpiYear(y); } if (!K.opened.length) return `신 ${y}년에 개강한 기수가 운영센터에 없어요.`;
+    return `🏫 <b>신 ${y}년 개강 ${K.opened.length}개 기수 · 센터 등록 ${K.reg}명</b>${cbTbl(['기수', '개강', '입고', '센터 등록', '상태'], K.opened.map(x => [cbDot(x.n) + esc(x.n), esc(x.open.slice(5).replace('-', '/')), x.inN + '명', '<b>' + x.reg + '명</b>', esc(x.st || '')]))}`;
+  }
+  if (has(/탈락/)) { const L = (DB.student || []).filter(s => !s['보관일'] && s['탈락일'] && (!cs.length || cs.some(c => String(c['기수명']) === String(s['기수명'])))).filter(s => cs.length || cbLive().some(c => String(c['기수명']) === String(s['기수명']))).sort((a, b) => String(b['탈락일']).localeCompare(String(a['탈락일'])));
+    return L.length ? `🚫 <b>탈락 ${L.length}명</b>${cbTbl(['이름', '기수', '탈락일', '사유'], L.map(s => [esc(s['이름']), cbDot(s['기수명']) + esc(s['기수명']), md(String(s['탈락일']).slice(0, 10)), esc(s['탈락사유'] || '-')]))}` : '탈락 처리된 수강생이 없어요.'; }
+  if (has(/결석\s*보고|보고서|안\s*쓴|미작성|미제출/) || (ev.length && has(/보고/))) {
+    const L = (DB.absrep || []).filter(r => r['상태'] === '미작성' && !(DB.student || []).some(s => String(s['수강생ID']) === String(r['수강생ID']) && s['탈락일'])).filter(r => (!cs.length || cs.some(c => String(c['기수명']) === String(r['기수명']))) && (!ev.length || ev.includes(String(r['담당전도사'] || '')))).sort((a, b) => String(b['날짜']).localeCompare(String(a['날짜'])));
+    if (!L.length) return '✍ 안 쓴 결석보고서가 없어요 ✓';
+    const by = {}; L.forEach(r => { const e = r['담당전도사'] || '담당 미정'; (by[e] = by[e] || []).push(r); });
+    return `✍ <b>안 쓴 결석보고서 ${L.length}건</b>${Object.keys(by).map(e => `<div class="cb-grp"><b>${esc(e)}</b> ${by[e].length}건 · ${by[e].map(r => esc(r['이름']) + '(' + md(String(r['날짜']).slice(0, 10)) + ')').join(', ')}</div>`).join('')}${cbLink('absrep', '결석보고서 화면')}`;
+  }
+  if (has(/보강/) && !st.length) { const D2 = D || { from: addDays(todayStr(), -13), to: todayStr(), label: '최근 2주' }; const L = (DB.attend || []).filter(r => r['출석'] === '보강' && C.some(c => String(c['기수명']) === String(r['기수명'])) && String(r['날짜']).slice(0, 10) >= D2.from && String(r['날짜']).slice(0, 10) <= D2.to).sort((a, b) => String(b['날짜']).localeCompare(String(a['날짜'])));
+    return L.length ? `🔁 <b>${D2.label} 보강 ${L.length}건</b>${cbTbl(['이름', '기수', '수업일', '보강일'], L.map(r => [esc(r['이름']), cbDot(r['기수명']) + esc(r['기수명']), md(String(r['날짜']).slice(0, 10)), r['보강일'] ? md(String(r['보강일']).slice(0, 10)) : '-']))}` : `${D2.label} 보강 기록이 없어요.`; }
+  if (st.length) return st.map(cbStuCard).join('');
+  if (ev.length) return ev.map(cbEvCard).join('');
+  if (has(/결석|빠진|안\s*온|불참/)) {
+    const rows = []; C.forEach(c => cbSess(String(c['기수명']), D).forEach(s => { const d = String(s['날짜']).slice(0, 10), a = cbAbs(c['기수명'], d); rows.push([cbDot(c['기수명']) + esc(c['기수명']), md(d) + ' ' + num(s['회차']) + '회차', a.length ? '<b>' + a.length + '명</b> · ' + a.map(esc).join(', ') : '없음 ✓']); }));
+    return rows.length ? `❌ <b>${D ? D.label : '최근 수업'} 결석</b>${cbTbl(['기수', '수업', '결석'], rows)}` : `${D ? D.label + '에' : '최근에'} 수업 기록이 없어요.`;
+  }
+  if (has(/명단|몇\s*명|인원|수강생|재적/)) { return C.map(c => { const n = String(c['기수명']), L = studentsOf(n), live = L.filter(s => !s['탈락일'] && !s['유급일']); return `<div class="cb-grp">${cbDot(n)}<b>${esc(n)}</b> · 수강 중 ${live.length}명${L.length - live.length ? ' (탈락·유급 ' + (L.length - live.length) + ')' : ''}<br><span class="muted">${live.map(s => esc(s['이름']) + (s['담당전도사'] ? '·' + esc(s['담당전도사']) : '')).join(', ') || '-'}</span></div>`; }).join(''); }
+  if (has(/진도|수업|과\b|일정|다음/)) { return C.map(c => { const n = String(c['기수명']), S = (DB.session || []).filter(s => String(s['기수명']) === n && String(s['구분'] || '') !== '행사').sort((a, b) => String(a['날짜']).localeCompare(String(b['날짜']))), T = todayStr(), last = S.filter(s => String(s['날짜']).slice(0, 10) <= T).pop(), nx = S.find(s => String(s['날짜']).slice(0, 10) > T);
+    return `<div class="cb-grp">${cbDot(n)}<b>${esc(n)}</b><br>지난 수업: ${last ? md(String(last['날짜']).slice(0, 10)) + ' ' + num(last['회차']) + '회차 · ' + esc(last['진도내용'] || last['과정'] || '-') : '-'}<br>다음 수업: ${nx ? md(String(nx['날짜']).slice(0, 10)) + ' ' + esc(nx['진도내용'] || '') : '일정 없음'}</div>`; }).join(''); }
+  if (has(/출석|출결|현황|어때|어떄/) || cs.length) {
+    const rows = C.map(c => { const n = String(c['기수명']), L = cbSess(n, D || { from: addDays(todayStr(), -27), to: todayStr() }); if (!L.length) return null; const tot = L.reduce((s, x) => s + num(x['재적인원']), 0), re = L.reduce((s, x) => s + num(x['실시간출석']), 0), mk = L.reduce((s, x) => s + num(x['보강출석']), 0), last = L[L.length - 1];
+      return [cbDot(n) + esc(n), L.length + '회', '<b>' + (tot ? pct(re / tot) : '-') + '</b>', tot ? pct((re + mk) / tot) : '-', md(String(last['날짜']).slice(0, 10)) + ' ' + num(last['실시간출석']) + '/' + num(last['재적인원'])]; }).filter(Boolean);
+    return rows.length ? `📊 <b>${D ? D.label : '최근 4주'} 출석률</b>${cbTbl(['기수', '수업', '실시간', '보강 포함', '마지막 수업'], rows)}${cbLink('weekly', '주간 현황 보기')}` : '그 기간에 출석 기록이 없어요.';
+  }
+  return `잘 모르겠어요 😅 기수(예: 166기)·이름·「출석」「결석」「보고서」「종강률」 같은 말을 넣어 다시 물어봐 주세요. 「도움말」이라고 쓰면 예시를 보여 드려요.`;
+}
+function cbStuCard(s) {
+  const id = String(s['수강생ID']), A = (DB.attend || []).filter(r => String(r['수강생ID']) === id).sort((a, b) => String(a['날짜']).localeCompare(String(b['날짜']))), cnt = k => A.filter(r => r['출석'] === k).length, ab = A.filter(r => r['출석'] === '결석').slice(-5);
+  const rep = (DB.absrep || []).filter(r => String(r['수강생ID']) === id && r['상태'] === '미작성').length, rate = A.length ? (cnt('실시간') + cnt('보강')) / A.length : '';
+  return `<div class="cb-card"><div><b style="font-size:15px">${esc(s['이름'])}</b> ${stageBadge(stageOf(s))}</div><div class="muted">${cbDot(s['기수명'])}${esc(s['기수명'])} · 담당 ${esc(s['담당전도사'] || '-')}${s['인도자'] ? ' · 인도자 ' + esc(s['인도자']) : ''}${s['입고일'] ? ' · 입고 ' + md(String(s['입고일']).slice(0, 10)) : ''}</div>
+    <div class="cb-nums"><span>출석률 <b>${rate === '' ? '-' : pct(rate)}</b></span><span>✅ ${cnt('실시간')}</span><span>🔁 ${cnt('보강')}</span><span>❌ ${cnt('결석')}</span></div>${ab.length ? `<div class="muted">최근 결석: ${ab.map(r => md(String(r['날짜']).slice(0, 10))).join(', ')}</div>` : ''}${rep ? `<div style="color:var(--bad)">✍ 안 쓴 결석보고서 ${rep}건</div>` : ''}${s['탈락일'] ? `<div class="muted">탈락 ${md(String(s['탈락일']).slice(0, 10))} · ${esc(s['탈락사유'] || '')}</div>` : ''}</div>`;
+}
+function cbEvCard(e) {
+  const S = (DB.student || []).filter(s => !s['보관일'] && String(s['담당전도사'] || '') === e && cbLive().some(c => String(c['기수명']) === String(s['기수명']))), live = S.filter(s => !s['탈락일'] && !s['유급일']);
+  const rep = (DB.absrep || []).filter(r => String(r['담당전도사'] || '') === e && r['상태'] === '미작성'), ids = new Set(live.map(s => String(s['수강생ID'])));
+  const A = (DB.attend || []).filter(r => ids.has(String(r['수강생ID'])) && String(r['날짜']).slice(0, 10) >= addDays(todayStr(), -27)), ok = A.filter(r => r['출석'] !== '결석').length;
+  return `<div class="cb-card"><div><b style="font-size:15px">${esc(e)}</b> <span class="muted">담당 수강생 ${live.length}명</span></div><div class="cb-nums"><span>최근 4주 출석률 <b>${A.length ? pct(ok / A.length) : '-'}</b></span><span style="${rep.length ? 'color:var(--bad)' : ''}">안 쓴 보고서 <b>${rep.length}</b></span></div><div class="muted">${live.map(s => esc(s['이름'])).join(', ') || '-'}</div>${rep.length ? `<div class="muted">미작성: ${rep.map(r => esc(r['이름']) + '(' + md(String(r['날짜']).slice(0, 10)) + ')').join(', ')}</div>` : ''}</div>`;
+}
+
 const SHIN = gy => gy - 1983;   // 서기 → 신 연도 (2026 = 신 43년)
 const KPI = () => { const k = Object.assign({ endTarget: .6, regTarget: .765, years: {} }, (DB.settings || {}).kpi || {}); k.years = k.years || {}; return k; };
 const PF = { Y: 0, M: 0 };
@@ -4541,6 +4673,24 @@ h1{font-weight:800;letter-spacing:-.03em}.card h3{font-weight:800;letter-spacing
 .ab-ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .ab-ev>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}.ab-ev>div.on{border-color:#eba8b2;background:#fff6f7}
 .ab-ev small{color:var(--sub);font-size:12px}.ab-evn{display:flex;gap:10px;margin-top:6px;font-size:12.5px;color:var(--sub)}.ab-evn b{color:var(--ink);font-size:15px}.ab-evn .bad b{color:var(--bad)}
+
+/* 신학부 비서 채팅 */
+.cb-fab{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:12px 18px;background:#14233a;color:#fff;font:inherit;font-weight:800;font-size:15px;box-shadow:0 10px 28px rgba(20,35,58,.35);cursor:pointer}
+.cb-fab span{font-size:14px}.cb-fab.on{opacity:.0;pointer-events:none}
+.cb-panel{position:fixed;right:20px;bottom:20px;z-index:61;width:min(440px,calc(100vw - 24px));height:min(640px,calc(100vh - 40px));display:none;flex-direction:column;background:var(--surface,#fff);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(20,35,58,.28);overflow:hidden}
+.cb-panel.on{display:flex}
+.cb-hd{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#14233a;color:#fff}.cb-hd small{opacity:.75;font-size:12px}.cb-hd button{margin-left:auto;background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
+.cb-log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#f6f8fb}
+.cb-m{max-width:92%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.55}
+.cb-m.me{align-self:flex-end;background:#2b6cb8;color:#fff;border-bottom-right-radius:4px}
+.cb-m.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.cb-m a{font-weight:700;display:inline-block;margin-top:6px}
+.cb-tw{overflow:auto;margin:6px 0}.cb-tw table{border-collapse:collapse;font-size:12.5px;width:100%}.cb-tw th{background:#f1f4f9;text-align:left;padding:5px 7px;white-space:nowrap}.cb-tw td{padding:5px 7px;border-top:1px solid var(--line);vertical-align:top}
+.cb-grp{margin:6px 0}.cb-ul{margin:6px 0;padding-left:18px}.cb-card{border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:6px 0;display:flex;flex-direction:column;gap:4px}
+.cb-nums{display:flex;gap:12px;flex-wrap:wrap}.cb-nums b{font-size:15px}
+.cb-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-top:1px solid var(--line);scrollbar-width:none}.cb-chips::-webkit-scrollbar{display:none}.cb-chips .chip{white-space:nowrap}
+.cb-in{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}.cb-in input{flex:1;min-width:0}
+@media print{.cb-fab,.cb-panel{display:none!important}}
 </style></head><body>${html}<script>setTimeout(()=>{print()},700)<\/script></body></html>`);
   w.document.close();
 }
@@ -5448,7 +5598,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load', 'wk'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2026-12-28a';
+const BUILD = '2027-01-01a';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
