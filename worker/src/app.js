@@ -1349,7 +1349,11 @@ async function botHandle_(u, st) {
   const body = u.message ? String(u.message.text || u.message.caption || '') : '';
   if (u.message && SFIN_RE_.test(body) && (String(chat) === String(st.tg.finChat || '') || role === 'admin')) {
     let r; try { r = (await sfinSave_(u.message, body, st)); } catch (e) { r = { error: e.message }; }
-    if (!isGroup) return (await tgSay_(chat, r.error ? '재정 보고를 저장하지 못했어요: ' + r.error : '💰 <b>' + r.label + '</b> 재정 마감을 저장했어요.\n이월금 ' + r.row['이월금'].toLocaleString() + ' · 입금 ' + r.row['월입금'].toLocaleString() + ' · 출금 ' + r.row['월출금'].toLocaleString() + '\n회계잔금 <b>' + r.row['회계잔금'].toLocaleString() + '</b> · 검산 ' + r.row['검산']));
+    const w = v => Number(v || 0).toLocaleString() + '원';
+    const msgT = r.error ? '⚠ 재정 보고를 자동으로 넣지 못했어요: ' + r.error + '\n형식을 확인해 다시 올려 주시거나, 신학부장님께 알려 주세요.'
+      : '✅ <b>' + r.label + '</b> 재정 마감을 운영센터에 자동으로 ' + (u.edited ? '다시 ' : '') + '입력했어요' + (u.edited ? ' (수정한 내용으로)' : '') + '\n이월금 ' + w(r.row['이월금']) + ' · 입금 ' + w(r.row['월입금']) + ' · 출금 ' + w(r.row['월출금']) + '\n회계잔금 <b>' + w(r.row['회계잔금']) + '</b> · 검산 ' + (r.row['검산'] === '맞음' ? '✔ 맞음' : '⚠ ' + r.row['검산']) + (r.row['증빙'] ? ' · 📎 통장 사진 저장' : '') + (r.row['비고'] ? '\n' + r.row['비고'] : '');
+    if (!isGroup) return (await tgSay_(chat, msgT));
+    try { (await tgApi_('sendMessage', Object.assign({ chat_id: String(chat), parse_mode: 'HTML', text: msgT, reply_parameters: { message_id: u.message.message_id, allow_sending_without_reply: true } }, u.message.message_thread_id ? { message_thread_id: Number(u.message.message_thread_id) } : {}))); } catch (e) { }   // 보고방: 회계님 글에 답장
     return;
   }
   if (u.edited) return;
