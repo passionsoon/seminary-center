@@ -956,7 +956,7 @@ html.dark body{background:var(--bg)}html.dark .card,html.dark .tw{border-color:#
 
 .oc-p{position:relative}.oc-p.newb{background:#fff8e6;border-color:#f2c14e;box-shadow:0 0 0 2px #fde7a8}.oc-p.big.newb{background:#fff8e6}
 .oc-nb{position:absolute;top:-7px;right:-6px;background:#e8a317;color:#fff;font-size:9.5px;font-weight:900;letter-spacing:.3px;border-radius:999px;padding:1px 6px;box-shadow:0 2px 6px rgba(232,163,23,.4)}
-.oc-nbd{font-size:10.5px;font-weight:800;color:#a06400}.oc-nbt{font-size:12px;font-weight:800;color:#a06400;background:#fff4d6;border-radius:999px;padding:2px 9px}
+.oc-nbd{font-size:10.5px;font-weight:800;color:#a06400}.oc-sh{font-size:10.5px;font-weight:700;color:#5b6b7f}.oc-nbt{font-size:12px;font-weight:800;color:#a06400;background:#fff4d6;border-radius:999px;padding:2px 9px}
 .oc-cnt .nbk{background:#fff8e6;border-color:#f2c14e}.oc-cnt .nbk b{color:#c07c00}
 
 </style>
@@ -3116,13 +3116,15 @@ function orgModel() {
   return { act, byId, groups, gById, par, head, kids, label };
 }
 /** 사명 시작일부터 오늘까지: 「3년 2개월」 */
-function careerOf(s) {
-  const d = String(s['사명시작일'] || s['시작일'] || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+function careerOf(s, only) {
+  const d = String((only ? s[only] : s['사명시작일'] || s['시작일']) || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
   const a = d.split('-').map(Number), t = todayStr().split('-').map(Number);
   let m = (t[0] - a[0]) * 12 + (t[1] - a[1]) - (t[2] < a[2] ? 1 : 0); if (m < 0) return '';
   const y = Math.floor(m / 12); m %= 12;
   return y || m ? (y ? y + '년' : '') + (y && m ? ' ' : '') + (m ? m + '개월' : '') : '1개월 미만';
 }
+/** 신학 사명(부서 근무) 시작일부터: 「1년 3개월」 */
+const shinOf = s => careerOf(s, '시작일');
 /** 조직도 연결선: 상자의 실제 위치를 재서 그림 (폭이 달라도 정확히 맞음) */
 function drawOrgLines() {
   const org = document.querySelector('#view .org'); if (!org || !org.querySelector('.node')) return;
@@ -3202,7 +3204,7 @@ function newbieOf(s) {
   if (st > t || end <= t) return null;
   return { days: Math.round((t - st) / 864e5) + 1, left: Math.round((end - t) / 864e5) };
 }
-const pcard = (s, big) => { const n = eduOf(sid(s)).length, nb = newbieOf(s); return `<button type="button" class="oc-p ${big ? 'big' : ''} ${s['상태'] === '휴식' ? 'rest' : ''} ${nb ? 'newb' : ''}" onclick="staffView(${attr(sid(s))})" ${nb ? `title="사명 시작 ${nb.days}일째 · 3개월까지 ${nb.left}일"` : ''}>${nb ? '<span class="oc-nb">NEW</span>' : ''}${pphoto(s, big ? 74 : 62)}<b>${esc(s['이름'])}</b><span class="oc-r">${esc(mainRole(s))}${s['상태'] === '휴식' ? ' · 휴직' : ''}</span>${nb ? `<span class="oc-nbd">사명 ${nb.days}일째</span>` : ''}${n ? `<span class="oc-ed-n">🎓 ${n}</span>` : ''}</button>`; };
+const pcard = (s, big) => { const n = eduOf(sid(s)).length, nb = newbieOf(s); return `<button type="button" class="oc-p ${big ? 'big' : ''} ${s['상태'] === '휴식' ? 'rest' : ''} ${nb ? 'newb' : ''}" onclick="staffView(${attr(sid(s))})" ${nb ? `title="사명 시작 ${nb.days}일째 · 3개월까지 ${nb.left}일"` : ''}>${nb ? '<span class="oc-nb">NEW</span>' : ''}${pphoto(s, big ? 74 : 62)}<b>${esc(s['이름'])}</b><span class="oc-r">${esc(mainRole(s))}${s['상태'] === '휴식' ? ' · 휴직' : ''}</span>${nb ? `<span class="oc-nbd">사명 ${nb.days}일째</span>` : shinOf(s) ? `<span class="oc-sh" title="신학 사명 시작 ${esc(String(s['시작일']).slice(0, 10))}">신학 ${shinOf(s)}</span>` : ''}${n ? `<span class="oc-ed-n">🎓 ${n}</span>` : ''}</button>`; };
 let EDU_F = { q: '', k: '' };
 PAGES.staff = () => {
   const act = stfAct(), has = r => act.filter(s => rolesOf(s).includes(r)).length;
@@ -3225,7 +3227,7 @@ PAGES.staff = () => {
 function staffView(id) {
   const s = DB.staff.find(x => sid(x) === id); if (!s) return;
   const ro = ROLE.type === 'viewer', a = ageOf(s['생년월일']);
-  const rows = [['성별', s['성별']], ['생년월일', s['생년월일'] ? String(s['생년월일']).slice(0, 10) + (a !== '' ? ` <b>(만 ${a}세)</b>` : '') : ''], ['입교일', String(s['입교일'] || '').slice(0, 10)], ['사명 시작일', String(s['사명시작일'] || '').slice(0, 10)], ['신학 사명 시작일', String(s['시작일'] || '').slice(0, 10)]].filter(r => r[1]);
+  const rows = [['성별', s['성별']], ['생년월일', s['생년월일'] ? String(s['생년월일']).slice(0, 10) + (a !== '' ? ` <b>(만 ${a}세)</b>` : '') : ''], ['입교일', String(s['입교일'] || '').slice(0, 10)], ['사명 시작일', String(s['사명시작일'] || '').slice(0, 10)], ['신학 사명 시작일', s['시작일'] ? String(s['시작일']).slice(0, 10) + (shinOf(s) ? ` <b>(${shinOf(s)}째)</b>` : '') : '']].filter(r => r[1]);
   const hist = String(s['기수이력'] || '').split(/\n+/).map(x => x.trim()).filter(Boolean), edu = eduOf(id);
   closePv(); const o = document.createElement('div'); o.id = 'pv'; o.className = 'pv-bg'; o.onclick = e => { if (e.target === o) closePv(); };
   o.innerHTML = `<div class="pv"><div class="pv-top">${pphoto(s, 130)}<div class="pv-i"><div class="pv-n">${esc(s['이름'])} <small>${esc(s['직분'] || '')}</small></div>
@@ -3302,7 +3304,7 @@ function editStaff(id) {
     ${F('직분', '직분', s['직분'], 'select', [...new Set(L('직분').concat(s['직분'] ? [s['직분']] : []))])}${F('성별', '성별', s['성별'], 'select', ['', '남', '여'])}
     ${F('연락처', '연락처', s['연락처'], 'tel')}<div></div></div>${birthFields(s)}<div class="form">
     ${F('입교일', '입교일', s['입교일'], 'date')}${F('사명시작일', '사명 시작일', s['사명시작일'], 'date', null, { hint: careerOf(s) ? '경력 ' + careerOf(s) : '' })}
-    ${F('시작일', '신학 사명 시작일 (부서 근무)', s['시작일'], 'date', null, { hint: '3개월 동안 조직도에 🌱 NEW 로 표시' })}${F('상태', '상태', s['상태'], 'select', L('사명자상태').length ? L('사명자상태') : ['활동', '휴식', '종료'])}
+    ${F('시작일', '신학 사명 시작일 (부서 근무)', s['시작일'], 'date', null, { hint: (shinOf(s) ? '신학 사명 ' + shinOf(s) + ' · ' : '') + '3개월 동안 조직도에 🌱 NEW 로 표시' })}${F('상태', '상태', s['상태'], 'select', L('사명자상태').length ? L('사명자상태') : ['활동', '휴식', '종료'])}
     ${F('기수이력', '기수 이력', s['기수이력'], 'area', null, { ph: '한 줄에 하나씩\n2025.06.29~2026.02.19 내동선교센터 강사\n2026.03.23~ 현재 논산선교센터 전도사', full: true })}
     <div class="fld full"><span>🎓 교육 현황<em>받은 교육을 한 건씩 기록 · 누르면 고치기</em></span>${id ? `<div class="ed-box">${eduList(id, false, 'edit')}<button type="button" class="btn sm mt" onclick="eduEdit('',${attr(id)},'edit')">＋ 교육 추가</button></div>` : '<div class="muted" style="font-size:12.5px">먼저 저장하면 교육을 추가할 수 있어요</div>'}</div>
     ${F('소속팀', '소속팀', s['소속팀'])}<div></div>${F('비고', '메모', s['비고'], 'area')}</div>
@@ -5598,7 +5600,7 @@ PAGES.admin = () => {
   return `<div class="ph"><div><h1>종합 행정</h1><p>논산교회 신학부 핵심 지표 · 모든 숫자는 운영센터 기록에서 자동 집계</p></div></div><div class="tabs">${ADM_TABS.map(t => `<a href="#admin/${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${['todo', 'seg', 'cert', 'load', 'wk'].includes(tab) ? '' : adSel()}${f()}`;
 };
 
-const BUILD = '2027-01-01a';
+const BUILD = '2027-01-01b';
 (function checkBuild() {
   fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = t.match(/const BUILD = '([^']+)'/);
